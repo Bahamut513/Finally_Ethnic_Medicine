@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}高级搜索 - 数智高原本草{% endblock %}
+
+{% block content %}
+<div class="max-w-full mx-auto py-10 px-4">
+    
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">高级搜索</h1>
+        <p class="text-gray-500 mt-1">多维度精准筛选标本资源</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- 左侧筛选面板 -->
+        <div class="lg:col-span-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sticky top-24">
+                <h2 class="text-lg font-bold text-gray-900 mb-4 flex items-center">
+                    <i class="fas fa-sliders-h text-teal-600 mr-2"></i>
+                    筛选条件
+                </h2>
+                
+                <form id="search-form" class="space-y-5" action="/search/advanced" method="GET">
+                    
+                    <!-- 关键词搜索 -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">关键词</label>
+                        <input type="text" name="q" 
+                               class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:border-teal-500"
+                               placeholder="名称、学名、功效..."
+                               value="{{ request.args.get('q', '') }}">
+                    </div>
+                    
+                    <!-- 标本类型 -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">标本类型</label>
+                        <select name="type" class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg">
+                            <option value="all">全部</option>
+                            <option value="herbarium">腊叶标本</option>
+                            <option value="material">药材标本</option>
+                        </select>
+                    </div>
+                    
+                    <!-- 科属筛选 -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">科属</label>
+                        <select name="family" class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg">
+                            <option value="all">全部科属</option>
+                            {% for f in filters.families %}
+                                <option value="{{ f }}">{{ f }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <!-- 采集地点 -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">采集地点</label>
+                        <select name="location" class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg">
+                            <option value="all">全部地点</option>
+                            {% for l in filters.locations %}
+                                <option value="{{ l }}">{{ l }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <!-- 海拔范围 -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">海拔范围（米）</label>
+                        <div class="flex gap-2">
+                            <input type="number" name="altitude_min" placeholder="最小值"
+                                   class="w-1/2 px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg">
+                            <input type="number" name="altitude_max" placeholder="最大值"
+                                   class="w-1/2 px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" 
+                            class="w-full bg-teal-600 text-white py-3 rounded-lg font-medium hover:bg-teal-700 transition-colors">
+                        <i class="fas fa-search mr-2"></i> 开始搜索
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- 右侧搜索结果 -->
+        <div class="lg:col-span-8">
+            <!-- 搜索结果将通过原有的 /search 路由显示 -->
+            <div class="text-center py-12 text-gray-400">
+                <i class="fas fa-search text-4xl mb-3"></i>
+                <p>使用左侧条件筛选标本</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 热门搜索词 -->
+<div class="max-w-full mx-auto px-4 mt-8">
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4">
+        <h3 class="text-sm font-medium text-gray-500 mb-3">热门搜索</h3>
+        <div class="flex flex-wrap gap-2">
+            {% for term in hot_terms %}
+                <a href="/search?q={{ term.Keyword }}" 
+                   class="px-3 py-1.5 bg-gray-100 text-gray-600 rounded-full text-sm hover:bg-teal-100 hover:text-teal-700">
+                    {{ term.Keyword }} <span class="text-xs text-gray-400">({{ term.SearchCount }})</span>
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- 移除所有复杂的 JavaScript，使用传统的表单提交 -->
+{% endblock %}

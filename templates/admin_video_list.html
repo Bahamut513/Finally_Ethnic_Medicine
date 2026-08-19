@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}视频管理 - 数智高原本草{% endblock %}
+
+{% block content %}
+<div class="max-w-full mx-auto py-10 px-4">
+
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold text-gray-900">
+            科普视频管理
+        </h1>
+        <a href="/admin/video/add"
+           class="bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700 transition-colors flex items-center gap-2">
+            <i class="fas fa-plus"></i> 添加视频
+        </a>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500">ID</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500">标题</th>
+                    {% if list_type != 'specimen' %}
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500">专区</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500">分类</th>
+                    {% endif %}
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500">关联植物</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500">提交人</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500">播放量</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500">状态</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500">创建时间</th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500">操作</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+                {% for v in videos %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 text-sm text-gray-500">{{ v.id }}</td>
+                    <td class="px-6 py-4 text-sm font-medium text-gray-900 max-w-xs truncate">{{ v.title }}</td>
+                    {% if list_type != 'specimen' %}
+                    <td class="px-6 py-4 text-sm">
+                        {% if v.zone == 'liuyuan' %}
+                        <span class="px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs">刘圆专区</span>
+                        {% elif v.zone == 'redarmy' %}
+                        <span class="px-2 py-1 bg-red-100 text-red-700 rounded-full text-xs">山河本草</span>
+                        {% else %}
+                        <span class="px-2 py-1 bg-gray-100 text-gray-600 rounded-full text-xs">基地科普</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 text-sm">
+                        {% if v.category == 'short' %}
+                        <span class="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs">短视频</span>
+                        {% elif v.category == 'featured' %}
+                        <span class="px-2 py-1 bg-blue-100 text-blue-700 rounded-full text-xs">纪录片</span>
+                        {% else %}
+                        <span class="px-2 py-1 bg-purple-100 text-purple-700 rounded-full text-xs">直播回放</span>
+                        {% endif %}
+                    </td>
+                    {% endif %}
+                    <td class="px-6 py-4 text-sm text-gray-600">{{ v.plant_name or '--' }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-500">{{ v.submitter_name or '--' }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-500">{{ v.view_count }}</td>
+                    <td class="px-6 py-4">
+                        {% if v.status == 1 %}
+                        <span class="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs">已发布</span>
+                        {% elif v.status == 2 %}
+                        <span class="px-2 py-1 bg-red-100 text-red-700 rounded-full text-xs">已驳回</span>
+                        {% else %}
+                        <span class="px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs">待审核</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-500">{{ v.create_time }}</td>
+                    <td class="px-6 py-4 text-right text-sm space-x-2">
+                        <a href="/admin/video/edit/{{ v.id }}" class="text-teal-600 hover:text-teal-800">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <button onclick='deleteVideo({{ v.id }}, "{{ v.title|e }}")' class="text-red-500 hover:text-red-700 ml-2">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/admin_video.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+{% block title %}编辑{{ '腊叶标本' if type=='herbarium' else ('滴胶标本' if type=='resin' else '药材标本') }}{% endblock %}
+{% block content %}
+<div class="max-w-5xl mx-auto py-8 px-4">
+  <div class="mb-6">
+    <div class="text-sm text-gray-400 mb-2">详情页 → 编辑页</div>
+    <div class="flex items-end justify-between gap-4">
+      <div><h1 class="text-2xl font-bold text-gray-900">编辑{{ '腊叶标本' if type=='herbarium' else ('滴胶标本' if type=='resin' else '药材标本') }}</h1>
+      <p class="text-sm text-gray-500 mt-1">本页字段与详情页保持一一对应；保存后详情页立即使用最新数据。</p></div>
+    </div>
+  </div>
+
+  <form id="specimen-edit-form" action="/edit/{{ type }}/{{ item.SpecimenID if type=='herbarium' else (item.ResinID if type=='resin' else item.MaterialID) }}" method="POST" enctype="multipart/form-data" class="space-y-5">
+    <section class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
+      <div class="flex items-center justify-between mb-4"><div><h2 class="font-semibold text-gray-900">植物关联信息</h2><p class="text-xs text-gray-500 mt-1">修改这里会同步影响同一植物的其它标本详情。</p></div><span class="text-xs text-gray-400">关联数据</span></div>
+      <div class="grid md:grid-cols-2 gap-4">
+        <div><label class="form-label">来源植物</label><select name="plant_id" class="input-field">{% for p in plants %}<option value="{{ p.PlantID }}" {% if p.PlantID==item.PlantID %}selected{% endif %}>{{ p.ChineseName }}{% if p.LatinName %} · {{ p.LatinName }}{% endif %}</option>{% endfor %}</select></div>
+        <div><label class="form-label">中文名</label><input name="chinese_name" value="{{ item.ChineseName or item.PlantName or '' }}" class="input-field" required></div>
+        <div><label class="form-label">拉丁学名</label><input name="latin_name" value="{{ item.LatinName or '' }}" class="input-field italic"></div>
+        <div><label class="form-label">命名人</label><input name="latin_name_authority" value="{{ item.LatinNameAuthority or '' }}" class="input-field"></div>
+        <div><label class="form-label">科</label><input name="family" value="{{ item.Family or '' }}" class="input-field"></div>
+        <div><label class="form-label">属</label><input name="genus" value="{{ item.Genus or '' }}" class="input-field"></div>
+      </div>
+    </section>
+
+    <section class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
+      <div class="flex items-center justify-between mb-4"><div><h2 class="font-semibold text-gray-900">{{ '采集与标本信息' if type=='herbarium' else '标本信息' }}</h2><p class="text-xs text-gray-500 mt-1">详情页展示的业务字段均在这里提供修改入口。</p></div><span class="text-xs text-gray-400 font-mono">{{ item.SpecimenID if type=='herbarium' else (item.ResinID if type=='resin' else item.MaterialID) }}</span></div>
+      <div class="grid md:grid-cols-2 gap-4">
+        <div><label class="form-label">编号ID</label><input name="collector_id" value="{{ item.CollectorID or '' }}" class="input-field font-mono"></div>
+        {% if type=='herbarium' %}
+        <div><label class="form-label">采集人</label><input name="collectors" value="{{ item.Collectors or '' }}" class="input-field" placeholder="多人用逗号分隔"></div>
+        <div><label class="form-label">采集日期</label><input type="date" name="date" value="{{ item.CollectionDate or '' }}" class="input-field"></div>
+        <div><label class="form-label">采集地点</label><input name="location" value="{{ item.Location or '' }}" class="input-field"></div>
+        <div><label class="form-label">海拔</label><input type="number" step="any" name="altitude" value="{{ item.Altitude if item.Altitude is not none else '' }}" class="input-field"></div>
+        <div><label class="form-label">生境</label><input name="habitat" value="{{ item.Habitat or '' }}" class="input-field"></div>
+        <div><label class="form-label">鉴定人</label><input name="identifier" value="{{ item.Identifier or '' }}" class="input-field"></div>
+        <div><label class="form-label">鉴定日期</label><input type="date" name="identify_date" value="{{ item.IdentifyDate or '' }}" class="input-field"></div>
+        <div><label class="form-label">药用名称</label><input name="medicinal_name" value="{{ item.MedicinalName or '' }}" class="input-field"></div>
+        <div><label class="form-label">药用部位</label><input name="medicinal_part" value="{{ item.MedicinalPart or '' }}" class="input-field"></div>
+        <div><label class="form-label">标本份数</label><input type="number" min="1" name="count" value="{{ item.SpecimenCount or 1 }}" class="input-field"></div>
+        <div class="md:col-span-2"><label class="form-label">功能用途</label><textarea name="usage" rows="3" class="input-field">{{ item.Usage_Text or '' }}</textarea></div>
+        {% elif type=='resin' %}
+        <div><label class="form-label">滴胶标本名称</label><input name="resin_name" value="{{ item.ResinName or '' }}" class="input-field" required></div>
+        <div><label class="form-label">药用名称</label><input name="medicinal_name" value="{{ item.MedicinalName or '' }}" class="input-field"></div>
+        <div><label class="form-label">药用部位</label><input name="medicinal_part" value="{{ item.MedicinalPart or '' }}" class="input-field"></div>
+        <div><label class="form-label">标本份数</label><input type="number" min="1" name="count" value="{{ item.SpecimenCount or 1 }}" class="input-field"></div>
+        <div><label class="form-label">分类</label><input name="category" value="{{ item.Category or '' }}" class="input-field"></div>
+        <div><label class="form-label">鉴定人</label><input name="identifier" value="{{ item.Identifier or '' }}" class="input-field"></div>
+        <div><label class="form-label">鉴定日期</label><input type="date" name="identify_date" value="{{ item.IdentifyDate or '' }}" class="input-field"></div>
+        <div><label class="form-label">生境</label><input name="habitat" value="{{ item.Habitat or '' }}" class="input-field"></div>
+        <div><label class="form-label">海拔</label><input name="altitude" value="{{ item.Altitude or '' }}" class="input-field"></div>
+        <div class="md:col-span-2"><label class="form-label">功能用途</label><textarea name="usage" rows="3" class="input-field">{{ item.Usage_Text or '' }}</textarea></div>
+        <div class="md:col-span-2"><label class="form-label">功效</label><textarea name="efficacy" rows="3" class="input-field">{{ item.Efficacy or '' }}</textarea></div>
+        {% else %}
+        <div><label class="form-label">药材名称</label><input name="medicine_name" value="{{ item.MedicineName or '' }}" class="input-field" required></div>
+        <div><label class="form-label">药用名称</label><input name="medicinal_name" value="{{ item.MedicinalName or '' }}" class="input-field"></div>
+        <div><label class="form-label">药用部位</label><input name="medicinal_part" value="{{ item.MedicinalPart or '' }}" class="input-field"></div>
+        <div><label class="form-label">标本份数</label><input type="number" min="1" name="count" value="{{ item.SpecimenCount or 1 }}" class="input-field"></div>
+        <div><label class="form-label">分类</label><input name="category" value="{{ item.Category or '' }}" class="input-field"></div>
+        <div><label class="form-label">功能用途</label><input name="usage" value="{{ item.Usage_Text or '' }}" class="input-field"></div>
+        <div class="md:col-span-2"><label class="form-label">功效</label><textarea name="efficacy" rows="3" class="input-field">{{ item.Efficacy or '' }}</textarea></div>
+        {% endif %}
+        <div><label class="form-label">来源</label><input name="source" value="{{ item.Source or '' }}" class="input-field"></div>
+        <div><label class="form-label">物理存放位置</label><input name="physical_location" value="{{ item.PhysicalLocation or '' }}" class="input-field"></div>
+        <div class="md:col-span-2"><label class="form-label">关联视频地址</label><input type="url" name="video_url" value="{{ item.VideoURL or '' }}" class="input-field" placeholder="https://..."></div>
+      </div>
+    </section>
+
+    <section class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm">
+      <h2 class="font-semibold text-gray-900 mb-4">图片</h2>
+      <div class="grid md:grid-cols-2 gap-5 items-center">
+        {% if item.ImagePath %}<div><p class="form-label">当前图片</p><img src="{{ url_for('static', filename=item.ImagePath) }}" alt="当前图片" onclick="openImgModal(this.src)" class="w-64 h-40 max-w-full object-contain rounded-xl bg-gray-50 border cursor-zoom-in"></div>{% endif %}
+        <div><label class="form-label">更新图片 <span class="text-gray-400 font-normal">不选择则保留原图</span></label><input type="file" name="{{ 'specimen_image' if type=='herbarium' else ('resin_image' if type=='resin' else 'material_image') }}" accept="image/*" class="block w-full text-sm"></div>
+      </div>
+    </section>
+  </form>
+
+  <!-- 标本关联视频：上传与查看（独立表单，不随上方编辑表单提交） -->
+  <section class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm mt-5">
+    <div class="flex items-center justify-between mb-4">
+      <div><h2 class="font-semibold text-gray-900">视频</h2>
+      <p class="text-xs text-gray-500 mt-1">上传的视频会展示在对应标本详情页的视频区。</p></div>
+      <span class="text-xs text-gray-400">标本视频</span>
+    </div>
+
+    {% if specimen_videos %}
+    <div class="space-y-3 mb-5">
+      {% for sv in specimen_videos %}
+      <div class="flex items-center gap-4 border border-gray-100 rounded-xl p-3">
+        <div class="flex-1 min-w-0">
+          <div class="font-medium text-sm text-gray-900 truncate">{{ sv.title or '未命名视频' }}</div>
+          <div class="text-xs mt-0.5">
+            {% if sv.status == 1 %}<span class="text-emerald-600">✅ 已通过</span>
+            {% elif sv.status == 0 %}<span class="text-amber-500">⏳ 待审核</span>
+            {% else %}<span class="text-gray-400">🗑️ 已删除</span>
+            {% endif %}
+          </div>
+        </div>
+        {% if sv.video_url and sv.video_url.startswith('videos/') %}
+        <video controls preload="metadata" class="w-44 h-24 rounded-lg object-cover bg-gray-50 border flex-shrink-0"
+               src="{{ url_for('static', filename=sv.video_url) }}"></video>
+        {% elif sv.external_url %}
+        <a href="{{ sv.external_url }}" target="_blank" class="text-xs text-teal-600 underline flex-shrink-0">外部链接 ↗</a>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-sm text-gray-400 mb-5">暂无关联视频。上传后可展示在标本详情页视频区。</p>
+    {% endif %}
+
+    <form action="/specimen/{{ type }}/{{ item.SpecimenID if type=='herbarium' else (item.ResinID if type=='resin' else item.MaterialID) }}/videos/upload"
+          method="POST" enctype="multipart/form-data" class="border-t border-gray-100 pt-4">
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="md:col-span-2"><label class="form-label">视频标题</label><input name="video_title" class="input-field" placeholder="如：甘松标本采集实录"></div>
+        <div><label class="form-label">上传视频文件 <span class="text-gray-400 font-normal">（与下方链接二选一）</span></label>
+          <input type="file" name="video_file" accept="video/mp4,video/webm,video/ogg,video/quicktime" class="block w-full text-sm"></div>
+        <div><label class="form-label">或填写外部链接</label>
+          <input type="url" name="external_url" class="input-field" placeholder="https://www.bilibili.com/video/..."></div>
+        <div><label class="form-label">封面图片（可选）</label>
+          <input type="file" name="cover_file" accept="image/*" class="block w-full text-sm"></div>
+        <div class="md:col-span-2 flex justify-end pt-1">
+          <button class="px-6 py-3 rounded-xl bg-teal-600 text-white font-semibold hover:bg-teal-700">
+            <i class="fas fa-upload mr-1"></i>上传视频
+          </button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+    <!-- 图片放大查看 -->
+    <div id="imgModal" class="fixed inset-0 bg-black/70 hidden z-50 items-center justify-center p-4" onclick="closeImgModal(event)">
+      <img id="imgModalImg" src="" alt="放大查看" class="max-w-full max-h-full rounded-lg object-contain shadow-2xl" onclick="event.stopPropagation()">
+      <button type="button" onclick="closeImgModal()" class="absolute top-4 right-4 text-white text-2xl w-10 h-10 flex items-center justify-center bg-black/40 rounded-full hover:bg-black/60 cursor-pointer">&times;</button>
+    </div>
+
+    <!-- 保存/取消 按钮：放最底部、居中，取消在后 -->
+    <div class="flex gap-3 justify-center pt-2">
+      <button form="specimen-edit-form" type="submit" class="px-6 py-3 rounded-xl bg-teal-600 text-white font-semibold hover:bg-teal-700">保存全部修改</button>
+      <a href="/detail/{{ type }}/{{ item.SpecimenID if type=='herbarium' else (item.ResinID if type=='resin' else item.MaterialID) }}" class="px-5 py-3 rounded-xl border border-gray-200 text-gray-600 bg-white">取消</a>
+    </div>
+</div>
+<script>
+function openImgModal(src) {
+  document.getElementById('imgModalImg').src = src;
+  var m = document.getElementById('imgModal');
+  m.classList.remove('hidden');
+  m.classList.add('flex');
+}
+function closeImgModal(e) {
+  if (e && e.target && e.target.tagName === 'IMG') return;
+  var m = document.getElementById('imgModal');
+  m.classList.add('hidden');
+  m.classList.remove('flex');
+}
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') closeImgModal();
+});
+</script>
+<style>.form-label{display:block;font-size:.875rem;font-weight:500;color:#374151;margin-bottom:.35rem}.input-field{width:100%;padding:.65rem .85rem;border:1px solid #d1d5db;border-radius:.7rem;background:#fff;outline:none}.input-field:focus{border-color:#14b8a6;box-shadow:0 0 0 3px rgba(20,184,166,.10)}</style>
+{% endblock %}

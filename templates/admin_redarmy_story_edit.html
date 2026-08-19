@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+{% block title %}{{ '添加故事' if page_type == 'story' and not story else '信息编辑' }} - 数智高原本草{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto py-10 px-4">
+    <div class="mb-8">
+        {% if page_type != 'plant' %}
+        <a href="/admin/redarmy/stories" class="text-teal-600 hover:text-teal-700 text-sm mb-4 inline-block">
+            <i class="fas fa-arrow-left mr-1"></i>返回列表
+        </a>
+        {% endif %}
+        <h1 class="text-2xl font-bold text-gray-900">{{ '添加故事' if page_type == 'story' and not story else '信息编辑' }}</h1>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-5">
+        {% if page_type == 'plant' %}
+        <!-- 植物详情页专用表单：与首页红军本草卡片、植物详情页逐项对应 -->
+        {% set note_parts = story.note.split('|') if story and story.note else [] %}
+        <input type="hidden" name="plant_key" value="{{ note_parts[6].strip() if note_parts|length > 6 and note_parts[6].strip() else (plant_info.name.split('·')[-1] if plant_info else request.args.get('name', '').split('·')[-1]) }}">
+        <input type="hidden" name="existing_note" value="{{ story.note if story else '' }}">
+        <div>
+            <label class="form-label">植物名称 <span class="text-red-500">*</span></label>
+            <input type="text" name="title" value="{{ story.title if story else (plant_info.name if plant_info else request.args.get('name', '')) }}" required class="input-field" placeholder="如：两河口·甘松">
+            <p class="form-help">修改后：首页“红军本草”卡片标题、详情页标题会同步更新。</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="form-label">长征事件</label>
+                <input type="text" name="event" value="{{ note_parts[3].strip() if note_parts|length > 3 and note_parts[3].strip() else (plant_info.event if plant_info else '') }}" class="input-field" placeholder="如：两河口会议">
+            </div>
+            <div>
+                <label class="form-label">关联地点</label>
+                <input type="text" name="location" value="{{ note_parts[2].strip() if note_parts|length > 2 and note_parts[2].strip() else (plant_info.place if plant_info else '') }}" class="input-field" placeholder="如：两河口">
+            </div>
+        </div>
+        <div>
+            <label class="form-label">卡片副标题</label>
+            <input type="text" name="subtitle" value="{{ note_parts[4].strip() if note_parts|length > 4 and note_parts[4].strip() else (plant_info.subtitle if plant_info else '') }}" class="input-field" placeholder="如：理气开郁定方向">
+        </div>
+        <div>
+            <label class="form-label">药用价值 / 功效 <span class="text-red-500">*</span></label>
+            <input type="text" name="effect" value="{{ note_parts[0].strip() if story and note_parts|length > 0 and note_parts[0].strip() else (plant_info.effect if plant_info else '') }}" required class="input-field" placeholder="如：理气止痛，开郁醒脾">
+        </div>
+        <div>
+            <label class="form-label">详细介绍 <span class="text-red-500">*</span></label>
+            <textarea name="content" rows="5" required class="input-field" placeholder="植物详情页的资源简介、历史故事等内容...">{{ story.content if story else (plant_info.detail if plant_info else '') }}</textarea>
+            <p class="form-help">保存后：首页卡片的简介与详情页“本草记载 / 历史故事”会使用这份内容。</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="form-label">生长环境</label>
+                <textarea name="env" rows="3" class="input-field" placeholder="如：海拔3200m以上高山草甸">{{ note_parts[5].strip() if note_parts|length > 5 and note_parts[5].strip() else (plant_info.env if plant_info else '') }}</textarea>
+            </div>
+            <div>
+                <label class="form-label">学名</label>
+                <input type="text" name="sci" value="{{ note_parts[8].strip() if note_parts|length > 8 and note_parts[8].strip() else (plant_info.sci if plant_info else '') }}" class="input-field" placeholder="如：Nardostachys jatamansi">
+            </div>
+        </div>
+        <div>
+            <label class="form-label">特色菜 / 沿线风味</label>
+            <input type="text" name="specialty" value="{{ note_parts[1].strip() if story and note_parts|length > 1 and note_parts[1].strip() else (plant_info.dish if plant_info else '') }}" class="input-field" placeholder="如：🍄 高山野生菌汤锅">
+        </div>
+        <div>
+            <label class="form-label">植物照片</label>
+            <input type="file" name="plant_photos" accept="image/*" multiple class="block w-full text-sm text-gray-500 file:bg-teal-600 file:text-white file:px-4 file:py-2 file:rounded-lg file:border-0 file:font-medium file:cursor-pointer file:hover:bg-teal-700">
+            <p class="form-help">支持 JPG/PNG 等格式，可多选；新增照片会进入现有审核/展示流程。</p>
+        </div>
+        {% if plant_photos %}
+        <div>
+            <label class="form-label">已有植物照片 <span class="text-gray-400 font-normal">（点右上角 × 可删除）</span></label>
+            <div class="grid grid-cols-3 md:grid-cols-4 gap-3">
+                {% for p in plant_photos %}
+                <div class="relative group">
+                    <img src="{{ url_for('static', filename=p.image_path) }}" alt="植物照片" loading="lazy"
+                         class="w-full h-24 object-cover rounded-lg border border-gray-200" onerror="this.style.visibility='hidden'">
+                    <form method="POST" action="/admin/redarmy/photo/{{ p.id }}/delete" class="absolute -top-1.5 -right-1.5">
+                        <input type="hidden" name="next" value="{{ request.path }}">
+                        <button type="submit" title="删除此照片"
+                                class="w-7 h-7 rounded-full bg-red-600 text-white text-xs flex items-center justify-center shadow hover:bg-red-700"
+                                onclick="return confirm('确定删除这张照片吗？')">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        <div class="sync-note">
+            <i class="fas fa-link"></i>
+            <div><strong>数据联动</strong><span>本页保存后，首页“红军本草”卡片与该植物详情页使用同一条编辑数据，不再各维护一份文案。</span></div>
+        </div>
+        {% else %}
+        <!-- 原有故事表单 -->
+        <div>
+            <label class="form-label">标题 <span class="text-red-500">*</span></label>
+            <input type="text" name="title" value="{{ story.title if story else '' }}" required class="input-field" placeholder="如：🏔️ 夹金山下的救命红景天">
+        </div>
+        <div>
+            <label class="form-label">内容 <span class="text-red-500">*</span></label>
+            <textarea name="content" rows="4" required class="input-field" placeholder="故事正文...">{{ story.content if story else '' }}</textarea>
+        </div>
+        <div>
+            <label class="form-label">补充说明</label>
+            <input type="text" name="note" value="{{ story.note if story else '' }}" class="input-field" placeholder="如：📌 彝海结盟时...">
+        </div>
+        {% endif %}
+        {% if story and story.video_url %}
+        <input type="hidden" name="video_url" value="{{ story.video_url }}">
+        {% endif %}
+        <div>
+            <label class="form-label">关联视频</label>
+            <input type="file" name="video_file" accept="video/*" class="block w-full text-sm text-gray-500 file:bg-teal-600 file:text-white file:px-4 file:py-2 file:rounded-lg file:border-0 file:font-medium file:cursor-pointer file:hover:bg-teal-700">
+            <p class="text-xs text-gray-400 mt-1">支持 MP4/WebM 等格式{% if story and story.video_url %}；当前视频：{{ story.video_url }}{% endif %}</p>
+        </div>
+        {% if page_type != 'plant' %}
+        <div class="grid grid-cols-3 gap-4">
+            <div><label class="form-label">图标</label><input type="text" name="icon_class" value="{{ story.icon_class if story else 'fa-leaf' }}" class="input-field"></div>
+            <div><label class="form-label">图标背景色</label><select name="icon_bg" class="input-field"><option value="red" {{ 'selected' if story and story.icon_bg=='red' else '' }}>红色</option><option value="green" {{ 'selected' if story and story.icon_bg=='green' else '' }}>绿色</option></select></div>
+            <div><label class="form-label">排序</label><input type="number" name="sort_order" value="{{ story.sort_order if story else 0 }}" class="input-field"></div>
+        </div>
+        {% endif %}
+        {% if story %}
+        <div class="flex items-center gap-2">
+            <input type="checkbox" name="is_active" id="is_active" value="1" {{ 'checked' if story.is_active else '' }} class="w-4 h-4 text-teal-600">
+            <label for="is_active" class="text-sm text-gray-700">显示</label>
+        </div>
+        {% endif %}
+        <div class="flex gap-3 pt-4">
+            <button type="submit" class="px-6 py-2.5 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-colors font-medium">
+                <i class="fas fa-save mr-1"></i>{{ '保存' if page_type == 'plant' else ('添加故事' if not story else '保存') }}
+            </button>
+            {% if page_type == 'plant' %}
+            {% set back_name = request.args.get('name') or (plant_info.name if plant_info else '') %}
+            <a href="/redarmy/plant/?name={{ back_name|urlencode }}" class="px-6 py-2.5 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition-colors">取消</a>
+            {% else %}
+            <a href="/admin/redarmy/stories" class="px-6 py-2.5 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition-colors">取消</a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+<style>
+.form-label { display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.25rem; }
+.input-field { width: 100%; padding: 0.5rem 1rem; border: 1px solid #e5e7eb; border-radius: 0.5rem; outline: none; }
+.input-field:focus { border-color: #14b8a6; box-shadow: 0 0 0 3px rgba(20,184,166,0.1); }
+.form-help { font-size: .75rem; color: #9ca3af; margin-top: .3rem; line-height: 1.5; }
+.sync-note { display:flex; gap:.75rem; align-items:flex-start; padding:.85rem 1rem; border:1px solid #d9f3ef; background:#f0fdfa; color:#0f766e; border-radius:.75rem; font-size:.8rem; }
+.sync-note i { margin-top:.15rem; }
+.sync-note span { display:block; color:#5f7f7b; margin-top:.15rem; }
+</style>
+{% endblock %}

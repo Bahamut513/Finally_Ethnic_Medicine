@@ -1,0 +1,498 @@
+{% extends 'base.html' %}
+
+{% block title %}环境监控历史 - 数智高原本草{% endblock %}
+
+{% block content %}
+<!-- 英雄区 -->
+<section class="relative overflow-hidden"
+         style="background-image: url('{{ url_for('static', filename='images/hero-environment-tiled.png') }}'); background-size: cover; background-position: center; background-repeat: no-repeat;">
+    <div class="absolute inset-0 bg-gradient-to-b from-teal-950/80 via-teal-900/70 to-teal-950/80"></div>
+    <div class="relative z-10 py-12 lg:py-24">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="inline-block p-3 bg-white/10 backdrop-blur-sm rounded-full mb-4">
+                <i class="fas fa-thermometer-half text-3xl text-teal-200"></i>
+            </div>
+            <h1 class="text-3xl md:text-4xl font-bold text-white mb-3">仓库环境监控</h1>
+            <p class="text-sm lg:text-lg text-teal-100">温湿度历史数据与趋势分析</p>
+        </div>
+    </div>
+</section>
+
+<div class="max-w-full mx-auto py-10 px-4">
+
+    <!-- 室外天气卡片 — 丰富显示 -->
+    <div class="bg-gradient-to-br from-blue-50 to-sky-50 rounded-2xl p-5 mb-6 border border-blue-200 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+                <i class="fas fa-cloud-sun text-2xl text-blue-500"></i>
+                <div>
+                    <div class="text-sm font-bold text-gray-700">室外天气 <span id="outdoor-city" class="text-gray-400 font-normal">(成都)</span></div>
+                    <div class="text-xs text-gray-400">数据来源: wttr.in · <span id="outdoor-update-time">--</span></div>
+                </div>
+            </div>
+            <button onclick="refreshOutdoorWeather()" class="text-blue-500 hover:text-blue-700 text-sm" title="刷新">
+                <i class="fas fa-sync-alt"></i>
+            </button>
+        </div>
+
+        <!-- 主数据行：温度+体感+天气 -->
+        <div class="flex items-center gap-5 mb-3 pb-3 border-b border-blue-100">
+            <div class="flex items-center gap-2">
+                <i class="fas fa-temperature-high text-2xl text-orange-500"></i>
+                <span class="text-3xl font-bold text-gray-800"><span id="outdoor-temp">--</span>°C</span>
+            </div>
+            <div class="text-sm text-gray-500">
+                <span class="text-gray-400">体感</span> <span id="outdoor-feels" class="font-medium text-gray-700">--</span>°C
+                <span class="mx-2 text-gray-300">|</span>
+                <span id="outdoor-condition" class="text-blue-600 font-medium">--</span>
+            </div>
+        </div>
+
+        <!-- 详细气象数据网格 -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
+            <div class="bg-white/60 rounded-lg p-2.5 text-center">
+                <div class="text-gray-400 text-xs mb-0.5"><i class="fas fa-tachometer-alt mr-1"></i>气压</div>
+                <div class="font-bold text-gray-700"><span id="outdoor-pressure">--</span> <span class="text-xs font-normal text-gray-400">hPa</span></div>
+            </div>
+            <div class="bg-white/60 rounded-lg p-2.5 text-center">
+                <div class="text-gray-400 text-xs mb-0.5"><i class="fas fa-eye mr-1"></i>能见度</div>
+                <div class="font-bold text-gray-700"><span id="outdoor-visibility">--</span> <span class="text-xs font-normal text-gray-400">km</span></div>
+            </div>
+            <div class="bg-white/60 rounded-lg p-2.5 text-center">
+                <div class="text-gray-400 text-xs mb-0.5"><i class="fas fa-tint mr-1"></i>湿度</div>
+                <div class="font-bold text-gray-700"><span id="outdoor-humidity">--</span><span class="text-xs font-normal text-gray-400">%</span></div>
+            </div>
+            <div class="bg-white/60 rounded-lg p-2.5 text-center">
+                <div class="text-gray-400 text-xs mb-0.5"><i class="fas fa-wind mr-1"></i>风速</div>
+                <div class="font-bold text-gray-700"><span id="outdoor-wind">--</span> <span class="text-xs font-normal text-gray-400"><span id="outdoor-wind-dir"></span></span></div>
+            </div>
+            <div class="bg-white/60 rounded-lg p-2.5 text-center">
+                <div class="text-gray-400 text-xs mb-0.5"><i class="fas fa-sun mr-1"></i>UV指数</div>
+                <div class="font-bold text-gray-700"><span id="outdoor-uv">--</span></div>
+            </div>
+            <div class="bg-white/60 rounded-lg p-2.5 text-center">
+                <div class="text-gray-400 text-xs mb-0.5"><i class="fas fa-cloud mr-1"></i>云量</div>
+                <div class="font-bold text-gray-700"><span id="outdoor-cloud">--</span><span class="text-xs font-normal text-gray-400">%</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 统计看板卡片 -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+            <div class="text-sm text-gray-500 mb-1">今日平均温度</div>
+            <div class="text-2xl font-bold text-gray-900" id="avg-temp-today">--°C</div>
+            <div class="text-xs text-gray-400 mt-1">较昨日 <span id="temp-compare" class="text-gray-500">--</span></div>
+        </div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+            <div class="text-sm text-gray-500 mb-1">今日平均湿度</div>
+            <div class="text-2xl font-bold text-gray-900" id="avg-hum-today">--%</div>
+            <div class="text-xs text-gray-400 mt-1">较昨日 <span id="hum-compare" class="text-gray-500">--</span></div>
+        </div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+            <div class="text-sm text-gray-500 mb-1">本月记录天数</div>
+            <div class="text-2xl font-bold text-gray-900" id="days-count">--天</div>
+            <div class="text-xs text-gray-400 mt-1">共 <span id="total-records">--</span> 条记录</div>
+        </div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+            <div class="text-sm text-gray-500 mb-1">设备在线率</div>
+            <div class="text-2xl font-bold text-gray-900" id="uptime">99.9%</div>
+            <div class="text-xs text-gray-400 mt-1">已连续运行 <span id="runtime">--</span></div>
+        </div>
+    </div>
+
+    <!-- 当前数据卡片 -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <div class="bg-gradient-to-br from-orange-50 to-red-50 rounded-2xl p-6 shadow-sm border border-orange-100">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="text-sm text-gray-500 font-medium mb-1">仓库温度</div>
+                    <div class="text-5xl font-bold text-gray-900" id="current-temp">--°C</div>
+                </div>
+                <div class="w-16 h-16 bg-orange-100 rounded-2xl flex items-center justify-center">
+                    <i class="fas fa-temperature-high text-3xl text-orange-500"></i>
+                </div>
+            </div>
+            <div class="mt-2 text-sm text-gray-400">
+                更新时间: <span id="update-time-temp">--</span>
+            </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-2xl p-6 shadow-sm border border-blue-100">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="text-sm text-gray-500 font-medium mb-1">仓库湿度</div>
+                    <div class="text-5xl font-bold text-gray-900" id="current-hum">--%</div>
+                </div>
+                <div class="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center">
+                    <i class="fas fa-tint text-3xl text-blue-500"></i>
+                </div>
+            </div>
+            <div class="mt-2 text-sm text-gray-400">
+                更新时间: <span id="update-time-hum">--</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 告警区域 -->
+    <div id="alert-container" class="mb-6 hidden">
+        <div class="bg-red-50 border-l-4 border-red-500 p-4 rounded-lg shadow-sm">
+            <div class="flex items-start">
+                <i class="fas fa-exclamation-triangle text-red-500 mr-3 mt-0.5"></i>
+                <div class="flex-1">
+                    <h4 class="text-sm font-bold text-red-800 mb-1">环境异常告警</h4>
+                    <p id="alert-message" class="text-sm text-red-600"></p>
+                    <div class="mt-2 flex gap-2">
+                        <span class="text-xs bg-red-100 text-red-700 px-2 py-1 rounded-full">建议立即检查</span>
+                        <span class="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full">超标自动告警</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 图表区域 -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <!-- 温度图表 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-gray-900">温度变化趋势</h3>
+                <select id="temp-period" class="text-sm border border-gray-200 rounded-lg px-3 py-1 focus:outline-none focus:border-teal-500" onchange="loadChart('temp', this.value)">
+                    <option value="24h">最近24小时</option>
+                    <option value="7d">最近7天</option>
+                    <option value="30d" selected>最近30天</option>
+                </select>
+            </div>
+            <div style="position:relative;height:300px;">
+                <canvas id="temp-chart"></canvas>
+            </div>
+        </div>
+
+        <!-- 湿度图表 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-gray-900">湿度变化趋势</h3>
+                <select id="hum-period" class="text-sm border border-gray-200 rounded-lg px-3 py-1 focus:outline-none focus:border-teal-500" onchange="loadChart('hum', this.value)">
+                    <option value="24h">最近24小时</option>
+                    <option value="7d">最近7天</option>
+                    <option value="30d" selected>最近30天</option>
+                </select>
+            </div>
+            <div style="position:relative;height:300px;">
+                <canvas id="hum-chart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- 历史数据表格 -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+            <h3 class="text-lg font-bold text-gray-900">历史记录</h3>
+            <div class="flex gap-2">
+                <button onclick="loadHistory()" class="text-sm text-teal-600 hover:text-teal-700 flex items-center gap-1">
+                    <i class="fas fa-sync-alt"></i> 刷新
+                </button>
+                <a href="/api/environment/export?format=csv" class="text-sm text-teal-600 hover:text-teal-700 flex items-center gap-1">
+                    <i class="fas fa-download"></i> 导出CSV
+                </a>
+            </div>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">时间</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">温度</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">湿度</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">设备编号</th>
+                    </tr>
+                </thead>
+                <tbody id="history-table-body" class="divide-y divide-gray-100">
+                    <tr><td colspan="4" class="px-6 py-8 text-center text-gray-400">加载中...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="px-6 py-3 border-t border-gray-100 flex items-center justify-between">
+            <button onclick="loadHistory('prev')" class="text-sm text-teal-600 hover:text-teal-700"><i class="fas fa-chevron-left"></i> 上一页</button>
+            <span class="text-sm text-gray-500" id="page-info">第 1 页</span>
+            <button onclick="loadHistory('next')" class="text-sm text-teal-600 hover:text-teal-700">下一页 <i class="fas fa-chevron-right"></i></button>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script>
+let currentPage = 1;
+const pageSize = 20;
+
+// ===== 加载最新数据 =====
+function loadLatest() {
+    fetch('/api/environment/latest')
+        .then(response => response.json())
+        .then(data => {
+            console.log('最新数据:', data);
+            var status = (data.success && data.status) ? data.status : 'offline';
+            var isOnline = (status === 'online');
+
+            if (data.success && data.latest && isOnline) {
+                const temp = parseFloat(data.latest.Temperature);
+                const hum = parseFloat(data.latest.Humidity);
+
+                if (!isNaN(temp) && !isNaN(hum)) {
+                    document.getElementById('current-temp').textContent = temp.toFixed(1) + '°C';
+                    document.getElementById('current-hum').textContent = hum.toFixed(1) + '%';
+
+                    const timeStr = data.latest.RecordTime || '--';
+                    document.getElementById('update-time-temp').textContent = timeStr;
+                    document.getElementById('update-time-hum').textContent = timeStr;
+
+                    checkAlerts(temp, hum);
+                }
+            } else {
+                document.getElementById('current-temp').textContent = '不在线';
+                document.getElementById('current-hum').textContent = '不在线';
+                document.getElementById('update-time-temp').textContent = '设备离线';
+                document.getElementById('update-time-hum').textContent = '设备离线';
+            }
+        })
+        .catch(error => {
+            console.error('加载最新数据失败:', error);
+            document.getElementById('current-temp').textContent = '异常';
+            document.getElementById('current-hum').textContent = '异常';
+            document.getElementById('update-time-temp').textContent = '连接失败';
+            document.getElementById('update-time-hum').textContent = '连接失败';
+        });
+}
+
+// 检查告警
+function checkAlerts(temp, hum) {
+    const alerts = [];
+    if (temp > 28) alerts.push(`温度过高: ${temp.toFixed(1)}°C > 28°C`);
+    if (temp < 15) alerts.push(`温度过低: ${temp.toFixed(1)}°C < 15°C`);
+    if (hum > 70) alerts.push(`湿度过高: ${hum.toFixed(1)}% > 70%`);
+    if (hum < 30) alerts.push(`湿度过低: ${hum.toFixed(1)}% < 30%`);
+
+    const container = document.getElementById('alert-container');
+    const message = document.getElementById('alert-message');
+
+    if (alerts.length > 0) {
+        message.innerHTML = alerts.join('<br>');
+        container.classList.remove('hidden');
+    } else {
+        container.classList.add('hidden');
+    }
+}
+
+// 加载室外天气（丰富数据）
+function refreshOutdoorWeather() {
+    fetch('/api/weather/proxy')
+        .then(r => r.json())
+        .then(data => {
+            if (data.success && data.temp) {
+                document.getElementById('outdoor-temp').textContent = data.temp;
+                if (data.city) document.getElementById('outdoor-city').textContent = '(' + data.city + ')';
+                if (data.feels_like) document.getElementById('outdoor-feels').textContent = data.feels_like;
+                document.getElementById('outdoor-condition').textContent = data.text || '--';
+                if (data.pressure) document.getElementById('outdoor-pressure').textContent = data.pressure;
+                if (data.visibility) document.getElementById('outdoor-visibility').textContent = data.visibility;
+                if (data.humidity) document.getElementById('outdoor-humidity').textContent = data.humidity;
+                if (data.wind) document.getElementById('outdoor-wind').textContent = data.wind;
+                if (data.wind_dir) document.getElementById('outdoor-wind-dir').textContent = data.wind_dir;
+                if (data.uv) document.getElementById('outdoor-uv').textContent = data.uv;
+                if (data.cloud) document.getElementById('outdoor-cloud').textContent = data.cloud;
+                var now = new Date();
+                document.getElementById('outdoor-update-time').textContent = 
+                    ('0'+now.getHours()).slice(-2) + ':' + ('0'+now.getMinutes()).slice(-2);
+            }
+        })
+        .catch(e => console.error('天气获取失败:', e));
+}
+
+// ===== 加载统计数据 =====
+function loadStats() {
+    // 温湿度统计从 /latest 获取
+    fetch('/api/environment/latest')
+        .then(r => r.json())
+        .then(data => {
+            if (data.success && data.stats) {
+                const stats = data.stats;
+                document.getElementById('avg-temp-today').textContent = (parseFloat(stats.avg_temp)||0).toFixed(1) + '°C';
+                document.getElementById('avg-hum-today').textContent = (parseFloat(stats.avg_hum)||0).toFixed(1) + '%';
+                document.getElementById('total-records').textContent = stats.record_count || '0';
+            }
+        })
+        .catch(e => console.error('统计数据加载失败:', e));
+
+    // 在线率、运行天数等从 /stats 获取
+    fetch('/api/environment/stats')
+        .then(r => r.json())
+        .then(data => {
+            document.getElementById('days-count').textContent = (data.days || 0) + '天';
+            // 运行时格式化
+            if (data.runtime && data.runtime > 0) {
+                var days = Math.floor(data.runtime / 86400);
+                var hours = Math.floor((data.runtime % 86400) / 3600);
+                document.getElementById('runtime').textContent = days + '天' + hours + '小时';
+            }
+            // 设备在线率（基于实际5分钟窗口计算）
+            var uptime = data.uptime_24h !== undefined ? data.uptime_24h : 0;
+            var el = document.getElementById('uptime');
+            el.textContent = uptime.toFixed(1) + '%';
+            if (uptime >= 95) {
+                el.className = 'text-2xl font-bold text-green-600';
+            } else if (uptime >= 70) {
+                el.className = 'text-2xl font-bold text-yellow-600';
+            } else {
+                el.className = 'text-2xl font-bold text-red-600';
+            }
+        })
+        .catch(e => console.error('更多统计加载失败:', e));
+}
+
+
+// ===== 图表（基于历史数据库，不依赖实时传感器） =====
+let tempChart, humChart;
+
+function drawEmptyChart(type, message) {
+    const canvas = document.getElementById(type + '-chart');
+    const ctx = canvas.getContext('2d');
+    if (type === 'temp' && tempChart) tempChart.destroy();
+    if (type === 'hum' && humChart) humChart.destroy();
+
+    // 清空画布并显示提示文字
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#9ca3af';
+    ctx.font = '16px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(message, canvas.width / 2, canvas.height / 2);
+    // 重置 textAlign 避免影响其他绘制
+    ctx.textAlign = 'start';
+}
+
+async function loadChart(type, period) {
+    const resp = await fetch(`/api/environment/chart?type=${type}&period=${period}`);
+    const result = await resp.json();
+
+    if (!result.success || !result.data || result.data.length === 0) {
+        drawEmptyChart(type, '暂无历史数据');
+        console.log('无图表数据（数据库无历史记录）');
+        return;
+    }
+
+    const labels = result.data.map(d => d.time);
+    const values = result.data.map(d => d.value);
+    const totalPoints = result.total || result.data.length;
+    const color = type === 'temp' ? '#f97316' : '#3b82f6';
+    const yLabel = type === 'temp' ? '温度 (°C)' : '湿度 (%)';
+    const periodLabel = period === '24h' ? '近24小时' : period === '7d' ? '近7天' : '近30天';
+    const sourceNote = result.data_source === '历史数据（传感器离线）'
+        ? '⚠ 传感器离线 · ' + periodLabel + ' · ' + totalPoints + '个数据点 · 数据来源：历史记录'
+        : periodLabel + ' · ' + totalPoints + '个数据点 · 数据来源：历史记录';
+
+    const ctx = document.getElementById(type + '-chart').getContext('2d');
+
+    if (type === 'temp' && tempChart) tempChart.destroy();
+    if (type === 'hum' && humChart) humChart.destroy();
+
+    const chart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: yLabel,
+                data: values,
+                borderColor: color,
+                backgroundColor: color + '20',
+                fill: true,
+                tension: 0.4,
+                pointRadius: values.length > 48 ? 0 : 2,
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(ctx) {
+                            const raw = result.data[ctx.dataIndex];
+                            const samples = raw ? raw.sample_count : 1;
+                            return `${yLabel.replace(' (°C)', '').replace(' (%)', '')}: ${ctx.parsed.y.toFixed(1)}（${samples}条采样）`;
+                        }
+                    }
+                },
+                subtitle: {
+                    display: true,
+                    text: sourceNote,
+                    color: '#9ca3af',
+                    font: { size: 11 },
+                    padding: { bottom: 8 }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: { maxTicksLimit: period === '30d' ? 15 : 12 }
+                },
+                y: {
+                    beginAtZero: false,
+                    title: { display: true, text: yLabel },
+                    ticks: {
+                        callback: function(v) { return v.toFixed(1); }
+                    }
+                }
+            }
+        }
+    });
+
+    if (type === 'temp') tempChart = chart;
+    if (type === 'hum') humChart = chart;
+}
+
+// ===== 历史记录 =====
+function loadHistory(direction) {
+    if (direction === 'next') currentPage++;
+    else if (direction === 'prev' && currentPage > 1) currentPage--;
+
+    fetch(`/api/environment/history?hours=24`)
+        .then(r => r.json())
+        .then(data => {
+            const tbody = document.getElementById('history-table-body');
+            var records = data.recent || data.data || [];
+            if (records.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="px-6 py-8 text-center text-gray-400">暂无记录</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = records.map(r => `
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-3 text-sm text-gray-600">${r.RecordTime || '--'}</td>
+                    <td class="px-6 py-3 text-sm font-medium text-orange-600">${r.Temperature ? parseFloat(r.Temperature).toFixed(1) + '°C' : '--'}</td>
+                    <td class="px-6 py-3 text-sm font-medium text-blue-600">${r.Humidity ? parseFloat(r.Humidity).toFixed(1) + '%' : '--'}</td>
+                    <td class="px-6 py-3 text-sm text-gray-500">${r.DeviceID || '--'}</td>
+                </tr>
+            `).join('');
+
+            document.getElementById('page-info').textContent = `第 ${currentPage} 页`;
+        })
+        .catch(e => console.error('加载历史记录失败:', e));
+}
+
+// 页面初始化
+document.addEventListener('DOMContentLoaded', function() {
+    loadLatest();
+    loadStats();
+
+    refreshOutdoorWeather();
+    loadChart('temp', '30d');
+    loadChart('hum', '30d');
+    loadHistory();
+
+    // 定时刷新
+    setInterval(loadLatest, 5000);
+    setInterval(loadStats, 10000);
+    setInterval(refreshOutdoorWeather, 120000);
+});
+</script>
+{% endblock %}

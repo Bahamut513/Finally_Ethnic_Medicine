@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}红色本草资源卡片管理 - 数智高原本草{% endblock %}
+{% block content %}
+<div class="max-w-full mx-auto py-10 px-4">
+    <div class="flex items-center justify-between mb-8 flex-wrap gap-3">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">红色本草资源卡片管理</h1>
+            <p class="text-sm text-gray-500">管理「红色本草文化专题馆」的展示卡片（名称/学名/地域/分类/红色事件）</p>
+        </div>
+        <a href="/admin/redarmy/resource/add" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm">
+            <i class="fas fa-plus mr-1"></i>添加卡片
+        </a>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">排序</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">图片</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">名称 / 学名</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">地域</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">分类</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">红色事件</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">状态</th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">操作</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                {% for r in resources %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 text-sm text-gray-500">{{ r.SortOrder }}</td>
+                    <td class="px-6 py-4">
+                        {% if r.ImagePath %}
+                        <img src="{{ url_for('static', filename=r.ImagePath) }}" class="w-14 h-14 object-cover rounded-lg border border-gray-200" onerror="this.style.display='none'">
+                        {% else %}
+                        <span class="text-xs text-gray-400">无图</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4">
+                        <div class="text-sm font-bold text-gray-900">{{ r.Name }}</div>
+                        <div class="text-xs text-gray-400 italic">{{ r.SciName or '' }}</div>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-600">{{ r.Place or '—' }}</td>
+                    <td class="px-6 py-4">
+                        {% if r.Category == 'medicinal' %}
+                        <span class="px-2 py-1 text-xs bg-green-100 text-green-700 rounded-full">药用植物</span>
+                        {% elif r.Category == 'food' %}
+                        <span class="px-2 py-1 text-xs bg-amber-100 text-amber-700 rounded-full">食养资源</span>
+                        {% else %}
+                        <span class="px-2 py-1 text-xs bg-red-100 text-red-700 rounded-full">红色故事</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-600">{{ r.Event or '—' }}</td>
+                    <td class="px-6 py-4">
+                        {% if r.IsActive %}
+                        <span class="px-2 py-1 text-xs bg-green-100 text-green-700 rounded-full">显示</span>
+                        {% else %}
+                        <span class="px-2 py-1 text-xs bg-gray-100 text-gray-500 rounded-full">隐藏</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 text-right whitespace-nowrap">
+                        <a href="/admin/redarmy/resource/{{ r.ResourceID }}" class="text-red-600 hover:text-red-800 text-sm mr-3">
+                            <i class="fas fa-edit"></i> 编辑
+                        </a>
+                        <form method="POST" action="/admin/redarmy/resource/{{ r.ResourceID }}/delete" class="inline" onsubmit="return confirm('确定删除「{{ r.Name }}」吗？')">
+                            <button type="submit" class="text-gray-500 hover:text-red-700 text-sm">
+                                <i class="fas fa-trash"></i> 删除
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" class="px-6 py-12 text-center text-gray-400">暂无卡片，点击右上角「添加卡片」创建</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mt-6">
+        <a href="/about/redarmy#herb-resource" class="text-red-600 hover:text-red-700 text-sm">
+            <i class="fas fa-arrow-left mr-1"></i>返回红军本草
+        </a>
+    </div>
+</div>
+{% endblock %}

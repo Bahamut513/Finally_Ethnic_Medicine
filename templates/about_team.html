@@ -1,0 +1,223 @@
+{% extends 'base.html' %}
+
+{% block title %}团队介绍 - 数智高原本草{% endblock %}
+
+{% block content %}
+<div class="bg-gray-50 min-h-screen">
+    <!-- 头部 -->
+    <section class="relative bg-teal-700 py-8 lg:py-16 overflow-hidden">
+        <div class="max-w-full mx-auto px-4 sm:px-6 relative z-10 text-center">
+            <div class="inline-flex items-center gap-2 bg-white/15 text-white px-4 py-1.5 rounded-lg text-sm mb-4">
+                <i class="fas fa-users"></i>
+                <span>西南民族大学 · 计算机与人工智能学院</span>
+            </div>
+            <h1 class="text-4xl sm:text-5xl font-bold text-white mb-4">数智高原本草系统开发团队</h1>
+            <p class="text-lg text-emerald-100 max-w-2xl mx-auto">
+                物联网工程专业本科生科创实践团队
+            </p>
+        </div>
+    </section>
+
+    <div class="max-w-full mx-auto px-4 sm:px-6 py-6 lg:py-12">
+        
+        <!-- 团队概况 -->
+        <section class="mb-14">
+            <h2 class="text-2xl lg:text-3xl font-bold text-gray-900 mb-6 text-center">团队概况</h2>
+            <div class="w-16 h-1 bg-teal-500 mx-auto rounded-full mb-8"></div>
+            <div class="bg-white rounded-lg border border-gray-200 p-4 lg:p-8">
+                <p class="text-gray-600 leading-relaxed text-sm lg:text-base">
+                    数智高原本草系统开发团队成立于 <strong>2025 年</strong>，是一支由西南民族大学计算机与人工智能学院物联网工程专业本科生组成的科创实践团队，核心成员共 <strong>6 人</strong>。
+                </p>
+                <p class="text-gray-600 leading-relaxed text-sm lg:text-base mt-4">
+                    团队依托学校计算机与人工智能学院、青藏高原研究院、草地资源学院跨学科平台，构建了 <strong>"计算机+药学+生态+植物分类"四导师联合指导体系</strong>，在四位专业背景互补的专家共同指导下，深耕川西北高原民族医药数字化领域：
+                </p>
+                <ul class="mt-4 space-y-3 text-gray-600 leading-relaxed text-sm lg:text-base">
+                    <li class="flex items-start gap-3">
+                        <span class="w-6 h-6 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">1</span>
+                        <span><strong>陈建英教授</strong>（物联网工程专业负责人）—— 从系统架构、AIoT 技术路线与工程落地层面提供全流程技术指导，带队多次赴红原、阿坝开展高原信息化服务，为系统的分布式架构与传感集成奠定基础。</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="w-6 h-6 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">2</span>
+                        <span><strong>刘圆二级教授</strong>（草地资源学院院长）—— 依托其深耕民族医药领域多年的专业积淀，把控标本分类体系、药效信息与民族医学术语的准确性，确保数字化内容的科学性与权威性。</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="w-6 h-6 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">3</span>
+                        <span><strong>郭建丁博士</strong>（法国贝尔福-蒙贝利亚技术大学计算机博士）—— 在多智能体系统与无线通信领域的技术背景，为系统的 RFID 标签识别、传感器网络通信及未来智能化扩展提供关键支撑。</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="w-6 h-6 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">4</span>
+                        <span><strong>李娟助理研究员</strong>（西南民族大学）—— 长期从事高原植物系统分类与药用植物资源研究，为系统的标本分类鉴定、物种信息校正及科普内容建设提供专业的植物学支撑。</span>
+                    </li>
+                </ul>
+                <p class="text-gray-600 leading-relaxed text-sm lg:text-base mt-4">
+                    团队将物联网传感、Web 开发、数据采集技术与民族医药标本管理、科普需求深度融合，打造了国内首个面向藏羌彝高原药材的 <strong>RFID + 温湿度传感一体化标本管理与科普系统</strong>。
+                </p>
+            </div>
+        </section>
+
+        <!-- 指导专家 -->
+        <section class="mb-14">
+            <h2 class="text-2xl lg:text-3xl font-bold text-gray-900 mb-6 text-center">指导专家</h2>
+            <div class="w-16 h-1 bg-teal-500 mx-auto rounded-full mb-8"></div>
+            <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-teal-600 to-emerald-600 px-8 py-6">
+                    <div class="flex items-center gap-4">
+                        <div class="w-16 h-16 rounded-2xl overflow-hidden shrink-0 ring-2 ring-white/50">
+                            <img src="{{ url_for('static', filename='images/advisor_chen.jpg') }}" 
+                                 alt="陈建英教授"
+                                 class="w-full h-full object-cover">
+                        </div>
+                        <div class="text-white">
+                            <h3 class="text-2xl font-bold">陈建英 教授</h3>
+                            <p class="text-emerald-100 text-sm mt-1">博士，三级教授，硕士生导师</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-8">
+                    <p class="text-gray-600 leading-relaxed text-sm lg:text-base">
+                        西南民族大学物联网工程专业负责人、农业工程与信息技术领域研究生专业学位负责人，四川省农业农村厅项目库专家，四川省智慧旅游重点研究基地学术委员，「数据赋能智慧三农」校级科技创新团队负责人。长期从事分布式系统、AIoT、智慧农业领域研究，带队多次赴红原、阿坝开展高原信息化落地服务，拥有丰富的高原场景技术研发经验。
+                    </p>
+                </div>
+            </div>
+
+            <!-- 刘圆 -->
+            <div class="mt-6 bg-white rounded-lg border border-gray-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-teal-600 to-emerald-600 px-8 py-6">
+                    <div class="flex items-center gap-4">
+                        <div class="w-16 h-16 rounded-2xl overflow-hidden shrink-0 ring-2 ring-white/50">
+                            <img src="{{ url_for('static', filename='images/liuyuan.jpg') }}" 
+                                 alt="刘圆教授"
+                                 class="w-full h-full object-cover">
+                        </div>
+                        <div class="text-white">
+                            <h3 class="text-2xl font-bold">刘圆 二级教授</h3>
+                            <p class="text-emerald-100 text-sm mt-1">西南民族大学草地资源学院院长</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-8">
+                    <p class="text-gray-600 leading-relaxed text-sm lg:text-base">
+                        推动创建中药学（彝药）本科专业，首创"草—药—灌"治沙模式，攻克国家二级重点保护植物甘松新品种培育技术，获"国务院政府特殊津贴专家""全国少数民族医药工作表现突出个人"等荣誉。
+                    </p>
+                </div>
+            </div>
+
+            <!-- 郭建丁 -->
+            <div class="mt-6 bg-white rounded-lg border border-gray-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-teal-600 to-emerald-600 px-8 py-6">
+                    <div class="flex items-center gap-4">
+                        <div class="w-16 h-16 rounded-2xl overflow-hidden shrink-0 ring-2 ring-white/50">
+                            <img src="{{ url_for('static', filename='guojianding.jpg') }}" 
+                                 alt="郭建丁博士"
+                                 class="w-full h-full object-cover">
+                        </div>
+                        <div class="text-white">
+                            <h3 class="text-2xl font-bold">郭建丁 博士</h3>
+                            <p class="text-emerald-100 text-sm mt-1">博士，讲师</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-8">
+                    <p class="text-gray-600 leading-relaxed text-sm lg:text-base">
+                        2014年获国家留学基金委公派出国留学项目资助赴法国贝尔福-蒙贝利亚技术大学（UTBM）攻读博士，2018年获计算机专业工学博士学位。曾任职于华为科技有限公司，从事LTE研发工作。研究方向包括多智能体、强化学习、机器人控制、无线通信。
+                    </p>
+                </div>
+            </div>
+
+            <!-- 李娟 -->
+            <div class="mt-6 bg-white rounded-lg border border-gray-200 overflow-hidden">
+                <div class="bg-gradient-to-r from-teal-600 to-emerald-600 px-8 py-6">
+                    <div class="flex items-center gap-4">
+                        <div class="w-16 h-16 rounded-2xl overflow-hidden shrink-0 ring-2 ring-white/50">
+                            <img src="{{ url_for('static', filename='images/advisor_li.png') }}" 
+                                 alt="李娟助理研究员"
+                                 class="w-full h-full object-cover"
+                                 style="object-position: center 40%;">
+                        </div>
+                        <div class="text-white">
+                            <h3 class="text-2xl font-bold">李娟 助理研究员</h3>
+                            <p class="text-emerald-100 text-sm mt-1">西南民族大学</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-8">
+                    <p class="text-gray-600 leading-relaxed text-sm lg:text-base">
+                        李娟，西南民族大学助理研究员，研究方向聚焦高原植物系统分类、药用植物资源与谱系地理，在植物分类鉴定、野外资源调查、科研成果转化与科普教学方面拥有丰富的实践积累。
+                    </p>
+                    <div class="mt-4 space-y-2 text-sm text-gray-600 leading-relaxed">
+                        <p><strong class="text-teal-700">📄 科研成果与荣誉奖励</strong></p>
+                        <p><strong>学术论文</strong>：以共同第一作者在国际期刊《Journal of Heredity》发表研究论文《phylogeography and species divergence of Notholirion (Liliaceae)》，围绕百合科假百合属的谱系地理特征与物种分化机制展开研究。</p>
+                        <p><strong>品种选育</strong>：2024 年成功选育四川省非主要农作物新品种 "民松 1 号"（品种认定编号：川认药 2025012）。</p>
+                        <p><strong>成果转化</strong>：2023 年完成金川、丹巴和乡城草原有害植物调查与标本制作成果转化项目，项目经费 4.86 万元。</p>
+                        <p><strong>荣誉奖项</strong>：2025 年先后斩获第五届四川省高校教师教学创新大赛二等奖、四川省科学技术进步奖二等奖、西南民族大学科普大赛一等奖。</p>
+                    </div>
+                    <div class="mt-4 space-y-2 text-sm text-gray-600 leading-relaxed">
+                        <p><strong class="text-teal-700">🔬 主要研究课题</strong></p>
+                        <p>· 基于群体组学的甘松分类与谱系分化格局研究</p>
+                        <p>· 龙胆属药用植物基原分类与谱系地理研究</p>
+                    </div>
+                    <div class="mt-4 space-y-2 text-sm text-gray-600 leading-relaxed">
+                        <p><strong class="text-teal-700">📌 承担的重要科研项目</strong></p>
+                        <p>· 西南民族大学中央高校基本科研业务费专项资金研究类项目——中药材川贝母基源植物及近缘物种的分类研究，执行期 2022-2024 年</p>
+                        <p>· 西南民族大学引进人才科研启动资金资助项目——龙胆属药用植物基原分类与谱系地理研究，执行期 2023-2026 年</p>
+                        <p>· 横向合作项目——马尔康中药种植园药用资源收集与物种展牌设计，执行期 2025-2027 年</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 核心成员与分工 -->
+        <section class="mb-14">
+            <h2 class="text-2xl lg:text-3xl font-bold text-gray-900 mb-6 text-center">核心成员与分工</h2>
+            <div class="w-16 h-1 bg-teal-500 mx-auto rounded-full mb-8"></div>
+            <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">姓名</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">专业</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">分工</th>
+                                <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">核心职责</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-100">
+                            {% for m in members %}
+                            <tr class="hover:bg-gray-50 transition-colors">
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="flex items-center gap-3">
+                                        {% if m.avatar %}
+                                        <img src="{{ url_for('static', filename=m.avatar) }}" 
+                                             alt="{{ m.name }}"
+                                             class="w-9 h-9 rounded-full object-cover border-2 border-teal-100 shrink-0">
+                                        {% else %}
+                                        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-teal-400 to-emerald-500 flex items-center justify-center text-white text-sm font-bold shrink-0">
+                                            {{ m.name[0] }}
+                                        </div>
+                                        {% endif %}
+                                        <span class="font-bold text-gray-900 text-sm">{{ m.name }}</span>
+                                    </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{{ m.title }}</td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2.5 py-1 bg-teal-50 text-teal-700 rounded-full text-xs font-medium">{{ m.role }}</span>
+                                </td>
+                                <td class="px-6 py-4 text-sm text-gray-500">{{ m.bio }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 底部联系 -->
+        <div class="bg-gray-50 rounded-lg p-4 lg:p-8 text-center border border-gray-200">
+            <i class="fas fa-university text-4xl text-teal-500 mb-4"></i>
+            <h3 class="text-xl lg:text-2xl font-bold text-gray-800 mb-2">西南民族大学</h3>
+            <p class="text-gray-500">计算机与人工智能学院 · 物联网工程专业</p>
+            <p class="text-gray-400 text-sm mt-1">地址：四川省成都市双流区大件路文星段168号</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

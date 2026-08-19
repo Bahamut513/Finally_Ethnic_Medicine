@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+{% block title %}{% if medicine %}编辑{% else %}添加{% endif %}商品 - 土特产·文创{% endblock %}
+{% block content %}
+<div class="max-w-full mx-auto py-10 px-4">
+    
+    <!-- 页面标题 -->
+    <div class="mb-10 text-center">
+        <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-3 flex items-center justify-center gap-3">
+            <i class="fas fa-edit text-teal-600"></i>
+            {% if medicine %}编辑商品{% else %}添加商品{% endif %}
+        </h1>
+        <p class="text-gray-500 max-w-2xl mx-auto">
+            请准确填写商品信息，带 <span class="text-red-500">*</span> 为必填项。
+        </p>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+        
+        <!-- 基本信息（所有分类通用） -->
+        <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden mb-6">
+            <div class="border-b border-gray-100">
+                <div class="bg-gradient-to-r from-teal-50 to-white px-6 py-4 flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-teal-600 text-white flex items-center justify-center text-sm font-bold shadow-md">1</div>
+                    <h3 class="text-lg font-bold text-gray-800">基本信息</h3>
+                    <span class="text-xs bg-teal-100 text-teal-700 px-2 py-1 rounded-full ml-auto">必填</span>
+                </div>
+                <div class="p-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="md:col-span-2 input-group">
+                            <label class="form-label">商品名 <span class="text-red-500">*</span></label>
+                            <input type="text" name="name" required value="{{ medicine.name if medicine else '' }}" class="input-field" placeholder="输入商品名称">
+                        </div>
+                        <div class="input-group">
+                            <label class="form-label">分类 <span class="text-red-500">*</span></label>
+                            <select name="category" id="category-select" class="input-field" onchange="toggleCategoryFields()">
+                                <option value="product" {% if not medicine or medicine.category == 'product' %}selected{% endif %}>📦 土特产</option>
+                                <option value="creative" {% if medicine and medicine.category == 'creative' %}selected{% endif %}>🎨 文创·香包</option>
+                                <option value="plant" {% if medicine and medicine.category == 'plant' %}selected{% endif %}>🌱 濒危药用植物</option>
+                                <option value="specimen" {% if medicine and medicine.category == 'specimen' %}selected{% endif %}>🏷️ 标本资源</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label class="form-label">规格</label>
+                            <input type="text" name="specifications" value="{{ medicine.specifications if medicine else '' }}" class="input-field" placeholder="选填，如：500g/袋、礼盒装">
+                        </div>
+                        <div class="input-group">
+                            <label class="form-label">单价（元）</label>
+                            <input type="number" name="price" step="0.01" min="0" value="{{ medicine.price if medicine else '0' }}" class="input-field" placeholder="0.00">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. 详细说明（土特产专用） -->
+        <div id="product-fields" class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden mb-6" {% if medicine and medicine.category != 'product' %}style="display:none"{% endif %}>
+            <div class="border-b border-gray-100">
+                <div class="bg-gradient-to-r from-amber-50 to-white px-6 py-4 flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center text-sm font-bold shadow-md">2</div>
+                    <h3 class="text-lg font-bold text-gray-800">土特产详情</h3>
+                    <span class="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded-full ml-auto">土特产专用</span>
+                </div>
+                <div class="p-6 space-y-6">
+                    <div class="input-group">
+                        <label class="form-label">原料/成份</label>
+                        <textarea name="ingredients" rows="3" class="input-field" placeholder="产品原料或成分">{{ medicine.ingredients if medicine else '' }}</textarea>
+                    </div>
+                    <div class="input-group">
+                        <label class="form-label">产品规格</label>
+                        <input type="text" name="properties" value="{{ medicine.properties if medicine else '' }}" class="input-field" placeholder="如：500g/袋、礼盒装">
+                    </div>
+                    <div class="input-group">
+                        <label class="form-label"><i class="fas fa-star text-amber-500 mr-1"></i>产品特色</label>
+                        <textarea name="functions" rows="3" class="input-field" placeholder="产品的特色与亮点介绍">{{ medicine.functions if medicine else '' }}</textarea>
+                    </div>
+                    <div class="input-group">
+                        <label class="form-label">产地来源</label>
+                        <textarea name="usage_dosage" rows="2" class="input-field" placeholder="产地及来源说明">{{ medicine.usage_dosage if medicine else '' }}</textarea>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="input-group">
+                            <label class="form-label"><i class="fas fa-box text-gray-500 mr-1"></i>包装方式</label>
+                            <textarea name="adverse_reactions" rows="2" class="input-field" placeholder="包装方式">{{ medicine.adverse_reactions if medicine else '' }}</textarea>
+                        </div>
+                        <div class="input-group">
+                            <label class="form-label"><i class="fas fa-truck text-blue-500 mr-1"></i>配送说明</label>
+                            <textarea name="contraindications" rows="2" class="input-field" placeholder="发货及配送说明">{{ medicine.contraindications if medicine else '' }}</textarea>
+                        </div>
+                        <div class="input-group">
+                            <label class="form-label"><i class="fas fa-info-circle text-teal-500 mr-1"></i>保存/食用提示</label>
+                            <textarea name="precautions" rows="2" class="input-field" placeholder="保存方法或食用提示">{{ medicine.precautions if medicine else '' }}</textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 文创/植物/标本描述（通用） -->
+        <div id="other-description" class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden mb-6" {% if not medicine or medicine.category == 'product' %}style="display:none"{% endif %}>
+            <div class="border-b border-gray-100">
+                <div class="bg-gradient-to-r from-amber-50 to-white px-6 py-4 flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-amber-500 text-white flex items-center justify-center text-sm font-bold shadow-md">2</div>
+                    <h3 class="text-lg font-bold text-gray-800" id="desc-title">商品描述</h3>
+                    <span class="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded-full ml-auto">选填</span>
+                </div>
+                <div class="p-6">
+                    <div class="input-group">
+                        <label class="form-label">描述说明</label>
+                        <textarea name="functions" rows="4" class="input-field" id="desc-placeholder" placeholder="商品描述说明">{{ medicine.functions if medicine else '' }}</textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 图片与设置 -->
+        <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden mb-6">
+            <div class="border-b border-gray-100">
+                <div class="bg-gradient-to-r from-green-50 to-white px-6 py-4 flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-green-500 text-white flex items-center justify-center text-sm font-bold shadow-md">3</div>
+                    <h3 class="text-lg font-bold text-gray-800">图片与设置</h3>
+                    <span class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full ml-auto">选填</span>
+                </div>
+                <div class="p-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="input-group">
+                            <label class="form-label"><i class="fas fa-image text-teal-500 mr-1"></i>商品图片</label>
+                            <div class="mt-1 border-2 border-dashed border-gray-200 rounded-xl p-4 text-center hover:border-teal-400 transition-colors cursor-pointer" onclick="document.getElementById('medicine_image').click()">
+                                <input type="file" name="medicine_image" id="medicine_image" accept="image/png,image/jpeg,image/gif" class="hidden" onchange="document.getElementById('file-name').textContent = this.files[0]?.name || '未选择'">
+                                <i class="fas fa-cloud-upload-alt text-3xl text-gray-300 mb-2"></i>
+                                <p class="text-sm text-gray-500">点击上传商品图片</p>
+                                <p id="file-name" class="text-xs text-teal-600 mt-1">{% if medicine and medicine.image_path %}已上传{% else %}未选择文件{% endif %}</p>
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            <label class="flex items-center gap-3 p-4 bg-gray-50 rounded-xl cursor-pointer hover:bg-teal-50 transition-colors">
+                                <input type="checkbox" name="is_available" {% if not medicine or medicine.is_available %}checked{% endif %} class="w-5 h-5 text-teal-600 rounded">
+                                <div>
+                                    <span class="text-sm font-medium text-gray-700">在售</span>
+                                    <p class="text-xs text-gray-400">标记该商品可供购买</p>
+                                </div>
+                            </label>
+                            <div class="flex items-center gap-3 p-4 bg-gray-50 rounded-xl">
+                                <i class="fas fa-sort text-gray-400"></i>
+                                <div>
+                                    <span class="text-sm font-medium text-gray-700">排序</span>
+                                    <p class="text-xs text-gray-400">数字越小越靠前</p>
+                                </div>
+                                <input type="number" name="sort_order" value="{{ medicine.sort_order if medicine else 0 }}" class="ml-auto w-20 px-3 py-1.5 border rounded-lg text-sm text-center">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 提交按钮 -->
+        <div class="flex gap-4">
+            <button type="submit" class="flex-1 bg-teal-600 text-white py-3.5 rounded-xl font-bold hover:bg-teal-700 transition-all shadow-lg shadow-teal-500/30 text-base">
+                <i class="fas fa-save mr-2"></i> {% if medicine %}保存修改{% else %}提交录入{% endif %}
+            </button>
+            <a href="/self/admin" class="flex-1 bg-gray-100 text-gray-600 py-3.5 rounded-xl font-bold text-center hover:bg-gray-200 transition-all text-base">
+                <i class="fas fa-times mr-2"></i> 取消
+            </a>
+        </div>
+    </form>
+</div>
+
+<script>
+function toggleCategoryFields() {
+    var cat = document.getElementById('category-select').value;
+    var productFields = document.getElementById('product-fields');
+    var otherDesc = document.getElementById('other-description');
+    var descTitle = document.getElementById('desc-title');
+    var descPlaceholder = document.getElementById('desc-placeholder');
+    
+    if (cat === 'product') {
+        productFields.style.display = 'block';
+        otherDesc.style.display = 'none';
+    } else {
+        productFields.style.display = 'none';
+        otherDesc.style.display = 'block';
+        if (cat === 'creative') {
+            descTitle.textContent = '文创说明';
+            descPlaceholder.placeholder = '文创产品设计理念、材质说明等';
+        } else if (cat === 'plant') {
+            descTitle.textContent = '植物说明';
+            descPlaceholder.placeholder = '植物品种、生长习性、养护说明等';
+        } else if (cat === 'specimen') {
+            descTitle.textContent = '标本说明';
+            descPlaceholder.placeholder = '标本来源、制作工艺、保存方式等';
+        }
+    }
+}
+
+// 页面加载时执行
+document.addEventListener('DOMContentLoaded', toggleCategoryFields);
+</script>
+
+<style>
+.form-label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; }
+.input-field { width: 100%; padding: 10px 14px; border: 1.5px solid #e5e7eb; border-radius: 10px; font-size: 14px; transition: all 0.2s; background: #fff; }
+.input-field:focus { outline: none; border-color: #14b8a6; box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.1); }
+</style>
+{% endblock %}

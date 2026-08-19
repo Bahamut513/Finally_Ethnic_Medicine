@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ video.title }} - 数智高原本草{% endblock %}
+
+{% block content %}
+<div class="bg-gray-50 min-h-screen py-10">
+    <div class="max-w-full mx-auto px-4">
+        
+        <!-- 视频播放器 -->
+        {% if video.video_url and video.video_url.startswith('http') %}
+        <!-- 外链视频：点击播放后跳转到该网址 -->
+        <div class="bg-black rounded-2xl overflow-hidden shadow-xl relative cursor-pointer group" onclick="window.open('{{ video.video_url }}', '_blank')" title="点击跳转到视频原网址">
+            {% if video.cover_image %}
+            <img src="{{ url_for('static', filename=video.cover_image) }}" alt="{{ video.title }}" class="w-full object-cover">
+            {% else %}
+            <div class="w-full aspect-video flex items-center justify-center bg-gradient-to-br from-teal-800 to-emerald-900">
+                <i class="fas fa-play-circle text-6xl text-white/60"></i>
+            </div>
+            {% endif %}
+            <div class="absolute inset-0 flex items-center justify-center">
+                <div class="w-16 h-16 rounded-full bg-black/50 group-hover:bg-black/70 flex items-center justify-center transition-colors">
+                    <i class="fas fa-play text-white text-2xl ml-1"></i>
+                </div>
+            </div>
+            <span class="absolute bottom-3 right-3 bg-black/60 text-white text-xs px-2 py-1 rounded-full flex items-center gap-1">
+                <i class="fas fa-external-link-alt"></i> 外链视频，点击跳转原网址
+            </span>
+        </div>
+        {% else %}
+        <!-- 本地视频播放器 -->
+        <div class="bg-black rounded-2xl overflow-hidden shadow-xl">
+            <video controls autoplay class="w-full" poster="{{ url_for('static', filename=video.cover_image) if video.cover_image else '' }}">
+                <source src="{{ url_for('static', filename=video.video_url) }}" type="video/mp4">
+                您的浏览器不支持视频播放
+            </video>
+        </div>
+        {% endif %}
+        
+        <!-- 视频信息 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mt-6">
+            <h1 class="text-2xl font-bold text-gray-900">{{ video.title }}</h1>
+            
+            <div class="flex flex-wrap items-center gap-4 mt-3 text-sm text-gray-500">
+                {% if video.teacher_name %}
+                <span><i class="fas fa-chalkboard-teacher mr-1"></i> {{ video.teacher_name }}</span>
+                {% endif %}
+                <span><i class="far fa-eye mr-1"></i> {{ video.view_count }}次播放</span>
+                {% if video.duration %}
+                <span><i class="far fa-clock mr-1"></i> {{ (video.duration // 60) }}:{{ '%02d' % (video.duration % 60) }}</span>
+                {% endif %}
+                <span><i class="far fa-calendar-alt mr-1"></i> {{ video.create_time.strftime('%Y-%m-%d') if video.create_time else '' }}</span>
+            </div>
+            
+            {% if video.tags %}
+            <div class="flex flex-wrap gap-2 mt-4">
+                {% for tag in video.tags.split(',') %}
+                <span class="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-full">#{{ tag.strip() }}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            <div class="mt-4 pt-4 border-t border-gray-100">
+                <h3 class="font-medium text-gray-900 mb-2">简介</h3>
+                <p class="text-gray-600 leading-relaxed">{{ video.description or '暂无简介' }}</p>
+            </div>
+        </div>
+        
+        <!-- 相关推荐 -->
+        {% if related %}
+        <div class="mt-8">
+            <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center">
+                <i class="fas fa-thumbs-up text-teal-600 mr-2"></i>
+                相关推荐
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+                {% for r in related %}
+                <div class="bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all">
+                    <a href="/science/{{ r.id }}">
+                        <div class="aspect-video bg-gray-200 relative">
+                            {% if r.cover_image %}
+                            <img src="{{ url_for('static', filename=r.cover_image) }}" 
+                                 alt="{{ r.title }}"
+                                 class="w-full h-full object-cover">
+                            {% else %}
+                            <div class="w-full h-full flex items-center justify-center bg-gradient-to-br from-teal-700 to-emerald-700">
+                                <i class="fas fa-play-circle text-3xl text-white/50"></i>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="p-3">
+                            <h3 class="font-medium text-gray-800 text-sm line-clamp-2">{{ r.title }}</h3>
+                            <div class="flex items-center justify-between mt-2 text-xs text-gray-400">
+                                <span><i class="far fa-eye mr-1"></i>{{ r.view_count }}</span>
+                                {% if r.duration %}
+                                <span>{{ (r.duration // 60) }}:{{ '%02d' % (r.duration % 60) }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        
+    </div>
+</div>
+{% endblock %}

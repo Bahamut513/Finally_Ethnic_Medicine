@@ -1,0 +1,1543 @@
+{% extends 'base.html' %}
+
+{% block title %}数据录入中心 - 数智高原本草{% endblock %}
+
+{% block content %}
+<!-- 英雄区：全宽背景图 -->
+<section class="relative overflow-hidden"
+         style="background-image: url('{{ url_for('static', filename='images/hero-entry.png') }}'); background-size: cover; background-position: center; background-repeat: no-repeat;">
+    <div class="absolute inset-0 bg-gradient-to-b from-teal-950/80 via-teal-900/70 to-teal-950/80"></div>
+    <div class="relative z-10 py-12 lg:py-24">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="inline-block p-3 bg-white/10 backdrop-blur-sm rounded-full mb-4">
+                <i class="fas fa-pen-alt text-3xl text-teal-200"></i>
+            </div>
+            <h1 class="text-3xl md:text-4xl font-bold text-white mb-3">数据录入中心</h1>
+            <p class="text-sm lg:text-lg text-teal-100 max-w-2xl mx-auto">
+                请准确填写标本信息，带 <span class="text-red-500">*</span> 为必填项。
+                系统支持OCR智能识别，上传图片即可自动提取信息。
+            </p>
+        </div>
+    </div>
+</section>
+
+<div class="max-w-full mx-auto py-10 px-4">
+
+    <!-- 标签切换 - 美化 -->
+    <div class="flex justify-center mb-8">
+        <div class="bg-gray-100 p-1 rounded-2xl inline-flex shadow-sm">
+            <button onclick="switchTab('herbarium')" id="btn-herbarium" 
+                    class="px-8 py-3 rounded-xl font-medium transition-all duration-300 flex items-center gap-2 active-tab">
+                <i class="fas fa-leaf"></i>
+                <span>腊叶标本</span>
+            </button>
+            <button onclick="switchTab('material')" id="btn-material" 
+                    class="px-8 py-3 rounded-xl font-medium transition-all duration-300 flex items-center gap-2">
+                <i class="fas fa-flask"></i>
+                <span>药材标本</span>
+            </button>
+            <button onclick="switchTab('resin')" id="btn-resin" 
+                    class="px-8 py-3 rounded-xl font-medium transition-all duration-300 flex items-center gap-2">
+                <i class="fas fa-eyedropper"></i>
+                <span>滴胶标本</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 腊叶标本表单 -->
+        <form id="form-herbarium" class="form-container" action="/entry/herbarium" method="POST" enctype="multipart/form-data">
+            
+            <!-- 进度条 -->
+            <div class="flex justify-center items-center mb-6">
+                <div class="flex items-center justify-center">
+                    <div class="step-item active">
+                        <div class="step-number">1</div>
+                        <span class="step-text">物种信息</span>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="step-item">
+                        <div class="step-number">2</div>
+                        <span class="step-text">采集记录</span>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="step-item">
+                        <div class="step-number">3</div>
+                        <span class="step-text">鉴定药用</span>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="step-item">
+                        <div class="step-number">4</div>
+                        <span class="step-text">图片上传</span>
+                    </div>
+                </div>
+                <span class="text-xs text-gray-400 ml-4">* 必填项</span>
+            </div>
+
+            <!-- 卡片式设计 -->
+            <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+                
+                <!-- 1. 物种信息 -->
+                <div class="border-b border-gray-100">
+                    <div class="bg-gradient-to-r from-teal-50 to-white px-6 py-4 flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-teal-600 text-white flex items-center justify-center text-sm font-bold shadow-md">1</div>
+                        <h3 class="text-lg font-bold text-gray-800">物种信息</h3>
+                        <span class="text-xs bg-teal-100 text-teal-700 px-2 py-1 rounded-full ml-auto">基础信息</span>
+                    </div>
+                    <div class="p-6">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="input-group">
+                                <label class="form-label">
+                                    中文名 <span class="text-red-500">*</span>
+                                    <span class="text-xs text-gray-400 ml-1">(必填)</span>
+                                </label>
+                                <div class="relative">
+                                    <i class="fas fa-font absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                                    <input type="text" name="chinese_name" required 
+                                           class="input-field pl-10" 
+                                           placeholder="如：毛蕊花">
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label class="form-label">拉丁学名</label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div class="relative">
+                                        <i class="fas fa-language absolute left-3 top-1/2 -translate-y-1/2 text-blue-500"></i>
+                                        <input type="text" name="latin_name"
+                                               class="input-field pl-10 font-bold text-blue-700"
+                                               placeholder="属名 + 种加词">
+                                    </div>
+                                    <div class="relative">
+                                        <i class="fas fa-user-edit absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                                        <input type="text" name="latin_name_authority"
+                                               class="input-field pl-10"
+                                               placeholder="命名人 如：L.">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label class="form-label">科名</label>
+                                <div class="relative">
+                                    <i class="fas fa-tree absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                                    <input type="text" name="family" 
+                                           class="input-field pl-10" 
+                                           placeholder="如：玄参科">
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label class="form-label">属名</label>
+                                <div class="relative">
+                                    <i class="fas fa-leaf absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                                    <input type="text" name="genus" 
+                                           class="input-field pl-10" 
+                                           placeholder="如：毛蕊花属">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. 采集记录 -->
+                <div class="border-b border-gray-100">
+                    <div class="bg-gradient-to-r from-teal-50 to-white px-6 py-4 flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-teal-600 text-white flex items-center justify-center text-sm font-bold shadow-md">2</div>
+                        <h3 class="text-lg font-bold text-gray-800">采集记录</h3>
+                        <span class="text-xs bg-teal-100 text-teal-700 px-2 py-1 rounded-full ml-auto">野外信息</span>
+                    </div>
+                    <div class="p-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- 采集号输入框 - 添加实时检查 -->
+                            <div class="md:col-span-2 input-group">
+                                <label class="form-label">采集号 (ID) <span class="text-red-500">*</span></label>
+                                <div class="relative">
+                                    <i class="fas fa-qrcode absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                                    <input type="text" name="specimen_id" id="specimen_id" required 
+                                           class="input-field pl-10 font-mono" 
+                                           placeholder="Y-01-01-01-148"
+                                           value="{{ request.args.get('id', '') }}">
+                                </div>
+                                <div id="specimen-id-status" class="text-xs mt-1"></div>
+                            </div>
+
+                            <div class="input-group">
+                                <label class="form-label">编号ID <span class="text-red-500">*</span> <span class="text-xs text-gray-400 font-normal">（支持RFID扫描）</span></label>
+                                <div class="relative">
+                                    <i class="fas fa-rss absolute left-3 top-1/2 -translate-y-1/2 text-teal-500" id="rfid-icon" style="display:none;"></i>
+                                    <input type="text" name="collector_id" id="collector_id" required
+                                           class="input-field font-mono pl-10"
+                                           placeholder="RFID扫码或手动输入编号ID"
+                                           autocomplete="off">
+                                </div>
+                                <div id="rfid-status" class="text-xs mt-1 text-gray-400">
+                                    <i class="fas fa-info-circle mr-1"></i>RFID扫描器对准标签，自动识别
+                                </div>
+                            </div>
+                            <script>
+                            // RFID扫描支持 - 检测快速输入（RFID通常<100ms完成）
+                            document.addEventListener('DOMContentLoaded', function() {
+                                const rfidInput = document.getElementById('collector_id');
+                                const rfidIcon = document.getElementById('rfid-icon');
+                                const rfidStatus = document.getElementById('rfid-status');
+                                let rfidTimer = null;
+                                let rfidStartTime = 0;
+                                
+                                if (rfidInput) {
+                                    // 仅桌面端自动聚焦RFID（移动端避免弹出键盘）
+                                    var isMobile = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+                                    if (!isMobile) {
+                                        setTimeout(() => rfidInput.focus(), 500);
+                                    }
+                                    
+                                    rfidInput.addEventListener('focus', function() {
+                                        this.select();
+                                    });
+                                    
+                                    rfidInput.addEventListener('keydown', function(e) {
+                                        if (e.key === 'Enter') {
+                                            e.preventDefault();
+                                            // RFID扫描通常以Enter结束
+                                            const val = this.value.trim();
+                                            if (val.length > 5) {
+                                                // 可能是RFID扫描，自动跳转到下一个字段
+                                                const nextField = document.getElementById('specimen_id') || 
+                                                                  this.closest('.input-group').nextElementSibling?.querySelector('input');
+                                                if (nextField) nextField.focus();
+                                            }
+                                        }
+                                    });
+                                    
+                                    rfidInput.addEventListener('input', function() {
+                                        const now = Date.now();
+                                        if (!rfidStartTime || now - rfidStartTime > 500) {
+                                            rfidStartTime = now;
+                                        }
+                                        
+                                        // 显示RFID扫描状态
+                                        if (this.value.length > 0) {
+                                            rfidIcon.style.display = 'block';
+                                            rfidStatus.innerHTML = '<span class="text-teal-600"><i class="fas fa-check-circle mr-1"></i>已识别</span>';
+                                        } else {
+                                            rfidIcon.style.display = 'none';
+                                            rfidStatus.innerHTML = '<span class="text-gray-400"><i class="fas fa-info-circle mr-1"></i>RFID扫描器对准标签，自动识别</span>';
+                                        }
+                                        
+                                        // 清除之前的定时器
+                                        if (rfidTimer) clearTimeout(rfidTimer);
+
+                                        // 输入停止后2秒自动跳转到采集号（仅桌面端）
+                                        if (!isMobile) {
+                                            rfidTimer = setTimeout(() => {
+                                                if (this.value.trim().length > 0) {
+                                                    const specimenInput = document.getElementById('specimen_id');
+                                                    if (specimenInput) specimenInput.focus();
+                                                }
+                                            }, 2000);
+                                        }
+                                    });
+                                }
+                            });
+                            </script>
+                            
+                            <div class="input-group">
+                                <label class="form-label">采集日期</label>
+                                <div class="relative">
+                                    <i class="fas fa-calendar absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                                    <input type="date" name="date" 
+                                           class="input-field pl-10">
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label class="form-label">采集人</label>
+                                <div class="relative">
+                                    <i class="fas fa-users absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                                    <input type="text" name="collectors" 
+                                           class="input-field pl-10" 
+                                           placeholder="冯景秋，李媚，苏国忠">
+                                </div>
+                                <p class="text-xs text-gray-400 mt-1">多人请用中文逗号分隔</p>
+                            </div>
+                            <div class="md:col-span-2 input-group">
+                                <label class="form-label">采集地点</label>
+                                <div class="relative">
+                                    <i class="fas fa-map-marker-alt absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                                    <input type="text" name="location" 
+                                           class="input-field pl-10" 
+                                           placeholder="四川省 雅江县 下渡沟前段">
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label class="form-label">海拔 (米)</label>
+                                <div class="relative">
+                                    <i class="fas fa-mountain absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                                    <input type="number" name="altitude" 
+                                           class="input-field pl-10" 
+                                           placeholder="2933">
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label class="form-label">生境</label>
+                                <div class="relative">
+                                    <i class="fas fa-leaf absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                                    <input type="text" name="habitat" 
+                                           class="input-field pl-10" 
+                                           placeholder="如：林缘、草地">
+                                </div>
+                            </div>
+                            <div class="md:col-span-2 input-group">
+    <label class="form-label">物理存放位置</label>
+    <div class="relative">
+        <i class="fas fa-map-pin absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+        <input type="text" name="physical_location" 
+               class="input-field pl-10" 
+               placeholder="如：标本柜A-3-2，无则填暂无"
+               value="暂无">
+    </div>
+    <p class="text-xs text-gray-400 mt-1">填写标本在仓库中的具体存放位置</p>
+</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. 鉴定与药用 -->
+                <div class="border-b border-gray-100">
+                    <div class="bg-gradient-to-r from-teal-50 to-white px-6 py-4 flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-teal-600 text-white flex items-center justify-center text-sm font-bold shadow-md">3</div>
+                        <h3 class="text-lg font-bold text-gray-800">鉴定与药用</h3>
+                        <span class="text-xs bg-teal-100 text-teal-700 px-2 py-1 rounded-full ml-auto">功效信息</span>
+                    </div>
+                    <div class="p-6">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="input-group">
+                                <label class="form-label">药材名 (别名)</label>
+                                <input type="text" name="medicinal_name" 
+                                       class="input-field" 
+                                       placeholder="如：蕊花">
+                            </div>
+                            <div class="input-group">
+                                <label class="form-label">药用部位 <span class="text-xs text-gray-400 font-normal">（可多选）</span></label>
+                                <div class="flex flex-wrap gap-2 mt-1" id="part-checkboxes">
+                                    {% set parts = ['全草','根','根茎','茎','叶','花','果实','种子','树皮'] %}
+                                    {% for p in parts %}
+                                    <label class="part-label inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg hover:border-teal-300 cursor-pointer transition-all" data-value="{{ p }}">
+                                        <input type="checkbox" name="part" value="{{ p }}" class="part-checkbox w-3.5 h-3.5 text-teal-600 rounded">
+                                        <span class="text-sm text-gray-700">{{ p }}</span>
+                                    </label>
+                                    {% endfor %}
+                                    <label class="part-label inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg hover:border-teal-300 cursor-pointer transition-all" data-value="其他">
+                                        <input type="checkbox" name="part" value="其他" class="part-checkbox w-3.5 h-3.5 text-teal-600 rounded" onchange="document.getElementById('other-part').style.display = this.checked ? 'inline-block' : 'none'">
+                                        <span class="text-sm text-gray-700">其他</span>
+                                    </label>
+                                    <input type="text" id="other-part" name="other_part" placeholder="请填写" class="w-28 px-2 py-1 border border-gray-200 rounded-lg text-sm ml-1" style="display:none;">
+                                </div>
+                            </div>
+                            <script>
+                            document.addEventListener('DOMContentLoaded', function() {
+                                document.querySelectorAll('.part-checkbox').forEach(cb => {
+                                    cb.addEventListener('change', function() {
+                                        const label = this.closest('.part-label');
+                                        if (this.checked) {
+                                            label.classList.add('bg-teal-50', 'border-teal-500', 'text-teal-700');
+                                            label.classList.remove('bg-gray-50', 'border-gray-200');
+                                        } else {
+                                            label.classList.remove('bg-teal-50', 'border-teal-500', 'text-teal-700');
+                                            label.classList.add('bg-gray-50', 'border-gray-200');
+                                        }
+                                    });
+                                });
+                            });
+                            </script>
+                            <div class="input-group">
+                                <label class="form-label">标本份数</label>
+                                <input type="number" name="count" 
+                                       class="input-field" 
+                                       placeholder="1" min="1" value="1">
+                            </div>
+                            <div class="md:col-span-3 input-group">
+                                <label class="form-label">功能用途</label>
+                                <textarea name="usage" rows="2" 
+                                          class="input-field" 
+                                          placeholder="如：消肿、止血、拔毒"></textarea>
+                            </div>
+                            <div class="md:col-span-3 input-group">
+                                <label class="form-label">来源 <span class="text-red-500">*</span></label>
+                                <input type="text" name="source" required
+                                       class="input-field"
+                                       placeholder="如：四川省雅江县">
+                            </div>
+                            <div class="input-group">
+                                <label class="form-label">鉴定人</label>
+                                <input type="text" name="identifier" 
+                                       class="input-field" 
+                                       placeholder="如：lijuan">
+                            </div>
+                            <div class="input-group">
+                                <label class="form-label">鉴定日期</label>
+                                <input type="date" name="identify_date" 
+                                       class="input-field">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. 图片与视频上传 -->
+                <div>
+                    <div class="bg-gradient-to-r from-teal-50 to-white px-6 py-4 flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-teal-600 text-white flex items-center justify-center text-sm font-bold shadow-md">4</div>
+                        <h3 class="text-lg font-bold text-gray-800">图片与视频上传</h3>
+                        <span class="text-xs bg-teal-100 text-teal-700 px-2 py-1 rounded-full ml-auto">OCR识别</span>
+                    </div>
+                    <div class="p-6 space-y-6">
+                        <!-- 1. OCR识别图片区域 -->
+                        <div class="bg-blue-50 rounded-xl border-2 border-dashed border-blue-300 p-6 text-center hover:border-blue-500 transition-colors group">
+                            <div class="mb-3">
+                                <i class="fas fa-magic text-3xl text-blue-400 group-hover:text-blue-500 transition-colors"></i>
+                            </div>
+                            <h4 class="font-medium text-gray-800 mb-2">1. OCR识别图片</h4>
+                            <p class="text-xs text-gray-500 mb-4">上传带有文字信息的图片，系统自动提取信息</p>
+                            <div class="flex flex-col items-center gap-3">
+                                <div>
+                                    <label for="herbarium-ocr-image"
+                                           class="px-6 py-2.5 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors cursor-pointer inline-flex items-center gap-2">
+                                        <i class="fas fa-cloud-upload-alt"></i>
+                                        选择OCR图片
+                                    </label>
+                                    <input type="file" id="herbarium-ocr-image" name="herbarium_ocr_image"
+                                           accept="image/*" class="hidden" onchange="updateFileName(this, 'herbarium-ocr-name')">
+                                </div>
+                                <span id="herbarium-ocr-name" class="text-sm text-gray-500">未选择文件</span>
+                                <button type="button" onclick="ocrRecognize('herbarium', event)"
+                                        class="mt-2 px-4 py-2 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-lg text-sm hover:from-blue-600 hover:to-blue-700 transition-all shadow-md inline-flex items-center gap-2">
+                                    <i class="fas fa-magic"></i>
+                                    <span>开始OCR识别</span>
+                                </button>
+                                <div id="herbarium-ocr-status" class="text-xs text-gray-400 mt-1 hidden">
+                                    <span id="herbarium-ocr-engine"></span>
+                                    <span id="herbarium-ocr-confidence"></span>
+                                    <span id="herbarium-ocr-preprocess"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2. 标本展示图片区域 -->
+                        <div class="bg-gray-50 rounded-xl border-2 border-dashed border-gray-300 p-6 text-center hover:border-teal-500 transition-colors group">
+                            <div class="mb-3">
+                                <i class="fas fa-camera text-3xl text-gray-400 group-hover:text-teal-500 transition-colors"></i>
+                            </div>
+                            <h4 class="font-medium text-gray-800 mb-2">2. 标本展示图片</h4>
+                            <p class="text-xs text-gray-500 mb-4">上传用于展示的标本照片（必填）</p>
+                            <div class="flex flex-col items-center gap-3">
+                                <div>
+                                    <label for="herbarium-image"
+                                           class="px-6 py-2.5 bg-teal-600 text-white rounded-lg font-medium hover:bg-teal-700 transition-colors cursor-pointer inline-flex items-center gap-2">
+                                        <i class="fas fa-camera"></i>
+                                        选择标本图片
+                                    </label>
+                                    <input type="file" id="herbarium-image" name="specimen_image"
+                                           accept="image/*" required class="hidden" onchange="updateFileName(this, 'herbarium-file-name')">
+                                </div>
+                                <span id="herbarium-file-name" class="text-sm text-gray-500">未选择文件</span>
+                            </div>
+                        </div>
+
+                        <!-- 3. 视频信息（选填） -->
+                        <div class="bg-purple-50 rounded-xl border-2 border-dashed border-purple-300 p-6 hover:border-purple-500 transition-colors group">
+                            <div class="mb-3 text-center">
+                                <i class="fas fa-video text-3xl text-purple-400 group-hover:text-purple-500 transition-colors"></i>
+                            </div>
+                            <h4 class="font-medium text-gray-800 mb-2 text-center">3. 视频信息（选填）</h4>
+                            <p class="text-xs text-gray-500 mb-4 text-center">上传视频文件可在线播放，填写外链则跳转，视频标题和封面为必填</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="input-group">
+                                    <label class="form-label">上传视频文件</label>
+                                    <input type="file" name="video_file" accept="video/mp4,video/webm,video/ogg"
+                                           class="block w-full text-sm text-gray-500 file:bg-purple-600 file:text-white file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:text-xs file:font-medium hover:file:bg-purple-700">
+                                    <p class="text-xs text-gray-400 mt-1">上传后可直接在详情页播放</p>
+                                </div>
+                                <div class="input-group">
+                                    <label class="form-label">视频封面 <span class="text-red-500">*</span></label>
+                                    <input type="file" name="video_cover" accept="image/png,image/jpeg,image/gif"
+                                           class="block w-full text-sm text-gray-500 file:bg-purple-600 file:text-white file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:text-xs file:font-medium hover:file:bg-purple-700">
+                                </div>
+                                <div class="input-group">
+                                    <label class="form-label">视频标题 <span class="text-red-500">*</span></label>
+                                    <input type="text" name="video_title" class="input-field" placeholder="输入视频标题">
+                                </div>
+                                <div class="input-group">
+                                    <label class="form-label">或填写外链（二选一）</label>
+                                    <input type="url" name="video_url" class="input-field" placeholder="https://www.bilibili.com/video/...">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 提交按钮 -->
+            <div class="flex gap-4 pt-4">
+                <button type="submit" id="submit-btn"
+                        class="flex-1 bg-gradient-to-r from-teal-600 to-teal-700 text-white py-4 rounded-xl font-bold hover:from-teal-700 hover:to-teal-800 transition-all shadow-lg shadow-teal-500/30 flex items-center justify-center gap-3 text-lg">
+                    <i class="fas fa-check-circle"></i>
+                    <span>提交腊叶标本</span>
+                </button>
+                <button type="reset"
+                        class="flex-1 bg-gray-100 text-gray-600 rounded-xl font-medium hover:bg-gray-200 transition-all border border-gray-200 py-4 flex items-center justify-center gap-2 text-base">
+                    重置
+                </button>
+            </div>
+            <p class="text-xs text-gray-400 mt-3 text-center">
+                <i class="fas fa-info-circle mr-1"></i>
+                提交后可在标本详情页补充上传更多照片和视频
+            </p>
+        </form>
+
+    <!-- 药材标本表单 -->
+        <form id="form-material" class="form-container hidden" action="/entry/material" method="POST" enctype="multipart/form-data">
+            
+            <!-- 进度条 -->
+            <div class="flex items-center justify-center mb-6">
+                    <div class="step-item active">
+                        <div class="step-number">1</div>
+                        <span class="step-text">植物信息</span>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="step-item">
+                        <div class="step-number">2</div>
+                        <span class="step-text">药材详情</span>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="step-item">
+                        <div class="step-number">3</div>
+                        <span class="step-text">图片上传</span>
+                    </div>
+                    <span class="text-xs text-gray-400 ml-4">* 必填项</span>
+                </div>
+
+            <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+                
+                <!-- 1. 来源植物信息 -->
+                <div class="border-b border-gray-100">
+                    <div class="bg-gradient-to-r from-teal-50 to-white px-6 py-4 flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-teal-600 text-white flex items-center justify-center text-sm font-bold shadow-md">1</div>
+                        <h3 class="text-lg font-bold text-gray-800">来源植物信息</h3>
+                    </div>
+                    <div class="p-6">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="input-group">
+                                <label class="form-label">中文名 <span class="text-red-500">*</span></label>
+                                <input type="text" name="chinese_name" required
+                                       class="input-field"
+                                       placeholder="如：佛掌参">
+                            </div>
+                            <div class="input-group">
+                                <label class="form-label">拉丁学名</label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <input type="text" name="latin_name"
+                                           class="input-field font-bold text-blue-700"
+                                           placeholder="属名 + 种加词">
+                                    <input type="text" name="latin_name_authority"
+                                           class="input-field"
+                                           placeholder="命名人 如：L.">
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label class="form-label">科名</label>
+                                <input type="text" name="family"
+                                       class="input-field"
+                                       placeholder="如：兰科">
+                            </div>
+                            <div class="input-group">
+                                <label class="form-label">属名</label>
+                                <input type="text" name="genus"
+                                       class="input-field"
+                                       placeholder="如：手参属">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. 药材详情 - 添加药材编号实时检查 -->
+                <div class="border-b border-gray-100">
+                    <div class="bg-gradient-to-r from-teal-50 to-white px-6 py-4 flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-teal-600 text-white flex items-center justify-center text-sm font-bold shadow-md">2</div>
+                        <h3 class="text-lg font-bold text-gray-800">药材详情</h3>
+                    </div>
+                    <div class="p-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="input-group">
+                                <label class="form-label">药材名称 <span class="text-red-500">*</span></label>
+                                <input type="text" name="medicine_name" required 
+                                       class="input-field" 
+                                       placeholder="如：佛掌参">
+                            </div>
+                            <div class="input-group">
+                                <label class="form-label">药材分类 <span class="text-red-500">*</span></label>
+                                <select name="category" required class="input-field">
+                                    <option value="">请选择分类</option>
+                                    <option value="根及根茎类">根及根茎类</option>
+                                    <option value="全草类">全草类</option>
+                                    <option value="花及叶类">花及叶类</option>
+                                    <option value="果实及种子类">果实及种子类</option>
+                                    <option value="茎木类皮类">茎木类皮类</option>
+                                    <option value="其他">其他</option>
+                                </select>
+                            </div>
+                            <div class="input-group">
+                                <label class="form-label">编号ID <span class="text-red-500">*</span> <span class="text-xs text-gray-400 font-normal">（支持RFID扫描）</span></label>
+                                <div class="relative">
+                                    <i class="fas fa-rss absolute left-3 top-1/2 -translate-y-1/2 text-teal-500" id="rfid-icon-mat" style="display:none;"></i>
+                                    <input type="text" name="collector_id" id="collector_id_mat" required
+                                           class="input-field font-mono pl-10"
+                                           placeholder="RFID扫码或手动输入"
+                                           autocomplete="off">
+                                </div>
+                                <div id="rfid-status-mat" class="text-xs mt-1 text-gray-400">
+                                    <i class="fas fa-info-circle mr-1"></i>RFID扫描器对准标签，自动识别
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label class="form-label">药材编号 <span class="text-xs text-gray-400 font-normal">（不填则自动生成 MAT-00001 格式）</span></label>
+                                <input type="text" name="material_id" id="material_id" 
+                                       class="input-field font-mono" 
+                                       placeholder="留空自动生成统一编号">
+                                <div id="material-id-status" class="text-xs mt-1"></div>
+                            </div>
+                            <div class="input-group">
+                                <label class="form-label">来源 <span class="text-red-500">*</span></label>
+                                <input type="text" name="source" required
+                                       class="input-field" 
+                                       placeholder="如：草药摊">
+                            </div>
+                            <div class="md:col-span-2 input-group">
+    <label class="form-label">物理存放位置</label>
+    <div class="relative">
+        <i class="fas fa-map-pin absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+        <input type="text" name="physical_location" 
+               class="input-field pl-10" 
+               placeholder="如：药材柜B-2-5，无则填暂无"
+               value="暂无">
+    </div>
+    <p class="text-xs text-gray-400 mt-1">填写药材在仓库中的具体存放位置</p>
+</div>
+
+                            <div class="md:col-span-2 input-group">
+                                <label class="form-label">功效</label>
+                                <textarea name="efficacy" rows="4" 
+                                          class="input-field" 
+                                          placeholder="如：补肾益气，生精润肺..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. 图片与视频上传 -->
+                <div>
+                    <div class="bg-gradient-to-r from-teal-50 to-white px-6 py-4 flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-teal-600 text-white flex items-center justify-center text-sm font-bold shadow-md">3</div>
+                        <h3 class="text-lg font-bold text-gray-800">图片与视频上传</h3>
+                    </div>
+                    <div class="p-6 space-y-6">
+                        <!-- 1. OCR识别图片 -->
+                        <div class="bg-blue-50 rounded-xl border-2 border-dashed border-blue-300 p-6 text-center hover:border-blue-500 transition-colors group">
+                            <div class="mb-3">
+                                <i class="fas fa-magic text-3xl text-blue-400 group-hover:text-blue-500 transition-colors"></i>
+                            </div>
+                            <h4 class="font-medium text-gray-800 mb-2">1. OCR识别图片</h4>
+                            <p class="text-xs text-gray-500 mb-4">上传带有文字信息的图片，系统自动提取信息</p>
+                            <div class="flex flex-col items-center gap-3">
+                                <div>
+                                    <label for="material-ocr-image"
+                                           class="px-6 py-2.5 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors cursor-pointer inline-flex items-center gap-2">
+                                        <i class="fas fa-cloud-upload-alt"></i>
+                                        选择OCR图片
+                                    </label>
+                                    <input type="file" id="material-ocr-image" name="material_ocr_image"
+                                           accept="image/*" class="hidden" onchange="updateFileName(this, 'material-ocr-name')">
+                                </div>
+                                <span id="material-ocr-name" class="text-sm text-gray-500">未选择文件</span>
+                                <button type="button" onclick="ocrRecognize('material', event)"
+                                        class="mt-2 px-4 py-2 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-lg text-sm hover:from-blue-600 hover:to-blue-700 transition-all shadow-md inline-flex items-center gap-2">
+                                    <i class="fas fa-magic"></i>
+                                    <span>开始OCR识别</span>
+                                </button>
+                                <div id="material-ocr-status" class="text-xs text-gray-400 mt-1 hidden">
+                                    <span id="material-ocr-engine"></span>
+                                    <span id="material-ocr-confidence"></span>
+                                    <span id="material-ocr-preprocess"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2. 标本展示图片 -->
+                        <div class="bg-gray-50 rounded-xl border-2 border-dashed border-gray-300 p-6 text-center hover:border-emerald-500 transition-colors group">
+                            <div class="mb-3">
+                                <i class="fas fa-camera text-3xl text-gray-400 group-hover:text-emerald-500 transition-colors"></i>
+                            </div>
+                            <h4 class="font-medium text-gray-800 mb-2">2. 标本展示图片</h4>
+                            <p class="text-xs text-gray-500 mb-4">上传用于展示的标本照片（必填）</p>
+                            <div class="flex flex-col items-center gap-3">
+                                <div>
+                                    <label for="material-image"
+                                           class="px-6 py-2.5 bg-teal-600 text-white rounded-lg font-medium hover:bg-emerald-700 transition-colors cursor-pointer inline-flex items-center gap-2">
+                                        <i class="fas fa-camera"></i>
+                                        选择标本图片
+                                    </label>
+                                    <input type="file" id="material-image" name="material_image"
+                                           accept="image/*" required class="hidden" onchange="updateFileName(this, 'material-file-name')">
+                                </div>
+                                <span id="material-file-name" class="text-sm text-gray-500">未选择文件</span>
+                            </div>
+                        </div>
+
+                        <!-- 3. 视频信息（选填） -->
+                        <div class="bg-purple-50 rounded-xl border-2 border-dashed border-purple-300 p-6 hover:border-purple-500 transition-colors group">
+                            <div class="mb-3 text-center">
+                                <i class="fas fa-video text-3xl text-purple-400 group-hover:text-purple-500 transition-colors"></i>
+                            </div>
+                            <h4 class="font-medium text-gray-800 mb-2 text-center">3. 视频信息（选填）</h4>
+                            <p class="text-xs text-gray-500 mb-4 text-center">上传视频文件可在线播放，填写外链则跳转，视频标题和封面为必填</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="input-group">
+                                    <label class="form-label">上传视频文件</label>
+                                    <input type="file" name="video_file" accept="video/mp4,video/webm,video/ogg"
+                                           class="block w-full text-sm text-gray-500 file:bg-purple-600 file:text-white file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:text-xs file:font-medium hover:file:bg-purple-700">
+                                    <p class="text-xs text-gray-400 mt-1">上传后可直接在详情页播放</p>
+                                </div>
+                                <div class="input-group">
+                                    <label class="form-label">视频封面 <span class="text-red-500">*</span></label>
+                                    <input type="file" name="video_cover" accept="image/png,image/jpeg,image/gif"
+                                           class="block w-full text-sm text-gray-500 file:bg-purple-600 file:text-white file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:text-xs file:font-medium hover:file:bg-purple-700">
+                                </div>
+                                <div class="input-group">
+                                    <label class="form-label">视频标题 <span class="text-red-500">*</span></label>
+                                    <input type="text" name="video_title" class="input-field" placeholder="输入视频标题">
+                                </div>
+                                <div class="input-group">
+                                    <label class="form-label">或填写外链（二选一）</label>
+                                    <input type="url" name="video_url" class="input-field" placeholder="https://www.bilibili.com/video/...">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 提交按钮 -->
+            <div class="flex gap-4 pt-4">
+                <button type="submit" id="material-submit-btn"
+                        class="flex-1 bg-gradient-to-r from-teal-600 to-teal-700 text-white py-4 rounded-xl font-bold hover:from-teal-700 hover:to-teal-800 transition-all shadow-lg shadow-teal-500/30 flex items-center justify-center gap-3 text-lg">
+                    <i class="fas fa-check-circle"></i>
+                    <span>提交药材标本</span>
+                </button>
+                <button type="reset"
+                        class="flex-1 bg-gray-100 text-gray-600 rounded-xl font-medium hover:bg-gray-200 transition-all border border-gray-200 py-4 flex items-center justify-center gap-2 text-base">
+                    重置
+                </button>
+            </div>
+            <p class="text-xs text-gray-400 mt-3 text-center">
+                <i class="fas fa-info-circle mr-1"></i>
+                提交后可在标本详情页补充上传更多照片和视频
+            </p>
+        </form>
+
+    <!-- 滴胶标本表单 -->
+        <form id="form-resin" class="form-container hidden" action="/entry/resin" method="POST" enctype="multipart/form-data">
+            
+            <div class="flex items-center justify-center mb-6">
+                <div class="step-item active">
+                    <div class="step-number">1</div>
+                    <span class="step-text">植物信息</span>
+                </div>
+                <div class="step-line"></div>
+                <div class="step-item">
+                    <div class="step-number">2</div>
+                    <span class="step-text">滴胶详情</span>
+                </div>
+                <div class="step-line"></div>
+                <div class="step-item">
+                    <div class="step-number">3</div>
+                    <span class="step-text">鉴定药用</span>
+                </div>
+                <div class="step-line"></div>
+                <div class="step-item">
+                    <div class="step-number">4</div>
+                    <span class="step-text">图片上传</span>
+                </div>
+                <span class="text-xs text-gray-400 ml-4">* 必填项</span>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+                
+                <!-- 1. 来源植物信息 -->
+                <div class="border-b border-gray-100">
+                    <div class="bg-gradient-to-r from-teal-50 to-white px-6 py-4 flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-teal-600 text-white flex items-center justify-center text-sm font-bold shadow-md">1</div>
+                        <h3 class="text-lg font-bold text-gray-800">来源植物信息</h3>
+                    </div>
+                    <div class="p-6">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="input-group">
+                                <label class="form-label">中文名 <span class="text-red-500">*</span></label>
+                                <input type="text" name="chinese_name" required
+                                       class="input-field"
+                                       placeholder="如：宝兴百合">
+                            </div>
+                            <div class="input-group">
+                                <label class="form-label">拉丁学名</label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <input type="text" name="latin_name"
+                                           class="input-field font-bold text-blue-700"
+                                           placeholder="属名 + 种加词">
+                                    <input type="text" name="latin_name_authority"
+                                           class="input-field"
+                                           placeholder="命名人 如：Franch.">
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label class="form-label">科名</label>
+                                <input type="text" name="family"
+                                       class="input-field"
+                                       placeholder="如：百合科">
+                            </div>
+                            <div class="input-group">
+                                <label class="form-label">属名</label>
+                                <input type="text" name="genus"
+                                       class="input-field"
+                                       placeholder="如：百合属">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. 滴胶详情 -->
+                <div class="border-b border-gray-100">
+                    <div class="bg-gradient-to-r from-teal-50 to-white px-6 py-4 flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-teal-600 text-white flex items-center justify-center text-sm font-bold shadow-md">2</div>
+                        <h3 class="text-lg font-bold text-gray-800">滴胶标本详情</h3>
+                    </div>
+                    <div class="p-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="input-group">
+                                <label class="form-label">滴胶标本名称 <span class="text-red-500">*</span></label>
+                                <input type="text" name="resin_name" required 
+                                       class="input-field" 
+                                       placeholder="如：宝兴百合滴胶标本">
+                            </div>
+                            <div class="input-group">
+                                <label class="form-label">分类</label>
+                                <input type="text" name="category"
+                                       class="input-field"
+                                       placeholder="如：全草类、根及根茎类（选填）">
+                            </div>
+                            <div class="input-group">
+                                <label class="form-label">编号ID <span class="text-red-500">*</span></label>
+                                <input type="text" name="collector_id" required
+                                       class="input-field font-mono" 
+                                       placeholder="RFID扫码或手动输入"
+                                       autocomplete="off">
+                            </div>
+                            <div class="input-group">
+                                <label class="form-label">滴胶编号</label>
+                                <input type="text" name="resin_id" 
+                                       class="input-field font-mono" 
+                                       placeholder="不填则自动生成（如 RESIN-00001）">
+                            </div>
+                            <div class="input-group">
+                                <label class="form-label">功效</label>
+                                <textarea name="efficacy" rows="2" 
+                                          class="input-field" 
+                                          placeholder="如：清热、润肺、安神"></textarea>
+                            </div>
+                            <div class="input-group">
+                                <label class="form-label">生境 <span class="text-red-500">*</span></label>
+                                <input type="text" name="habitat" required
+                                       class="input-field"
+                                       placeholder="如：林缘、草地">
+                            </div>
+                            <div class="input-group">
+                                <label class="form-label">海拔（米） <span class="text-red-500">*</span></label>
+                                <input type="text" name="altitude" required
+                                       class="input-field"
+                                       placeholder="如：2933 或 1000-2000">
+                            </div>
+                            <div class="input-group">
+                                <label class="form-label">来源 <span class="text-red-500">*</span></label>
+                                <input type="text" name="source" required
+                                       class="input-field" 
+                                       placeholder="如：四川省雅江县">
+                            </div>
+                            <div class="input-group">
+                                <label class="form-label">物理存放位置</label>
+                                <input type="text" name="physical_location" 
+                                       class="input-field" 
+                                       placeholder="如：展柜B-2-1"
+                                       value="暂无">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. 鉴定与药用 -->
+                <div class="border-b border-gray-100">
+                    <div class="bg-gradient-to-r from-teal-50 to-white px-6 py-4 flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-teal-600 text-white flex items-center justify-center text-sm font-bold shadow-md">3</div>
+                        <h3 class="text-lg font-bold text-gray-800">鉴定与药用</h3>
+                        <span class="text-xs bg-teal-100 text-teal-700 px-2 py-1 rounded-full ml-auto">功效信息</span>
+                    </div>
+                    <div class="p-6">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="input-group">
+                                <label class="form-label">药材名 (别名)</label>
+                                <input type="text" name="medicinal_name" 
+                                       class="input-field" 
+                                       placeholder="如：蕊花">
+                            </div>
+                            <div class="input-group">
+                                <label class="form-label">药用部位 <span class="text-xs text-gray-400 font-normal">（可多选）</span></label>
+                                <div class="flex flex-wrap gap-2 mt-1">
+                                    {% set parts = ['全草','根','根茎','茎','叶','花','果实','种子','树皮'] %}
+                                    {% for p in parts %}
+                                    <label class="part-label inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg hover:border-teal-300 cursor-pointer transition-all" data-value="{{ p }}">
+                                        <input type="checkbox" name="part" value="{{ p }}" class="part-checkbox w-3.5 h-3.5 text-teal-600 rounded">
+                                        <span class="text-sm text-gray-700">{{ p }}</span>
+                                    </label>
+                                    {% endfor %}
+                                    <label class="part-label inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-lg hover:border-teal-300 cursor-pointer transition-all" data-value="其他">
+                                        <input type="checkbox" name="part" value="其他" class="part-checkbox w-3.5 h-3.5 text-teal-600 rounded" onchange="document.getElementById('resin-other-part').style.display = this.checked ? 'inline-block' : 'none'">
+                                        <span class="text-sm text-gray-700">其他</span>
+                                    </label>
+                                    <input type="text" id="resin-other-part" name="other_part" placeholder="请填写" class="w-28 px-2 py-1 border border-gray-200 rounded-lg text-sm ml-1" style="display:none;">
+                                </div>
+                            </div>
+                            <script>
+                            document.addEventListener('DOMContentLoaded', function() {
+                                document.querySelectorAll('#form-resin .part-checkbox').forEach(cb => {
+                                    cb.addEventListener('change', function() {
+                                        const label = this.closest('.part-label');
+                                        if (this.checked) {
+                                            label.classList.add('bg-teal-50', 'border-teal-500', 'text-teal-700');
+                                            label.classList.remove('bg-gray-50', 'border-gray-200');
+                                        } else {
+                                            label.classList.remove('bg-teal-50', 'border-teal-500', 'text-teal-700');
+                                            label.classList.add('bg-gray-50', 'border-gray-200');
+                                        }
+                                    });
+                                });
+                            });
+                            </script>
+                            <div class="input-group">
+                                <label class="form-label">标本份数</label>
+                                <input type="number" name="count" 
+                                       class="input-field" 
+                                       placeholder="1" min="1" value="1">
+                            </div>
+                            <div class="md:col-span-3 input-group">
+                                <label class="form-label">功能用途</label>
+                                <textarea name="usage" rows="2" 
+                                          class="input-field" 
+                                          placeholder="如：消肿、止血、拔毒"></textarea>
+                            </div>
+                            <div class="input-group">
+                                <label class="form-label">鉴定人</label>
+                                <input type="text" name="identifier" 
+                                       class="input-field" 
+                                       placeholder="如：lijuan">
+                            </div>
+                            <div class="input-group">
+                                <label class="form-label">鉴定日期</label>
+                                <input type="date" name="identify_date" 
+                                       class="input-field">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. 图片与视频上传 -->
+                <div>
+                    <div class="bg-gradient-to-r from-teal-50 to-white px-6 py-4 flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-full bg-teal-600 text-white flex items-center justify-center text-sm font-bold shadow-md">4</div>
+                        <h3 class="text-lg font-bold text-gray-800">图片与视频上传</h3>
+                        <span class="text-xs bg-teal-100 text-teal-700 px-2 py-1 rounded-full ml-auto">OCR识别</span>
+                    </div>
+                    <div class="p-6 space-y-6">
+                        <!-- 1. OCR识别图片 -->
+                        <div class="bg-blue-50 rounded-xl border-2 border-dashed border-blue-300 p-6 text-center hover:border-blue-500 transition-colors group">
+                            <div class="mb-3">
+                                <i class="fas fa-magic text-3xl text-blue-400 group-hover:text-blue-500 transition-colors"></i>
+                            </div>
+                            <h4 class="font-medium text-gray-800 mb-2">1. OCR识别图片</h4>
+                            <p class="text-xs text-gray-500 mb-4">上传带有文字信息的图片，系统自动提取信息</p>
+                            <div class="flex flex-col items-center gap-3">
+                                <div>
+                                    <label for="resin-ocr-image"
+                                           class="px-6 py-2.5 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors cursor-pointer inline-flex items-center gap-2">
+                                        <i class="fas fa-cloud-upload-alt"></i>
+                                        选择OCR图片
+                                    </label>
+                                    <input type="file" id="resin-ocr-image" name="resin_ocr_image"
+                                           accept="image/*" class="hidden" onchange="updateFileName(this, 'resin-ocr-name')">
+                                </div>
+                                <span id="resin-ocr-name" class="text-sm text-gray-500">未选择文件</span>
+                                <button type="button" onclick="ocrRecognize('resin', event)"
+                                        class="mt-2 px-4 py-2 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-lg text-sm hover:from-blue-600 hover:to-blue-700 transition-all shadow-md inline-flex items-center gap-2">
+                                    <i class="fas fa-magic"></i>
+                                    <span>开始OCR识别</span>
+                                </button>
+                                <div id="resin-ocr-status" class="text-xs text-gray-400 mt-1 hidden">
+                                    <span id="resin-ocr-engine"></span>
+                                    <span id="resin-ocr-confidence"></span>
+                                    <span id="resin-ocr-preprocess"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 2. 滴胶标本展示图片 -->
+                        <div class="bg-gray-50 rounded-xl border-2 border-dashed border-gray-300 p-6 text-center hover:border-teal-500 transition-colors group">
+                            <div class="mb-3">
+                                <i class="fas fa-camera text-3xl text-gray-400 group-hover:text-amber-500 transition-colors"></i>
+                            </div>
+                            <h4 class="font-medium text-gray-800 mb-2">2. 滴胶标本展示图片</h4>
+                            <p class="text-xs text-gray-500 mb-4">上传滴胶标本的展示照片（必填）</p>
+                            <div class="flex flex-col items-center gap-3">
+                                <div>
+                                    <label for="resin-image"
+                                           class="px-6 py-2.5 bg-teal-600 text-white rounded-lg font-medium hover:bg-amber-700 transition-colors cursor-pointer inline-flex items-center gap-2">
+                                        <i class="fas fa-camera"></i>
+                                        选择图片
+                                    </label>
+                                    <input type="file" id="resin-image" name="resin_image"
+                                           accept="image/*" required class="hidden" onchange="updateFileName(this, 'resin-file-name')">
+                                </div>
+                                <span id="resin-file-name" class="text-sm text-gray-500">未选择文件</span>
+                            </div>
+                        </div>
+
+                        <!-- 3. 视频信息（选填） -->
+                        <div class="bg-purple-50 rounded-xl border-2 border-dashed border-purple-300 p-6 hover:border-purple-500 transition-colors group">
+                            <div class="mb-3 text-center">
+                                <i class="fas fa-video text-3xl text-purple-400 group-hover:text-purple-500 transition-colors"></i>
+                            </div>
+                            <h4 class="font-medium text-gray-800 mb-2 text-center">3. 视频信息（选填）</h4>
+                            <p class="text-xs text-gray-500 mb-4 text-center">上传视频文件可在线播放，填写外链则跳转，视频标题和封面为必填</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="input-group">
+                                    <label class="form-label">上传视频文件</label>
+                                    <input type="file" name="video_file" accept="video/mp4,video/webm,video/ogg"
+                                           class="block w-full text-sm text-gray-500 file:bg-purple-600 file:text-white file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:text-xs file:font-medium hover:file:bg-purple-700">
+                                    <p class="text-xs text-gray-400 mt-1">上传后可直接在详情页播放</p>
+                                </div>
+                                <div class="input-group">
+                                    <label class="form-label">视频封面 <span class="text-red-500">*</span></label>
+                                    <input type="file" name="video_cover" accept="image/png,image/jpeg,image/gif"
+                                           class="block w-full text-sm text-gray-500 file:bg-purple-600 file:text-white file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:text-xs file:font-medium hover:file:bg-purple-700">
+                                </div>
+                                <div class="input-group">
+                                    <label class="form-label">视频标题 <span class="text-red-500">*</span></label>
+                                    <input type="text" name="video_title" class="input-field" placeholder="输入视频标题">
+                                </div>
+                                <div class="input-group">
+                                    <label class="form-label">或填写外链（二选一）</label>
+                                    <input type="url" name="video_url" class="input-field" placeholder="https://www.bilibili.com/video/...">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex gap-4 pt-4">
+                <button type="submit" id="resin-submit-btn"
+                        class="flex-1 bg-gradient-to-r from-teal-600 to-teal-700 text-white py-4 rounded-xl font-bold hover:from-teal-700 hover:to-teal-800 transition-all shadow-lg shadow-teal-500/30 flex items-center justify-center gap-3 text-lg">
+                    <i class="fas fa-check-circle"></i>
+                    <span>提交滴胶标本</span>
+                </button>
+                <button type="reset"
+                        class="flex-1 bg-gray-100 text-gray-600 rounded-xl font-medium hover:bg-gray-200 transition-all border border-gray-200 py-4 flex items-center justify-center gap-2 text-base">
+                    重置
+                </button>
+            </div>
+            <p class="text-xs text-gray-400 mt-3 text-center">
+                <i class="fas fa-info-circle mr-1"></i>
+                提交后可在标本详情页补充上传更多照片和视频
+            </p>
+        </form>
+</div>
+
+<style>
+/* 表单容器动画 */
+.form-container {
+    transition: opacity 0.3s ease-in-out;
+}
+
+/* 输入框样式 */
+.input-field {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    background-color: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.75rem;
+    outline: none;
+    transition: all 0.2s;
+    font-size: 0.95rem;
+    color: #1f2937;
+}
+
+.input-field:focus {
+    background-color: #fff;
+    border-color: #14b8a6;
+    box-shadow: 0 0 0 4px rgba(20, 184, 166, 0.1);
+}
+
+.input-field.pl-10 {
+    padding-left: 2.5rem;
+}
+
+.form-label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #374151;
+    margin-bottom: 0.375rem;
+}
+
+/* 步骤条样式 */
+.step-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    z-index: 10;
+}
+
+.step-number {
+    width: 2rem;
+    height: 2rem;
+    background-color: #e5e7eb;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #6b7280;
+    margin-bottom: 0.25rem;
+    transition: all 0.3s;
+}
+
+.step-item.active .step-number {
+    background-color: #14b8a6;
+    color: white;
+    box-shadow: 0 4px 6px -1px rgba(20, 184, 166, 0.3);
+}
+
+.step-text {
+    font-size: 0.75rem;
+    color: #6b7280;
+    font-weight: 500;
+}
+
+.step-item.active .step-text {
+    color: #14b8a6;
+}
+
+.step-line {
+    width: 3rem;
+    height: 2px;
+    background-color: #e5e7eb;
+    margin: 0 0.5rem;
+    margin-bottom: 1.5rem;
+}
+
+/* 标签切换按钮 */
+.active-tab {
+    background: linear-gradient(135deg, #14b8a6, #0d9488);
+    color: white;
+    box-shadow: 0 4px 10px -2px rgba(20, 184, 166, 0.4);
+}
+
+#btn-herbarium, #btn-material, #btn-resin {
+    background: #fff;
+    color: #4b5563;
+}
+
+#btn-herbarium.active-tab, #btn-material.active-tab, #btn-resin.active-tab {
+    background: linear-gradient(135deg, #14b8a6, #0d9488) !important;
+    color: white !important;
+    box-shadow: 0 4px 10px -2px rgba(20, 184, 166, 0.4);
+}
+
+#btn-herbarium:not(.active-tab):hover, #btn-material:not(.active-tab):hover, #btn-resin:not(.active-tab):hover {
+    background-color: #f3f4f6;
+}
+
+/* 动画 */
+@keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+.animate-slide-in {
+    animation: slideIn 0.3s ease-out;
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+    .step-line {
+        width: 1rem;
+    }
+    
+    .step-text {
+        display: none;
+    }
+}
+</style>
+
+<script>
+
+// 树脂编号实时检查
+(function() {
+    const form = document.getElementById('form-resin');
+    if (!form) return;
+    const resinIdInput = form.querySelector('[name="resin_id"]');
+    const submitBtn = document.getElementById('resin-submit-btn');
+    const statusDiv = document.createElement('div');
+    statusDiv.className = 'text-xs mt-1';
+    if (resinIdInput && resinIdInput.parentNode) {
+        resinIdInput.parentNode.appendChild(statusDiv);
+        
+        resinIdInput.addEventListener('input', function() {
+            const val = this.value.trim();
+            if (!val) {
+                statusDiv.innerHTML = '<span class="text-gray-400"><i class="fas fa-info-circle mr-1"></i>不填则自动生成编号</span>';
+                if (submitBtn) submitBtn.disabled = false;
+                return;
+            }
+            
+            fetch('/api/check-id/resin/' + encodeURIComponent(val))
+                .then(function(r) { return r.json(); })
+                .then(function(data) {
+                    if (data.exists) {
+                        if (data.status === 'Rejected') {
+                            statusDiv.innerHTML = '<span class="text-yellow-500"><i class="fas fa-exclamation-triangle mr-1"></i>该编号已被驳回，将重新提交</span>';
+                            if (submitBtn) submitBtn.disabled = false;
+                        } else {
+                            statusDiv.innerHTML = '<span class="text-red-500"><i class="fas fa-times-circle mr-1"></i>该编号已存在，不能重复提交</span>';
+                            if (submitBtn) submitBtn.disabled = true;
+                        }
+                    } else {
+                        statusDiv.innerHTML = '<span class="text-green-500"><i class="fas fa-check-circle mr-1"></i>编号可用</span>';
+                        if (submitBtn) submitBtn.disabled = false;
+                    }
+                });
+        });
+    }
+})();
+
+// 文件选择显示文件名
+
+function updateFileName(input, spanId) {
+    const fileName = input.files[0]?.name || '未选择文件';
+    document.getElementById(spanId).textContent = fileName;
+}
+
+// 切换标签页
+// OCR识别并填充表单 - 使用OCR专用图片
+function ocrRecognize(type, evt) {
+    if (!evt) evt = window.event;
+    switchTab(type);
+    
+    // 使用OCR专用的文件输入
+    const fileInputId = type === 'herbarium' ? 'herbarium-ocr-image' : (type === 'resin' ? 'resin-ocr-image' : 'material-ocr-image');
+    const fileInput = document.getElementById(fileInputId);
+    const file = fileInput.files[0];
+    
+    if (!file) {
+        alert('请先上传OCR识别图片');
+        return;
+    }
+
+    // 显示识别中状态
+    const btn = evt.currentTarget || evt.target;
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 识别中...';
+    btn.disabled = true;
+
+    // 状态区域
+    const statusDiv = document.getElementById(type + '-ocr-status');
+    const engineSpan = document.getElementById(type + '-ocr-engine');
+    const confSpan = document.getElementById(type + '-ocr-confidence');
+    const preprocSpan = document.getElementById(type + '-ocr-preprocess');
+    
+    if (statusDiv) {
+        statusDiv.classList.remove('hidden');
+        statusDiv.innerHTML = '<i class="fas fa-spinner fa-spin text-blue-500"></i>  正在预处理图像并识别...';
+    }
+
+    const formData = new FormData();
+    formData.append('image', file);
+    formData.append('type', type);
+
+    fetch('/ocr/recognize', {
+        method: 'POST',
+        credentials: 'include',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(result => {
+        if (result.success) {
+            const data = result.data;
+            const meta = data._meta || {};
+            const form = document.getElementById('form-' + type);
+            console.log('[OCR] Form found:', !!form, 'Type:', type, 'Fields:', Object.keys(data).filter(k => k !== '_meta').join(','));
+            
+            // 填充字段（跳过 _meta 和 _part）
+            for (const key in data) {
+                if (key === '_meta') continue;
+                if (key === '_part') {
+                    // 处理药用部位复选框
+                    const partValue = data[key];
+                    if (partValue) {
+                        const checkboxes = form.querySelectorAll('[name="part"]');
+                        checkboxes.forEach(function(cb) {
+                            if (partValue.indexOf(cb.value) !== -1) {
+                                cb.checked = true;
+                                cb.dispatchEvent(new Event('change', { bubbles: true }));
+                            }
+                        });
+                        // 如果复选框没匹配上，尝试填到 other_part
+                        const otherInput = form.querySelector('[name="other_part"]');
+                        if (otherInput && !Array.from(checkboxes).some(cb => cb.checked)) {
+                            otherInput.value = partValue;
+                            otherInput.style.display = 'inline-block';
+                        }
+                    }
+                    continue;
+                }
+                const element = form.querySelector('[name="' + key + '"]');
+                if (element) {
+                    console.log('[OCR] Fill:', key, '=', data[key], '| tag:', element.tagName);
+                    if (element.tagName === 'SELECT') {
+                        // 下拉框：匹配选项
+                        const options = element.options;
+                        let matched = false;
+                        for (let i = 0; i < options.length; i++) {
+                            if (options[i].value === data[key] || options[i].text === data[key]) {
+                                element.value = options[i].value;
+                                matched = true;
+                                break;
+                            }
+                        }
+                        if (!matched) element.value = data[key] || '';
+                    } else {
+                        element.value = data[key] || '';
+                    }
+                    element.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+            }
+
+            // 显示识别引擎和置信度信息
+            if (statusDiv) {
+                var engineLabel = meta.engine === 'paddle' ? 'PaddleOCR' : '百度OCR';
+                var confPct = Math.round((meta.confidence || 0) * 100);
+                var preprocLabel = meta.preprocessed ? '✓ 已图像增强' : '原图识别';
+                var confColor = confPct > 70 ? 'text-green-600' : (confPct > 40 ? 'text-yellow-600' : 'text-red-600');
+                
+                statusDiv.innerHTML = '<span class="text-blue-600 mr-2">🔍 ' + engineLabel + '</span>' +
+                    '<span class="' + confColor + ' mr-2">📊 置信度 ' + confPct + '%</span>' +
+                    '<span class="text-gray-500">🖼 ' + preprocLabel + '</span>' +
+                    '<br><span class="text-gray-400">请检查并修正自动填充的信息</span>';
+                statusDiv.className = 'text-xs mt-2 p-2 bg-gray-50 rounded border border-gray-200';
+            }
+
+            showToast('OCR识别成功（' + engineLabel + '，置信度' + confPct + '%）', 'success');
+        } else {
+            if (statusDiv) {
+                statusDiv.innerHTML = '<span class="text-red-500">❌ ' + result.message + '</span>';
+                statusDiv.className = 'text-xs mt-2 p-2 bg-red-50 rounded border border-red-200';
+            }
+            alert('识别失败：' + result.message);
+        }
+    })
+    .catch(function(error) {
+        console.error('OCR请求失败：', error);
+        if (statusDiv) {
+            statusDiv.innerHTML = '<span class="text-red-500">❌ 网络请求失败，请重试</span>';
+        }
+        alert('OCR识别请求失败，请重试');
+    })
+    .finally(function() {
+        btn.innerHTML = originalText;
+        btn.disabled = false;
+    });
+}
+
+// 显示提示消息
+function showToast(message, type = 'success') {
+    const toast = document.createElement('div');
+    toast.className = `fixed top-20 right-4 ${type === 'success' ? 'bg-green-500' : 'bg-red-500'} text-white px-6 py-3 rounded-lg shadow-lg z-50 animate-slide-in`;
+    toast.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} mr-2"></i>${message}`;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+}
+
+// 实时检查采集号状态
+document.addEventListener('DOMContentLoaded', function() {
+    // 腊叶标本采集号检查
+    const specimenIdInput = document.getElementById('specimen_id');
+    if (specimenIdInput) {
+        specimenIdInput.addEventListener('blur', function() {
+            const id = this.value;
+            if (!id) return;
+            
+            fetch(`/api/check-id/herbarium/${id}`)
+                .then(response => response.json())
+                .then(data => {
+                    const statusDiv = document.getElementById('specimen-id-status');
+                    const submitBtn = document.getElementById('submit-btn');
+                    
+                    if (data.exists) {
+                        if (data.status === 'Rejected') {
+                            statusDiv.innerHTML = '<span class="text-yellow-500"><i class="fas fa-exclamation-triangle mr-1"></i>该采集号已被驳回，可以重新提交</span>';
+                            if (submitBtn) submitBtn.disabled = false;
+                        } else {
+                            statusDiv.innerHTML = '<span class="text-red-500"><i class="fas fa-times-circle mr-1"></i>该采集号已存在，不能重复提交</span>';
+                            if (submitBtn) submitBtn.disabled = true;
+                        }
+                    } else {
+                        statusDiv.innerHTML = '<span class="text-green-500"><i class="fas fa-check-circle mr-1"></i>采集号可用</span>';
+                        if (submitBtn) submitBtn.disabled = false;
+                    }
+                });
+        });
+    }
+    
+    // RFID扫描支持 - 药材编号ID
+    const matRfidInput = document.getElementById('collector_id_mat');
+    const matRfidIcon = document.getElementById('rfid-icon-mat');
+    const matRfidStatus = document.getElementById('rfid-status-mat');
+    let matRfidTimer = null;
+    
+    if (matRfidInput) {
+        // 仅桌面端自动聚焦RFID（移动端避免弹出键盘）
+        var isMobile2 = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+        if (!isMobile2) {
+            setTimeout(() => matRfidInput.focus(), 500);
+        }
+
+        matRfidInput.addEventListener('focus', function() { this.select(); });
+        
+        matRfidInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const val = this.value.trim();
+                if (val.length > 3) {
+                    const nextField = document.getElementById('material_id');
+                    if (nextField) nextField.focus();
+                }
+            }
+        });
+        
+        matRfidInput.addEventListener('input', function() {
+            if (this.value.length > 0) {
+                matRfidIcon.style.display = 'block';
+                matRfidStatus.innerHTML = '<span class="text-teal-600"><i class="fas fa-check-circle mr-1"></i>已识别</span>';
+            } else {
+                matRfidIcon.style.display = 'none';
+                matRfidStatus.innerHTML = '<span class="text-gray-400"><i class="fas fa-info-circle mr-1"></i>RFID扫描器对准标签，自动识别</span>';
+            }
+            if (matRfidTimer) clearTimeout(matRfidTimer);
+            if (!isMobile2) {
+                matRfidTimer = setTimeout(() => {
+                    if (this.value.trim().length > 0) {
+                        const matField = document.getElementById('material_id');
+                        if (matField) matField.focus();
+                    }
+                }, 2000);
+            }
+        });
+    }
+    
+    // 药材编号检查
+    const materialIdInput = document.getElementById('material_id');
+    if (materialIdInput) {
+        materialIdInput.addEventListener('blur', function() {
+            const id = this.value;
+            if (!id) return;
+            
+            fetch(`/api/check-id/material/${id}`)
+                .then(response => response.json())
+                .then(data => {
+                    const statusDiv = document.getElementById('material-id-status');
+                    const submitBtn = document.getElementById('material-submit-btn');
+                    
+                    if (data.exists) {
+                        if (data.status === 'Rejected') {
+                            statusDiv.innerHTML = '<span class="text-yellow-500"><i class="fas fa-exclamation-triangle mr-1"></i>该编号已被驳回，可以重新提交</span>';
+                            if (submitBtn) submitBtn.disabled = false;
+                        } else {
+                            statusDiv.innerHTML = '<span class="text-red-500"><i class="fas fa-times-circle mr-1"></i>该编号已存在，不能重复提交</span>';
+                            if (submitBtn) submitBtn.disabled = true;
+                        }
+                    } else {
+                        statusDiv.innerHTML = '<span class="text-green-500"><i class="fas fa-check-circle mr-1"></i>编号可用</span>';
+                        if (submitBtn) submitBtn.disabled = false;
+                    }
+                });
+        });
+    }
+});
+
+
+// 文件选择显示文件名
+
+document.getElementById('herbarium-image')?.addEventListener('change', function(e) {
+    const fileName = e.target.files[0]?.name || '未选择文件';
+    document.getElementById('herbarium-file-name').textContent = fileName;
+});
+
+document.getElementById('material-image')?.addEventListener('change', function(e) {
+    const fileName = e.target.files[0]?.name || '未选择文件';
+    document.getElementById('material-file-name').textContent = fileName;
+});
+
+document.getElementById('resin-image')?.addEventListener('change', function(e) {
+    const fileName = e.target.files[0]?.name || '未选择文件';
+    document.getElementById('resin-file-name').textContent = fileName;
+});
+
+// switchTab 表单标签切换
+window.switchTab = function(type) {
+    var formH = document.getElementById('form-herbarium');
+    var formM = document.getElementById('form-material');
+    var formR = document.getElementById('form-resin');
+    var btnH = document.getElementById('btn-herbarium');
+    var btnM = document.getElementById('btn-material');
+    var btnR = document.getElementById('btn-resin');
+    
+    [formH, formM, formR].forEach(function(f) { if (f) f.classList.add('hidden'); });
+    [btnH, btnM, btnR].forEach(function(b) { 
+        if (b) { b.classList.remove('active-tab'); b.classList.add('inactive-tab'); }
+    });
+    
+    if (type === 'herbarium') {
+        if (formH) formH.classList.remove('hidden');
+        if (btnH) { btnH.classList.add('active-tab'); btnH.classList.remove('inactive-tab'); }
+    } else if (type === 'material') {
+        if (formM) formM.classList.remove('hidden');
+        if (btnM) { btnM.classList.add('active-tab'); btnM.classList.remove('inactive-tab'); }
+    } else if (type === 'resin') {
+        if (formR) formR.classList.remove('hidden');
+        if (btnR) { btnR.classList.add('active-tab'); btnR.classList.remove('inactive-tab'); }
+    }
+};
+
+// 移动端安全防护：页面加载后确保没有输入框意外聚焦
+(function() {
+    if (('ontouchstart' in window) || (navigator.maxTouchPoints > 0)) {
+        setTimeout(function() {
+            var active = document.activeElement;
+            if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) {
+                active.blur();
+            }
+        }, 800);
+    }
+})();
+</script>
+{% endblock %}

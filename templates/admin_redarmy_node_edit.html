@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}{{ '添加地点' if not node else '编辑地点' }} - 数智高原本草{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto py-10 px-4">
+    <div class="mb-8">
+        <a href="/admin/redarmy/nodes" class="text-red-600 hover:text-red-700 text-sm mb-4 inline-block">
+            <i class="fas fa-arrow-left mr-1"></i>返回地点列表
+        </a>
+        <h1 class="text-2xl font-bold text-gray-900">{{ '添加长征路线地点' if not node else '编辑地点：' ~ node.Place }}</h1>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-5">
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label class="form-label">地点名称 <span class="text-red-500">*</span></label>
+                <input type="text" name="place" value="{{ node.Place if node else '' }}" required class="input-field" placeholder="如：皎平渡">
+            </div>
+            <div>
+                <label class="form-label">事件日期</label>
+                <input type="date" name="date_event" value="{{ node.DateEvent if node else '' }}" class="input-field">
+            </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label class="form-label">纬度 Lat <span class="text-red-500">*</span></label>
+                <input type="text" name="lat" value="{{ node.Lat if node else '' }}" required class="input-field" placeholder="如：26.30" step="any">
+            </div>
+            <div>
+                <label class="form-label">经度 Lng <span class="text-red-500">*</span></label>
+                <input type="text" name="lng" value="{{ node.Lng if node else '' }}" required class="input-field" placeholder="如：102.20" step="any">
+            </div>
+        </div>
+        <div>
+            <label class="form-label">事件名称</label>
+            <input type="text" name="story" value="{{ node.Story if node else '' }}" class="input-field" placeholder="如：巧渡金沙江">
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label class="form-label">关联本草</label>
+                <input type="text" name="herb_name" value="{{ node.HerbName if node else '' }}" class="input-field" placeholder="如：金沙江石斛">
+            </div>
+            <div>
+                <label class="form-label">本草功效</label>
+                <input type="text" name="herb_effect" value="{{ node.HerbEffect if node else '' }}" class="input-field" placeholder="如：滋阴清热、益胃生津">
+            </div>
+        </div>
+        <div class="grid grid-cols-3 gap-4">
+            <div>
+                <label class="form-label">图标 FontAwesome</label>
+                <input type="text" name="icon" value="{{ node.Icon if node else 'fa-map-marker-alt' }}" class="input-field" placeholder="fa-map-marker-alt">
+            </div>
+            <div>
+                <label class="form-label">海拔(米)</label>
+                <input type="number" name="elevation" value="{{ node.Elevation if node else 0 }}" class="input-field">
+            </div>
+            <div>
+                <label class="form-label">排序</label>
+                <input type="number" name="sort_order" value="{{ node.SortOrder if node else 0 }}" class="input-field">
+            </div>
+        </div>
+        <div>
+            <label class="form-label">本草图片</label>
+            {% if node and node.PlantImg %}
+            <input type="hidden" name="plant_img" value="{{ node.PlantImg }}">
+            <img src="{{ url_for('static', filename=node.PlantImg) }}" class="w-24 h-24 object-cover rounded-lg border border-gray-200 mb-2" onerror="this.style.display='none'">
+            {% endif %}
+            <input type="file" name="image_file" accept="image/*" class="block w-full text-sm text-gray-500 file:bg-red-600 file:text-white file:px-4 file:py-2 file:rounded-lg file:border-0 file:font-medium file:cursor-pointer file:hover:bg-red-700">
+            <p class="text-xs text-gray-400 mt-1">支持 JPG/PNG 等格式；不选择则保留当前图片</p>
+        </div>
+        <div>
+            <label class="form-label">显示状态</label>
+            <div class="flex items-center">
+                <input type="checkbox" name="is_active" id="is_active" value="1" {{ 'checked' if (not node or node.IsActive) else '' }} class="w-4 h-4 text-red-600">
+                <label for="is_active" class="text-sm text-gray-700 ml-2">在地图上显示</label>
+            </div>
+        </div>
+        <div class="flex gap-3 pt-4">
+            <button type="submit" class="px-6 py-2.5 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium">
+                <i class="fas fa-save mr-1"></i>{{ '添加' if not node else '保存' }}
+            </button>
+            <a href="/admin/redarmy/nodes" class="px-6 py-2.5 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition-colors">取消</a>
+        </div>
+    </form>
+</div>
+<style>
+.form-label { display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.25rem; }
+.input-field { width: 100%; padding: 0.5rem 1rem; border: 1px solid #e5e7eb; border-radius: 0.5rem; outline: none; }
+.input-field:focus { border-color: #dc2626; box-shadow: 0 0 0 3px rgba(220,38,38,0.1); }
+</style>
+{% endblock %}

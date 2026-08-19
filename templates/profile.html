@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+
+{% block title %}个人资料 - 数智高原本草{% endblock %}
+
+{% block content %}
+<div class="max-w-full mx-auto py-10 px-4">
+    
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">个人资料</h1>
+        <p class="text-gray-500 mt-1">管理你的个人信息和统计数据</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- 左侧：头像和基本信息 -->
+        <div class="lg:col-span-4">
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 text-center sticky top-24">
+                <div class="relative inline-block">
+                    <img src="{{ profile.Avatar or url_for('static', filename='images/default-avatar.png') }}"
+                         alt="{{ profile.RealName }}"
+                         class="profile-avatar w-32 h-32 rounded-full object-cover border-4 border-white shadow-lg mx-auto">
+                    
+                    <label for="avatar-upload" 
+                           class="absolute bottom-0 right-0 bg-teal-600 text-white p-2 rounded-full cursor-pointer hover:bg-teal-700 transition-colors shadow-md">
+                        <i class="fas fa-camera text-sm"></i>
+                    </label>
+                    
+                    <form id="avatar-form" action="/profile/avatar" method="POST" enctype="multipart/form-data" class="hidden">
+                        <input type="file" id="avatar-upload" name="avatar" accept="image/*" onchange="document.getElementById('avatar-form').submit();">
+                    </form>
+                </div>
+                
+                <h2 class="text-xl font-bold text-gray-900 mt-4">{{ profile.RealName }}</h2>
+                <p class="text-teal-600 font-medium text-sm mb-2">
+                    {% if profile.Role == 'Admin' %}
+                        管理员
+                    {% elif profile.Role == 'Teacher' %}
+                        教师
+                    {% else %}
+                        学生
+                    {% endif %}
+                </p>
+                <p class="text-gray-500 text-sm mb-4">{{ profile.Username }}</p>
+                
+                {% if profile.Bio %}
+                    <p class="text-gray-600 text-sm bg-gray-50 p-3 rounded-lg mb-4">{{ profile.Bio }}</p>
+                {% else %}
+                    <p class="text-gray-400 text-sm bg-gray-50 p-3 rounded-lg mb-4">暂无个人简介</p>
+                {% endif %}
+                
+                <div class="border-t border-gray-100 pt-4 text-left">
+                    <div class="flex items-center text-sm mb-2">
+                        <i class="fas fa-envelope w-6 text-gray-400"></i>
+                        <span class="text-gray-600">{{ profile.Email or '未设置' }}</span>
+                    </div>
+                    <div class="flex items-center text-sm mb-2">
+                        <i class="fas fa-phone w-6 text-gray-400"></i>
+                        <span class="text-gray-600">{{ profile.Phone or '未设置' }}</span>
+                    </div>
+                    <div class="flex items-center text-sm mb-2">
+                        <i class="fas fa-venus-mars w-6 text-gray-400"></i>
+                        <span class="text-gray-600">
+                            {% if profile.Gender == 'male' %}男
+                            {% elif profile.Gender == 'female' %}女
+                            {% elif profile.Gender == 'other' %}其他
+                            {% else %}未设置{% endif %}
+                        </span>
+                    </div>
+                    <div class="flex items-center text-sm">
+                        <i class="fas fa-calendar-alt w-6 text-gray-400"></i>
+                        <span class="text-gray-600">加入于 {{ profile.JoinDate or '未知' }}</span>
+                    </div>
+                </div>
+                
+                <div class="mt-6 flex gap-2">
+                    <a href="/profile/edit" 
+                       class="flex-1 bg-teal-600 text-white py-2 rounded-lg text-sm font-medium hover:bg-teal-700 transition-colors">
+                        <i class="fas fa-edit mr-1"></i> 编辑资料
+                    </a>
+                    <a href="/dashboard" 
+                       class="flex-1 bg-gray-100 text-gray-600 py-2 rounded-lg text-sm font-medium hover:bg-gray-200 transition-colors">
+                        <i class="fas fa-list-alt mr-1"></i> 我的提交
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 右侧：统计信息 -->
+        <div class="lg:col-span-8 space-y-6">
+            
+            <!-- 统计数据卡片 -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <h3 class="text-lg font-bold text-gray-900 mb-4 flex items-center">
+                    <i class="fas fa-chart-pie text-teal-600 mr-2"></i>
+                    贡献统计
+                </h3>
+                
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                    <div class="bg-teal-50 rounded-xl p-4 text-center">
+                        <div class="text-2xl font-bold text-teal-600">{{ profile.Stats.total or 0 }}</div>
+                        <div class="text-xs text-gray-500">总提交</div>
+                    </div>
+                    <div class="bg-green-50 rounded-xl p-4 text-center">
+                        <div class="text-2xl font-bold text-green-600">{{ profile.Stats.approved or 0 }}</div>
+                        <div class="text-xs text-gray-500">已通过</div>
+                    </div>
+                    <div class="bg-yellow-50 rounded-xl p-4 text-center">
+                        <div class="text-2xl font-bold text-yellow-600">{{ profile.Stats.pending or 0 }}</div>
+                        <div class="text-xs text-gray-500">审核中</div>
+                    </div>
+                    <div class="bg-red-50 rounded-xl p-4 text-center">
+                        <div class="text-2xl font-bold text-red-600">{{ profile.Stats.rejected or 0 }}</div>
+                        <div class="text-xs text-gray-500">已驳回</div>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <span class="text-sm text-gray-600">通过率</span>
+                        <span class="font-bold text-gray-900">
+                            {% if profile.Stats.total and profile.Stats.total > 0 %}
+                                {{ (profile.Stats.approved / profile.Stats.total * 100) | round(1) }}%
+                            {% else %}
+                                0%
+                            {% endif %}
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <span class="text-sm text-gray-600">采集天数</span>
+                        <span class="font-bold text-gray-900">{{ profile.Stats.collection_days or 0 }} 天</span>
+                    </div>
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <span class="text-sm text-gray-600">首次提交</span>
+                        <span class="font-bold text-gray-900">{{ profile.Stats.first_submission or '暂无' }}</span>
+                    </div>
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <span class="text-sm text-gray-600">最近提交</span>
+                        <span class="font-bold text-gray-900">{{ profile.Stats.last_submission or '暂无' }}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 最近活动（预留） -->
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+                <h3 class="text-lg font-bold text-gray-900 mb-4 flex items-center">
+                    <i class="fas fa-history text-teal-600 mr-2"></i>
+                    最近活动
+                </h3>
+                
+                <div class="text-center py-8 text-gray-400">
+                    <i class="fas fa-clock text-3xl mb-2"></i>
+                    <p>暂无活动记录</p>
+                    <p class="text-sm mt-1">快去录入标本吧！</p>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</div>
+
+<script>
+// 头像上传预览（可选）
+document.getElementById('avatar-upload')?.addEventListener('change', function(e) {
+    if (this.files && this.files[0]) {
+        // 可以添加预览功能
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            // 预览头像
+            document.querySelector('.profile-avatar').src = e.target.result;
+        }
+        reader.readAsDataURL(this.files[0]);
+    }
+});
+</script>
+{% endblock %}

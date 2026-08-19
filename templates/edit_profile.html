@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}编辑资料 - 数智高原本草{% endblock %}
+
+{% block content %}
+<div class="max-w-full mx-auto py-10 px-4">
+    
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">编辑个人资料</h1>
+        <p class="text-gray-500 mt-1">更新你的个人信息</p>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+        <form action="/profile/edit" method="POST" class="space-y-6">
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">真实姓名</label>
+                    <input type="text" value="{{ profile.RealName }}" disabled
+                           class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-gray-500 cursor-not-allowed">
+                    <p class="text-xs text-gray-400 mt-1">姓名不可修改，请联系管理员</p>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">工号/学号</label>
+                    <input type="text" value="{{ profile.Username }}" disabled
+                           class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-gray-500 cursor-not-allowed">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">性别</label>
+                    <select name="gender" class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500">
+                        <option value="" {% if not profile.Gender %}selected{% endif %}>保密</option>
+                        <option value="male" {% if profile.Gender == 'male' %}selected{% endif %}>男</option>
+                        <option value="female" {% if profile.Gender == 'female' %}selected{% endif %}>女</option>
+                        <option value="other" {% if profile.Gender == 'other' %}selected{% endif %}>其他</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">手机号</label>
+                    <input type="tel" name="phone" value="{{ profile.Phone or '' }}"
+                           class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                           placeholder="请输入手机号">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">邮箱</label>
+                    <input type="email" name="email" value="{{ profile.Email or '' }}"
+                           class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                           placeholder="请输入邮箱">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">主题偏好</label>
+                    <select name="theme" class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500">
+                        <option value="auto" {% if profile.Theme == 'auto' or not profile.Theme %}selected{% endif %}>跟随系统</option>
+                        <option value="light" {% if profile.Theme == 'light' %}selected{% endif %}>亮色模式</option>
+                        <option value="dark" {% if profile.Theme == 'dark' %}selected{% endif %}>暗色模式</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">个人简介</label>
+                <textarea name="bio" rows="4" 
+                          class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500"
+                          placeholder="简单介绍一下自己吧...">{{ profile.Bio or '' }}</textarea>
+                <p class="text-xs text-gray-400 mt-1">最多200字</p>
+            </div>
+            
+            <div class="flex gap-4 pt-4">
+                <button type="submit" 
+                        class="flex-1 bg-teal-600 text-white py-3 rounded-lg font-medium hover:bg-teal-700 transition-colors">
+                    <i class="fas fa-save mr-2"></i>保存修改
+                </button>
+                <a href="/profile" 
+                   class="flex-1 bg-gray-100 text-gray-600 py-3 rounded-lg font-medium hover:bg-gray-200 transition-colors text-center">
+                    <i class="fas fa-times mr-2"></i>取消
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

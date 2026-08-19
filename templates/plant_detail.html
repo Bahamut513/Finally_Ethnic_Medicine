@@ -1,0 +1,616 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ plant.ChineseName }} - 植物百科 - 数智高原本草{% endblock %}
+
+{% block content %}
+<div class="max-w-full mx-auto py-6 lg:py-10 px-4 sm:px-6">
+
+    <!-- 面包屑导航 -->
+    <nav class="text-xs lg:text-sm mb-4 lg:mb-6 text-gray-500" aria-label="面包屑导航">
+        <a href="/" class="hover:text-teal-600">首页</a>
+        <span class="mx-2">/</span>
+        <a href="/science" class="hover:text-teal-600">科普专区</a>
+        <span class="mx-2">/</span>
+        <a href="/science" class="hover:text-teal-600">植物百科</a>
+        <span class="mx-2">/</span>
+        <span class="text-gray-700">{{ plant.ChineseName }}</span>
+    </nav>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10">
+
+        <!-- 左侧图片区域 -->
+        <div class="lg:col-span-7">
+            <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+                <!-- 图片切换标签（植物无OCR，仅标本图片） -->
+                <div class="flex border-b border-gray-100 bg-gray-50">
+                    <button class="flex-1 px-3 lg:px-4 py-2.5 lg:py-3 text-xs lg:text-sm font-medium text-teal-600 border-b-2 border-teal-600 transition-colors">
+                        <i class="fas fa-leaf mr-1 lg:mr-2"></i>标本图片
+                    </button>
+                </div>
+
+                <!-- 图片显示区域 -->
+                <div class="relative bg-gray-50 w-full aspect-square max-w-[500px] mx-auto flex items-center justify-center group p-3 lg:p-4">
+                    {% if hero_img %}
+                    <img src="{{ url_for('static', filename=hero_img) }}"
+                         alt="{{ plant.ChineseName }}"
+                         class="w-full h-full object-contain cursor-zoom-in transition-transform duration-500 group-hover:scale-105 rounded-lg shadow-sm plant-gallery-image"
+                         data-src="{{ url_for('static', filename=hero_img) }}"
+                         data-caption="标本图片"
+                         loading="lazy">
+                    {% else %}
+                    <div class="text-center text-gray-400">
+                        <i class="fas fa-image text-5xl lg:text-6xl mb-3 lg:mb-4"></i>
+                        <p>暂无标本图片</p>
+                    </div>
+                    {% endif %}
+
+                    <span class="absolute top-3 lg:top-4 right-3 lg:right-4 bg-teal-600 text-white px-3 lg:px-4 py-1 lg:py-1.5 rounded-full text-xs lg:text-sm font-semibold shadow-md">
+                        植物百科
+                    </span>
+                </div>
+
+                <!-- 图片说明 -->
+                <div class="p-3 lg:p-4 bg-gray-50 border-t border-gray-100 text-xs lg:text-sm text-gray-500 flex items-center">
+                    <span>
+                        <i class="fas fa-info-circle mr-1 text-teal-600"></i>
+                        点击图片可放大查看
+                    </span>
+                </div>
+            </div>
+
+            <!-- 标本图集（关联标本图片画廊） -->
+            {% if gallery %}
+            <div class="mt-6 bg-white shadow-sm border border-gray-200">
+                <div class="border-b border-gray-100 px-6 py-4 flex items-center gap-2">
+                    <i class="fas fa-images text-gray-600"></i>
+                    <span class="font-bold text-gray-800">标本图集</span>
+                    <span class="text-xs text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">{{ gallery|length }} 张</span>
+                </div>
+                <div class="p-4">
+                    <div class="grid grid-cols-3 sm:grid-cols-4 gap-3">
+                    {% for g in gallery %}
+                    <div class="bg-white rounded-lg border border-gray-100 overflow-hidden hover:shadow-md transition-shadow group cursor-pointer"
+                         onclick="showImageModal('{{ url_for('static', filename=g.src) }}', '{{ g.caption or plant.ChineseName }}')">
+                        <div class="aspect-square bg-gray-50">
+                            <img src="{{ url_for('static', filename=g.src) }}"
+                                 class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+                                 loading="lazy" alt="{{ g.caption or '标本照片' }}">
+                        </div>
+                        {% if g.caption %}
+                        <div class="p-1.5"><p class="text-xs text-gray-500 truncate">{{ g.caption }}</p></div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- 相关视频 -->
+            {% if related_videos %}
+            <div class="mt-6">
+                <h3 class="text-base font-bold text-gray-900 mb-3"><i class="fas fa-video text-teal-600 mr-2"></i>相关视频</h3>
+                <div class="grid grid-cols-2 gap-3">
+                    {% for v in related_videos %}
+                    <a href="/science/{{ v.id }}" class="block bg-white rounded-lg border border-gray-100 overflow-hidden hover:shadow-md transition-shadow">
+                        <div class="aspect-video bg-gray-100 relative">
+                            {% if v.cover_image %}<img src="{{ url_for('static', filename=v.cover_image) }}" class="w-full h-full object-cover" loading="lazy">
+                            {% else %}<div class="w-full h-full flex items-center justify-center"><i class="fas fa-play text-gray-300 text-2xl"></i></div>{% endif %}
+                            <div class="absolute inset-0 flex items-center justify-center"><div class="w-8 h-8 bg-black/50 rounded-full flex items-center justify-center"><i class="fas fa-play text-white text-xs ml-0.5"></i></div></div>
+                        </div>
+                        <div class="p-2"><p class="text-xs font-medium text-gray-700 line-clamp-2">{{ v.title }}</p></div>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- 右侧信息区域 -->
+        <div class="lg:col-span-5 space-y-6 lg:space-y-8">
+
+            <div>
+                <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                        <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 break-words">{{ plant.ChineseName }}</h1>
+                        {% if plant.LatinName and plant.LatinName != plant.ChineseName %}
+                        <p class="text-base lg:text-xl italic mb-3 lg:mb-4">
+                            <span class="font-bold text-blue-700">{{ plant.LatinName }}</span>{% if plant.LatinNameAuthority %} <span class="text-black">{{ plant.LatinNameAuthority }}</span>{% endif %}
+                        </p>
+                        {% endif %}
+                    </div>
+
+                    {% if current_user.is_authenticated %}
+                    <div class="shrink-0 flex items-center gap-1.5">
+                        <a href="/science/plant/{{ plant.PlantID }}/edit"
+                           class="text-xs bg-gray-100 text-gray-600 px-2.5 lg:px-3 py-1.5 rounded hover:bg-teal-600 hover:text-white transition-colors border border-gray-200">
+                            <i class="fas fa-edit mr-1"></i> 编辑
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-4 lg:mb-6 flex flex-wrap gap-1.5 lg:gap-2">
+                    <!-- 植物简介按钮 -->
+                    <button onclick="toggleIntro(event)"
+                            class="inline-flex items-center gap-1 text-xs bg-emerald-50 text-emerald-600 px-2.5 lg:px-3 py-1 lg:py-1.5 rounded-full hover:bg-emerald-100 transition-colors border border-emerald-200">
+                        <i class="fas fa-book-open"></i> 植物简介
+                        <i class="fas fa-chevron-down text-[10px]"></i>
+                    </button>
+
+                    {% if plant.Family and plant.Family != plant.ChineseName %}
+                    <span class="px-2.5 lg:px-3 py-1 lg:py-1.5 bg-gray-100 text-gray-600 rounded text-xs">
+                        <i class="fas fa-tree mr-1"></i> {{ plant.Family }}
+                    </span>
+                    {% endif %}
+
+                    {% if plant.Genus %}
+                    <span class="px-2.5 lg:px-3 py-1 lg:py-1.5 bg-teal-50 text-teal-700 rounded text-xs border border-teal-100">
+                        <i class="fas fa-tag mr-1"></i> {{ plant.Genus }}属
+                    </span>
+                    {% endif %}
+                </div>
+
+                <!-- 植物简介区域（默认隐藏，点击展开） -->
+                <div id="plant-intro" class="hidden mb-4 lg:mb-6 bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl border border-emerald-200 overflow-hidden transition-all duration-300">
+                    <div class="p-4 lg:p-5">
+                        <div class="flex items-center gap-2 mb-3">
+                            <i class="fas fa-leaf text-emerald-600"></i>
+                            <h3 class="font-bold text-gray-800 text-sm lg:text-base">植物简介</h3>
+                            <span class="text-xs bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">{{ plant.ChineseName }}</span>
+                        </div>
+
+                        <div class="space-y-2 text-xs lg:text-sm text-gray-700 leading-relaxed">
+                            {% if plant.LatinName and plant.LatinName != plant.ChineseName %}
+                            <p><span class="font-medium text-gray-500">学名：</span><span class="italic font-bold text-blue-700">{{ plant.LatinName }}</span>{% if plant.LatinNameAuthority %} <span class="text-black">{{ plant.LatinNameAuthority }}</span>{% endif %}</p>
+                            {% endif %}
+                            {% if plant.Family and plant.Family != plant.ChineseName %}
+                            <p><span class="font-medium text-gray-500">科：</span>{{ plant.Family }}</p>
+                            {% endif %}
+                            {% if plant.Genus %}
+                            <p><span class="font-medium text-gray-500">属：</span>{{ plant.Genus }}</p>
+                            {% endif %}
+                            {% if plant.Pinyin %}
+                            <p><span class="font-medium text-gray-500">拼音：</span>{{ plant.Pinyin }}</p>
+                            {% endif %}
+                            <div class="mt-2 pt-2 border-t border-emerald-200 flex flex-wrap gap-2">
+                                <span class="text-xs bg-white text-teal-700 px-2 py-1 rounded-full border border-teal-200">
+                                    <i class="fas fa-leaf mr-1"></i>腊叶标本 {{ plant.herb_count }} 份
+                                </span>
+                                <span class="text-xs bg-white text-amber-700 px-2 py-1 rounded-full border border-amber-200">
+                                    <i class="fas fa-flask mr-1"></i>药材标本 {{ plant.mat_count }} 种
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 二维码区域 -->
+            <div class="bg-white p-3 lg:p-4 rounded-xl border-2 border-dashed border-teal-200 flex items-center justify-between shadow-sm gap-3">
+                <div class="min-w-0">
+                    <h3 class="font-bold text-gray-800 text-sm lg:text-base">数字化标签</h3>
+                    <p class="text-xs text-gray-500 mt-1">
+                        扫描二维码即可访问本植物的数字化档案。
+                    </p>
+                    <button onclick="window.print()" class="mt-2 lg:mt-3 text-xs bg-teal-600 text-white px-2.5 lg:px-3 py-1.5 rounded hover:bg-teal-700 transition">
+                        <i class="fas fa-print mr-1"></i> 打印页面
+                    </button>
+                </div>
+                <img src="{{ qr_code }}" alt="二维码" class="w-20 h-20 lg:w-24 lg:h-24 border p-1 rounded bg-white shrink-0" loading="lazy">
+            </div>
+
+            <!-- iPlant 植物志入口 -->
+            {% if plant.ChineseName %}
+            <a href="https://www.iplant.cn/info/{{ plant.ChineseName | urlencode }}?t=z"
+               target="_blank"
+               class="block bg-white rounded-xl shadow-sm border border-emerald-200 hover:border-emerald-400 overflow-hidden transition-all group hover:shadow-md">
+                <div class="px-4 lg:px-6 py-3 lg:py-3 flex items-center gap-3">
+                    <div class="w-9 h-9 bg-emerald-100 rounded-lg flex items-center justify-center group-hover:bg-emerald-200 transition-colors shrink-0">
+                        <i class="fas fa-leaf text-emerald-600"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="text-sm font-bold text-gray-800 group-hover:text-emerald-700 transition-colors flex items-center gap-1.5">
+                            <i class="fas fa-external-link-alt text-xs text-emerald-400"></i>
+                            iPlant 植物志
+                        </h3>
+                        <p class="text-xs text-gray-500 truncate">查看「{{ plant.ChineseName }}」的完整植物志信息</p>
+                    </div>
+                </div>
+            </a>
+            {% endif %}
+
+            <!-- 详细信息卡片 -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="px-4 lg:px-6 py-3 lg:py-4 bg-gray-50 border-b border-gray-100 font-bold text-gray-700 flex justify-between items-center text-sm lg:text-base">
+                    <span>详细信息</span>
+                </div>
+
+                <div class="divide-y divide-gray-100">
+                    <div class="grid grid-cols-3 px-4 lg:px-6 py-3 lg:py-4">
+                        <span class="text-gray-500 text-xs lg:text-sm">中文名</span>
+                        <span class="col-span-2 text-gray-900 text-xs lg:text-sm">{{ plant.ChineseName }}</span>
+                    </div>
+                    {% if plant.LatinName and plant.LatinName != plant.ChineseName %}
+                    <div class="grid grid-cols-3 px-4 lg:px-6 py-3 lg:py-4 bg-teal-50/50">
+                        <span class="text-gray-500 text-xs lg:text-sm">学名</span>
+                        <span class="col-span-2 text-gray-900 text-xs lg:text-sm italic"><span class="font-bold text-blue-700">{{ plant.LatinName }}</span>{% if plant.LatinNameAuthority %} <span class="text-black">{{ plant.LatinNameAuthority }}</span>{% endif %}</span>
+                    </div>
+                    {% endif %}
+                    {% if plant.Family and plant.Family != plant.ChineseName %}
+                    <div class="grid grid-cols-3 px-4 lg:px-6 py-3 lg:py-4">
+                        <span class="text-gray-500 text-xs lg:text-sm">科</span>
+                        <span class="col-span-2 text-gray-900 text-xs lg:text-sm">{{ plant.Family }}</span>
+                    </div>
+                    {% endif %}
+                    {% if plant.Genus %}
+                    <div class="grid grid-cols-3 px-4 lg:px-6 py-3 lg:py-4">
+                        <span class="text-gray-500 text-xs lg:text-sm">属</span>
+                        <span class="col-span-2 text-gray-900 text-xs lg:text-sm">{{ plant.Genus }}</span>
+                    </div>
+                    {% endif %}
+                    {% if plant.Pinyin %}
+                    <div class="grid grid-cols-3 px-4 lg:px-6 py-3 lg:py-4">
+                        <span class="text-gray-500 text-xs lg:text-sm">拼音</span>
+                        <span class="col-span-2 text-gray-900 text-xs lg:text-sm">{{ plant.Pinyin }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="grid grid-cols-3 px-4 lg:px-6 py-3 lg:py-4">
+                        <span class="text-gray-500 text-xs lg:text-sm">标本数量</span>
+                        <span class="col-span-2 text-gray-900 text-xs lg:text-sm">{{ plant.herb_count }} 份腊叶 · {{ plant.mat_count }} 种药材</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ═══════════ 下方保留内容：三层递进 + 关联标本 + 植物知识 ═══════════ -->
+    <div class="mt-10 space-y-8">
+
+        <!-- 三层递进式内容架构：故事 → 科研 → 商业 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+            <div class="flex items-center justify-center gap-4 lg:gap-8 text-sm font-medium flex-wrap">
+                <div class="flex items-center gap-2 px-4 py-2 bg-red-50 text-red-700 rounded-lg">
+                    <i class="fas fa-book-open"></i> 📖 红色故事
+                </div>
+                <i class="fas fa-arrow-right text-gray-300"></i>
+                <div class="flex items-center gap-2 px-4 py-2 bg-teal-50 text-teal-700 rounded-lg">
+                    <i class="fas fa-flask"></i> 🔬 科研标本
+                </div>
+                <i class="fas fa-arrow-right text-gray-300"></i>
+                <div class="flex items-center gap-2 px-4 py-2 bg-amber-50 text-amber-700 rounded-lg">
+                    <i class="fas fa-store"></i> 🛍️ 土特产
+                </div>
+            </div>
+        </div>
+
+        <!-- 植物知识 -->
+        {% if knowledge %}
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
+            <h3 class="font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <i class="fas fa-book-open text-emerald-600"></i>
+                植物知识
+            </h3>
+            <div class="space-y-3 text-sm">
+                {% if knowledge.alias_names %}
+                <div>
+                    <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">别名</span>
+                    <p class="text-gray-700 mt-1">{{ knowledge.alias_names }}</p>
+                </div>
+                {% endif %}
+                {% if knowledge.morphology %}
+                <div>
+                    <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">形态特征</span>
+                    <p class="text-gray-600 mt-1 leading-relaxed">{{ knowledge.morphology }}</p>
+                </div>
+                {% endif %}
+                {% if knowledge.ecology %}
+                <div>
+                    <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">生态习性</span>
+                    <p class="text-gray-600 mt-1 leading-relaxed">{{ knowledge.ecology }}</p>
+                </div>
+                {% endif %}
+                {% if knowledge.distribution %}
+                <div>
+                    <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">分布范围</span>
+                    <p class="text-gray-600 mt-1 leading-relaxed">{{ knowledge.distribution }}</p>
+                </div>
+                {% endif %}
+                {% if knowledge.functional_use %}
+                <div>
+                    <span class="text-xs font-medium text-gray-400 uppercase tracking-wider">功用价值</span>
+                    <p class="text-gray-600 mt-1 leading-relaxed">{{ knowledge.functional_use }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- 腊叶标本 -->
+        {% if herbarium_specimens %}
+        <section>
+            <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <i class="fas fa-leaf text-green-500"></i>
+                腊叶标本
+                <span class="text-sm font-normal text-gray-400">（{{ herbarium_specimens|length }} 份）</span>
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {% for h in herbarium_specimens %}
+                <div class="bg-white rounded-xl overflow-hidden shadow-sm border border-gray-100 hover:shadow-lg transition-all">
+                    <a href="/detail/herbarium/{{ h.SpecimenID }}" class="block">
+                        {% if h.ImagePath %}
+                        <div class="aspect-video bg-gray-100 overflow-hidden">
+                            <img src="{{ url_for('static', filename=h.ImagePath) }}"
+                                 alt="{{ h.SpecimenID }}"
+                                 class="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                                 loading="lazy">
+                        </div>
+                        {% else %}
+                        <div class="aspect-video bg-gradient-to-br from-emerald-100 to-teal-100 flex items-center justify-center">
+                            <i class="fas fa-leaf text-4xl text-emerald-300"></i>
+                        </div>
+                        {% endif %}
+                        <div class="p-4">
+                            <div class="text-xs text-gray-400 font-mono">{{ h.SpecimenID }}</div>
+                            {% if h.CollectionDate %}
+                            <div class="text-xs text-gray-500 mt-1">
+                                <i class="far fa-calendar-alt mr-1"></i> {{ h.CollectionDate }}
+                            </div>
+                            {% endif %}
+                            {% if h.Location %}
+                            <div class="text-xs text-gray-500 mt-1">
+                                <i class="fas fa-map-marker-alt mr-1"></i> {{ h.Location }}
+                            </div>
+                            {% endif %}
+                            <div class="mt-2 text-teal-600 text-xs font-medium">
+                                查看详情 <i class="fas fa-arrow-right ml-1"></i>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- 药材知识 -->
+        {% if material_specimens %}
+        <section>
+            <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <i class="fas fa-mortar-pestle text-amber-500"></i>
+                药材知识
+                <span class="text-sm font-normal text-gray-400">（{{ material_specimens|length }} 种）</span>
+            </h2>
+            <div class="space-y-4">
+                {% for m in material_specimens %}
+                <div class="bg-white rounded-xl overflow-hidden shadow-sm border border-gray-100 hover:shadow-md transition-all">
+                    <a href="/detail/material/{{ m.MaterialID }}" class="block p-5">
+                        <div class="flex items-start gap-4">
+                            {% if m.ImagePath %}
+                            <img src="{{ url_for('static', filename=m.ImagePath) }}"
+                                 class="w-20 h-20 object-cover rounded-lg border border-gray-200" loading="lazy">
+                            {% else %}
+                            <div class="w-20 h-20 bg-emerald-50 rounded-lg flex items-center justify-center shrink-0">
+                                <i class="fas fa-leaf text-emerald-400 text-2xl"></i>
+                            </div>
+                            {% endif %}
+                            <div class="min-w-0 flex-1">
+                                <h3 class="font-bold text-gray-900 text-lg">{{ m.MedicineName }}</h3>
+                                {% if m.Efficacy %}
+                                <p class="text-sm text-gray-600 mt-2 leading-relaxed">{{ m.Efficacy }}</p>
+                                {% endif %}
+                                <div class="flex items-center gap-3 mt-2 text-xs text-gray-400">
+                                    {% if m.Source %}
+                                    <span><i class="fas fa-book mr-1"></i> {{ m.Source }}</span>
+                                    {% endif %}
+                                    <span class="text-teal-600 font-medium">
+                                        查看详情 <i class="fas fa-arrow-right ml-1"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- 滴胶标本 -->
+        {% if resin_specimens %}
+        <section>
+            <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <i class="fas fa-eyedropper text-rose-500"></i>
+                滴胶标本
+                <span class="text-sm font-normal text-gray-400">（{{ resin_specimens|length }} 种）</span>
+            </h2>
+            <div class="space-y-3">
+                {% for r in resin_specimens %}
+                <a href="/detail/resin/{{ r.ResinID }}" class="block bg-rose-50 rounded-xl p-4 hover:bg-rose-100 transition-colors">
+                    <div class="flex items-start gap-3">
+                        {% if r.ImagePath %}
+                        <img src="{{ url_for('static', filename=r.ImagePath) }}"
+                             class="w-16 h-16 object-cover rounded-lg border border-rose-200" loading="lazy">
+                        {% else %}
+                        <div class="w-16 h-16 bg-emerald-50 rounded-lg flex items-center justify-center shrink-0">
+                            <i class="fas fa-leaf text-emerald-400 text-xl"></i>
+                        </div>
+                        {% endif %}
+                        <div class="min-w-0 flex-1">
+                            <h4 class="font-bold text-gray-900">{{ r.ResinName }}</h4>
+                            {% if r.Efficacy %}
+                            <p class="text-sm text-gray-600 mt-1">{{ r.Efficacy[:80] }}{% if r.Efficacy|length > 80 %}...{% endif %}</p>
+                            {% endif %}
+                            <span class="text-xs text-rose-600 font-medium mt-1 inline-block">查看详情 <i class="fas fa-arrow-right ml-1"></i></span>
+                        </div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- 返回导航 -->
+        <a href="/science" class="block text-center py-3 bg-white rounded-xl shadow-sm border border-gray-100 hover:bg-gray-50 transition-colors text-sm text-teal-600 font-medium">
+            <i class="fas fa-arrow-left mr-1"></i> 返回科普专区
+        </a>
+    </div>
+</div>
+
+<!-- 图片预览模态框 -->
+<div id="imageModal" class="fixed inset-0 bg-black/90 hidden z-50 flex items-center justify-center" role="dialog" aria-label="图片预览">
+    <div class="relative w-full h-full flex items-center justify-center p-4">
+        <button onclick="hideModal()" class="absolute top-4 right-4 text-white/80 hover:text-white bg-black/30 hover:bg-black/50 rounded-full w-10 h-10 lg:w-12 lg:h-12 flex items-center justify-center text-2xl lg:text-3xl z-10 transition-all" aria-label="关闭预览">
+            <i class="fas fa-times"></i>
+        </button>
+        <button id="prevImageBtn" onclick="prevImage()" class="absolute left-4 text-white/60 hover:text-white bg-black/30 hover:bg-black/50 rounded-full w-10 h-10 lg:w-12 lg:h-12 flex items-center justify-center text-lg lg:text-xl z-10 transition-all hidden" aria-label="上一张">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        <button id="nextImageBtn" onclick="nextImage()" class="absolute right-4 text-white/60 hover:text-white bg-black/30 hover:bg-black/50 rounded-full w-10 h-10 lg:w-12 lg:h-12 flex items-center justify-center text-lg lg:text-xl z-10 transition-all hidden" aria-label="下一张">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+        <img id="modalImage" src="" class="max-w-full max-h-[90vh] object-contain rounded-lg shadow-2xl" alt="预览图片">
+        <div class="absolute bottom-4 lg:bottom-8 left-1/2 -translate-x-1/2 text-white/80 bg-black/40 backdrop-blur-sm px-4 py-2 rounded-lg text-xs lg:text-sm whitespace-nowrap" id="modalCaption"></div>
+    </div>
+</div>
+
+<script>
+let imageGallery = [];
+let currentImageIndex = 0;
+
+document.addEventListener('DOMContentLoaded', function() {
+    const images = document.querySelectorAll('.plant-gallery-image');
+    imageGallery = Array.from(images).map(img => ({
+        src: img.dataset.src,
+        caption: img.dataset.caption
+    }));
+
+    images.forEach((img, index) => {
+        img.addEventListener('click', function() {
+            currentImageIndex = index;
+            showImageModal(this.dataset.src, this.dataset.caption);
+        });
+    });
+
+    updateNavButtons();
+
+    const intro = document.getElementById('plant-intro');
+    if (intro) {
+        intro.style.transition = 'max-height 0.4s ease, opacity 0.3s ease';
+        intro.style.overflow = 'hidden';
+        intro.style.maxHeight = '0';
+        intro.style.opacity = '0';
+    }
+});
+
+function toggleIntro(event) {
+    const intro = document.getElementById('plant-intro');
+    const btn = event.currentTarget;
+    const icon = btn.querySelector('.fa-chevron-down');
+    if (!intro) return;
+
+    if (intro.classList.contains('hidden')) {
+        intro.classList.remove('hidden');
+        requestAnimationFrame(() => {
+            intro.style.maxHeight = intro.scrollHeight + 'px';
+            intro.style.opacity = '1';
+        });
+        if (icon) icon.style.transform = 'rotate(180deg)';
+    } else {
+        intro.style.maxHeight = '0';
+        intro.style.opacity = '0';
+        if (icon) icon.style.transform = 'rotate(0deg)';
+        setTimeout(() => {
+            intro.classList.add('hidden');
+        }, 400);
+    }
+}
+
+function showImageModal(src, caption) {
+    const modal = document.getElementById('imageModal');
+    document.getElementById('modalImage').src = src;
+    document.getElementById('modalCaption').textContent = caption || '图片预览';
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    updateNavButtons();
+}
+
+function hideModal() {
+    document.getElementById('imageModal').classList.add('hidden');
+    document.body.style.overflow = '';
+}
+
+function prevImage() {
+    if (currentImageIndex > 0) {
+        currentImageIndex--;
+        const img = imageGallery[currentImageIndex];
+        showImageModal(img.src, img.caption);
+    }
+}
+
+function nextImage() {
+    if (currentImageIndex < imageGallery.length - 1) {
+        currentImageIndex++;
+        const img = imageGallery[currentImageIndex];
+        showImageModal(img.src, img.caption);
+    }
+}
+
+function updateNavButtons() {
+    const prevBtn = document.getElementById('prevImageBtn');
+    const nextBtn = document.getElementById('nextImageBtn');
+    if (prevBtn) prevBtn.style.display = currentImageIndex > 0 ? 'flex' : 'none';
+    if (nextBtn) nextBtn.style.display = currentImageIndex < imageGallery.length - 1 ? 'flex' : 'none';
+}
+
+document.addEventListener('keydown', function(e) {
+    const modal = document.getElementById('imageModal');
+    if (modal.classList.contains('hidden')) return;
+    switch(e.key) {
+        case 'Escape': hideModal(); break;
+        case 'ArrowLeft': prevImage(); break;
+        case 'ArrowRight': nextImage(); break;
+    }
+});
+
+document.getElementById('imageModal')?.addEventListener('click', function(e) {
+    if (e.target === this) hideModal();
+});
+</script>
+
+<style>
+#imageModal {
+    animation: modalFadeIn 0.2s ease-out;
+    backdrop-filter: blur(4px);
+}
+
+@keyframes modalFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+#modalImage {
+    animation: imageZoomIn 0.3s ease-out;
+}
+
+@keyframes imageZoomIn {
+    from { transform: scale(0.9); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+@media print {
+    .lg\:sticky { position: static !important; }
+    .bg-teal-600, .bg-blue-600 { background-color: black !important; color: white !important; }
+    #imageModal { display: none !important; }
+    header, footer, .no-print { display: none !important; }
+}
+
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+</style>
+{% endblock %}

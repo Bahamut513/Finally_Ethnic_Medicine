@@ -1,0 +1,648 @@
+/* static/css/style.css - 优化版本 */
+
+/* 全局基础字号 16px → 20px：所有页面 rem 字号统一放大（只改这一处即可整体缩放） */
+html { font-size: 20px; }
+
+:root {
+  /* 基础字号 */
+  --font-size: 20px;
+
+  /* --- 核心颜色变量 (亮色模式) --- */
+  --background: #ffffff;
+  --foreground: #0f172a;
+
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+
+  /* 主色调 - Teal-600 */
+  --primary: #0D9488;
+  --primary-foreground: #ffffff;
+  --primary-light: #14b8a6;
+  --primary-dark: #0f766e;
+
+  --secondary: #f1f5f9;
+  --secondary-foreground: #0f172a;
+
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+
+  --accent: #f1f5f9;
+  --accent-foreground: #0f172a;
+
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #0D9488;
+
+  --radius: 0.5rem;
+  
+  /* 扩展颜色 */
+  --success: #10b981;
+  --warning: #f59e0b;
+  --info: #3b82f6;
+  
+  /* 阴影 */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+}
+
+/* --- 深色模式 (Dark Mode) --- */
+.dark {
+  --background: #0b1121;
+  --foreground: #f1f5f9;
+
+  --card: #0f172a;
+  --card-foreground: #f1f5f9;
+
+  --popover: #0f172a;
+  --popover-foreground: #f1f5f9;
+
+  --primary: #14B8A6;
+  --primary-foreground: #0f172a;
+  --primary-light: #2dd4bf;
+  --primary-dark: #0d9488;
+
+  --secondary: #1e293b;
+  --secondary-foreground: #f1f5f9;
+
+  --muted: #1e293b;
+  --muted-foreground: #94a3b8;
+
+  --accent: #1e293b;
+  --accent-foreground: #f1f5f9;
+
+  --destructive: #7f1d1d;
+  --destructive-foreground: #f1f5f9;
+
+  --border: #1e293b;
+  --input: #1e293b;
+  --ring: #14B8A6;
+  
+  --success: #059669;
+  --warning: #d97706;
+  --info: #2563eb;
+  
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -4px rgba(0, 0, 0, 0.3);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 8px 10px -6px rgba(0, 0, 0, 0.4);
+}
+
+/* --- 全局基础样式 --- */
+* {
+  border-color: var(--border);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+/* ═══ 全系统统一字体（唯一字体源，所有 font-family 引用此变量） ═══ */
+:root {
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    "Noto Sans SC", "Source Han Sans SC", "Helvetica Neue", Arial, sans-serif;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: 1.6;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  color: var(--foreground);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* 链接样式 */
+a {
+  color: var(--primary);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+a:hover {
+  color: var(--primary-dark);
+}
+
+/* 聚焦样式 */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* 选中文本样式 */
+::selection {
+  background-color: var(--primary);
+  color: white;
+}
+
+/* 滚动条美化 - 深色模式适配 */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: var(--muted); }
+::-webkit-scrollbar-thumb { 
+  background: var(--muted-foreground); 
+  border-radius: 4px; 
+}
+::-webkit-scrollbar-thumb:hover { 
+  background: var(--foreground); 
+  opacity: 0.5;
+}
+
+/* 深色模式滚动条 */
+.dark ::-webkit-scrollbar-track { background: #1e293b; }
+.dark ::-webkit-scrollbar-thumb { background: #475569; }
+.dark ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+/* 工具类：文本截断 */
+.line-clamp-1 { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* 响应式容器内边距 */
+@media (max-width: 640px) {
+  .container {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+}
+
+/* 打印样式 */
+@media print {
+  body {
+    background: white;
+    color: black;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* 减少动画偏好 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+/* ═══════════════════════════════════════════════════════
+   组件样式 & 暗模式覆盖 — 从 base.html 提取
+   浏览器可缓存，减少每页 HTML 体积 ~8KB
+   ═══════════════════════════════════════════════════════ */
+
+/* 状态指示灯脉冲动画 */
+@keyframes dot-pulse { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
+.env-online { animation: dot-pulse 2s ease-in-out infinite; }
+
+/* 整体间距 */
+.page-wrapper { padding: 1.5rem 1rem; }
+@media (min-width: 768px) { .page-wrapper { padding: 2rem 1.5rem; } }
+@media (min-width: 1024px) { .page-wrapper { padding: 2.5rem 2rem; } }
+
+/* 卡片 */
+.card { background: white; border-radius: 16px; border: 1px solid #f0f0f0; padding: 1.5rem; transition: all 0.35s ease; }
+.card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,0.07); border-color: #e0e7e7; }
+.card-compact { background: white; border-radius: 12px; border: 1px solid #f0f0f0; padding: 1rem; transition: all 0.3s ease; }
+.card-compact:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
+
+/* 卡片网格 */
+.card-grid { display: grid; gap: 1.25rem; }
+@media (min-width: 640px) { .card-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .card-grid { grid-template-columns: repeat(3, 1fr); } }
+
+/* 按钮 */
+.btn-gradient { background: linear-gradient(135deg, #0d9488, #059669); color: white; border-radius: 12px; padding: 10px 24px; font-weight: 600; transition: all 0.3s; display: inline-flex; align-items: center; gap: 8px; }
+.btn-gradient:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(13,148,136,0.35); color: white; }
+.btn-outline { border: 1.5px solid #0d9488; color: #0d9488; border-radius: 12px; padding: 10px 24px; font-weight: 600; transition: all 0.3s; }
+.btn-outline:hover { background: #f0fdfa; transform: translateY(-1px); }
+
+/* 输入框 */
+.input-field { border-radius: 12px; border: 1.5px solid #e5e7eb; padding: 12px 16px; font-size: 14px; transition: all 0.3s; background: #fafafa; }
+.input-field:focus { border-color: #14b8a6; box-shadow: 0 0 0 4px rgba(20,184,166,0.1); outline: none; background: white; }
+
+/* 标签 */
+.form-label { font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; display: block; }
+
+/* 圆角 */
+.rounded-card { border-radius: 16px; }
+
+/* 标题 */
+.section-header { margin-bottom: 1.75rem; }
+.section-title { font-size: 1.5rem; font-weight: 700; color: #111827; position: relative; display: inline-block; }
+.section-title:after { content: ''; position: absolute; bottom: -6px; left: 0; width: 44px; height: 3px; background: linear-gradient(90deg, #0d9488, #14b8a6); border-radius: 2px; }
+.section-subtitle { font-size: 0.9rem; color: #6b7280; margin-top: 6px; }
+
+/* 间距 */
+.content-section { padding: 2.5rem 0; }
+@media (min-width: 1024px) { .content-section { padding: 4rem 0; } }
+
+/* 表格 */
+.table-wrap { border-radius: 16px; overflow: hidden; border: 1px solid #f0f0f0; }
+.table-wrap table { width: 100%; border-collapse: collapse; }
+.table-wrap thead th { background: #f8fafc; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 14px 16px; color: #6b7280; font-weight: 600; text-align: left; border-bottom: 1px solid #e5e7eb; }
+.table-wrap tbody td { padding: 12px 16px; vertical-align: middle; border-bottom: 1px solid #f3f4f6; }
+.table-wrap tbody tr:last-child td { border-bottom: none; }
+.table-wrap tbody tr { transition: background 0.2s; }
+.table-wrap tbody tr:hover { background: #f0fdfa; }
+
+/* 徽章 */
+.badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; gap: 4px; }
+.badge-green { background: #d1fae5; color: #065f46; }
+.badge-yellow { background: #fef3c7; color: #92400e; }
+.badge-red { background: #fee2e2; color: #991b1b; }
+.badge-blue { background: #dbeafe; color: #1e40af; }
+.badge-teal { background: #ccfbf1; color: #0f766e; }
+
+/* 分割线装饰 */
+.divider-gradient { height: 1px; background: linear-gradient(90deg, transparent, #14b8a6, transparent); margin: 1.5rem 0; }
+
+/* 空状态 */
+.empty-state { text-align: center; padding: 3rem 1rem; color: #9ca3af; }
+.empty-state i { font-size: 3rem; margin-bottom: 1rem; opacity: 0.3; }
+
+/* 导航优化 */
+.nav-link { position: relative; }
+.nav-link.active:after { content: ''; position: absolute; bottom: -2px; left: 0; right: 0; height: 2px; background: #0d9488; border-radius: 1px; }
+
+/* 头像圆形 */
+.avatar { border-radius: 50%; object-fit: cover; }
+.avatar-sm { width: 32px; height: 32px; }
+.avatar-md { width: 48px; height: 48px; }
+.avatar-lg { width: 64px; height: 64px; }
+
+/* 提示 */
+.alert { border-radius: 12px; padding: 12px 16px; font-size: 14px; display: flex; align-items: center; gap: 10px; }
+.alert-success { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+.alert-error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+.alert-info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+
+/* 统计数字 */
+.stat-value { font-size: 1.75rem; font-weight: 800; line-height: 1.2; }
+.stat-label { font-size: 0.8rem; color: #6b7280; margin-top: 2px; }
+
+/* 页面过渡 */
+.page-fade-in { animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ──────────────────────────────────────────
+   暗模式覆盖
+   ────────────────────────────────────────── */
+.dark body {
+    background-color: #0f172a !important;
+    color: #e2e8f0 !important;
+}
+.dark .bg-white {
+    background-color: #1e293b !important;
+}
+.dark .bg-gray-50 {
+    background-color: #0f172a !important;
+}
+.dark .bg-gray-100 {
+    background-color: #1e293b !important;
+}
+.dark .text-gray-900,
+.dark .text-gray-800,
+.dark .text-gray-700 {
+    color: #f1f5f9 !important;
+}
+.dark .text-gray-600,
+.dark .text-gray-500 {
+    color: #94a3b8 !important;
+}
+.dark .text-gray-400 {
+    color: #64748b !important;
+}
+.dark .border-gray-100,
+.dark .border-gray-200,
+.dark .border-gray-300 {
+    border-color: #334155 !important;
+}
+.dark .bg-gradient-to-br.from-teal-50,
+.dark .from-teal-50 {
+    --tw-gradient-from: #0f172a !important;
+}
+.dark .to-emerald-50 {
+    --tw-gradient-to: #1e293b !important;
+}
+.dark .shadow-sm,
+.dark .shadow-md,
+.dark .shadow-lg,
+.dark .shadow-xl {
+    box-shadow: 0 1px 3px 0 rgba(0,0,0,0.3) !important;
+}
+.dark header {
+    background-color: rgba(30, 41, 59, 0.95) !important;
+    border-bottom-color: #334155 !important;
+}
+.dark .hover\:bg-gray-50:hover {
+    background-color: #334155 !important;
+}
+.dark .hover\:bg-teal-50:hover {
+    background-color: rgba(20, 184, 166, 0.1) !important;
+}
+.dark .bg-teal-50 {
+    background-color: rgba(20, 184, 166, 0.1) !important;
+}
+.dark .bg-emerald-50 {
+    background-color: rgba(16, 185, 129, 0.1) !important;
+}
+.dark input,
+.dark textarea,
+.dark select {
+    background-color: #0f172a !important;
+    border-color: #475569 !important;
+    color: #e2e8f0 !important;
+}
+.dark .hover\:bg-gray-200:hover {
+    background-color: #334155 !important;
+}
+.dark .divide-gray-200 > * {
+    border-color: #334155 !important;
+}
+.dark table thead {
+    background-color: #1e293b !important;
+}
+.dark table tbody tr:hover {
+    background-color: #334155 !important;
+}
+
+
+/* =========================================================
+   Minyao Optimization Layer — visual polish, not redesign
+   目标：降低“模板/AI生成感”，统一信息层级，保留原有功能
+   ========================================================= */
+:root{
+  --minyao-bg:#f6f8f7;
+  --minyao-surface:#ffffff;
+  --minyao-text:#182522;
+  --minyao-muted:#6d7b77;
+  --minyao-line:#e4ebe8;
+  --minyao-brand:#17796d;
+  --minyao-brand-dark:#115d55;
+  --minyao-warm:#b98332;
+  --minyao-radius:12px;
+}
+body{background:var(--minyao-bg);color:var(--minyao-text);}
+body::selection{background:#cce9e3;color:#143b36;}
+/* 减少大圆角、渐变和夸张阴影带来的“AI模板感” */
+.rounded-2xl,.rounded-3xl{border-radius:var(--minyao-radius)!important;}
+.shadow-2xl{box-shadow:0 14px 36px rgba(22,55,49,.10)!important;}
+.shadow-xl{box-shadow:0 10px 26px rgba(22,55,49,.08)!important;}
+.shadow-lg{box-shadow:0 7px 20px rgba(22,55,49,.07)!important;}
+/* 常用表单统一 */
+.input-field{
+  min-height:44px;
+  border:1px solid var(--minyao-line);
+  background:#fbfcfc;
+  border-radius:10px;
+  color:var(--minyao-text);
+  transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.input-field:focus{
+  background:#fff;
+  border-color:#58a99d;
+  box-shadow:0 0 0 3px rgba(23,121,109,.10);
+}
+/* 页面标题不要满屏“海报化” */
+.page-title,.text-4xl,.text-5xl{letter-spacing:-.015em;}
+/* 让链接和按钮更像一个成熟后台，而不是卡片堆 */
+button,a{ -webkit-tap-highlight-color:transparent; }
+.btn-primary{
+  background:var(--minyao-brand)!important;
+  border-radius:9px!important;
+  box-shadow:none!important;
+}
+.btn-primary:hover{background:var(--minyao-brand-dark)!important;}
+/* 卡片内部的分组线 */
+.minyao-section{
+  background:#fff;
+  border:1px solid var(--minyao-line);
+  border-radius:12px;
+  box-shadow:0 2px 8px rgba(25,60,53,.035);
+}
+/* 首页模块：取消“每块都在漂浮”的感觉 */
+.minyao-home-section{background:#fff;border-bottom:1px solid #edf1ef;}
+.minyao-module{
+  background:#fff;
+  border:1px solid #e7eeeb;
+  border-radius:12px;
+  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+.minyao-module:hover{
+  transform:translateY(-2px);
+  border-color:#c9dfda;
+  box-shadow:0 8px 22px rgba(28,73,64,.07);
+}
+/* 状态标签 */
+.minyao-status{
+  display:inline-flex;align-items:center;gap:.35rem;
+  padding:.22rem .55rem;border-radius:999px;
+  font-size:.75rem;font-weight:600;
+}
+/* 密码强度 */
+.password-meter{height:5px;background:#e8eeec;border-radius:999px;overflow:hidden;}
+.password-meter-bar{height:100%;width:0;transition:width .2s ease,background .2s ease;}
+.password-help{font-size:.75rem;color:#77837f;margin-top:.4rem;}
+.password-rules{display:grid;grid-template-columns:1fr 1fr;gap:.25rem .75rem;margin-top:.5rem;}
+.password-rule{font-size:.75rem;color:#8a9692;}
+.password-rule.ok{color:#17816f;}
+.password-rule i{width:13px;}
+@media(max-width:640px){.password-rules{grid-template-columns:1fr;}}
+
+/* ═══════════════════════════════════════════════════════════════════
+   全页面统一视觉层 — 第二轮（依据：本轮全页面优化方案.md）
+   通过 base.html 注入的 minyao-app / minyao-page-* / minyao-main 标识，
+   统一全部继承基础模板的页面视觉语言，不改变品牌色、业务结构与功能。
+   用 .minyao-app 前缀提高优先级，覆盖 46 个页面上的 Tailwind 工具类。
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* —— 1. 页面背景与主容器 —— */
+.minyao-app { background: var(--minyao-bg); }
+.minyao-app .minyao-main { min-height: 62vh; }
+.minyao-app .minyao-main > .max-w-3xl,
+.minyao-app .minyao-main > .max-w-4xl,
+.minyao-app .minyao-main > .max-w-5xl,
+.minyao-app .minyao-main > .max-w-7xl,
+.minyao-app .minyao-main > .max-w-full { width: 100%; }
+
+/* —— 2. 标题层级统一：压住海报化的大字号与重字 —— */
+.minyao-app h1,
+.minyao-app h2,
+.minyao-app h3,
+.minyao-app h4 { letter-spacing: -0.01em; }
+.minyao-app .font-black { font-weight: 700; }
+.minyao-app .font-extrabold { font-weight: 700; }
+.minyao-app .text-5xl { font-size: clamp(1.75rem, 1.5rem + 1.2vw, 2.5rem); }
+.minyao-app .text-4xl { font-size: clamp(1.375rem, 1.25rem + 0.8vw, 2rem); }
+.minyao-app .text-\[10px\] { font-size: 11px; }
+.minyao-app .section-title { font-size: 1.35rem; }
+
+/* —— 3. 卡片统一：降阴影、去悬浮、减圆角 —— */
+.minyao-app .rounded-3xl,
+.minyao-app .rounded-2xl { border-radius: var(--minyao-radius) !important; }
+.minyao-app .shadow-2xl { box-shadow: 0 8px 24px rgba(22,55,49,.08) !important; }
+.minyao-app .shadow-xl { box-shadow: 0 6px 20px rgba(22,55,49,.07) !important; }
+.minyao-app .shadow-lg { box-shadow: 0 4px 14px rgba(22,55,49,.06) !important; }
+.minyao-app .shadow-md { box-shadow: 0 2px 8px rgba(22,55,49,.05) !important; }
+
+/* 去掉 hover 悬浮 / 放大造成的“漂浮感”，改为边框微变化 */
+.minyao-app [class*="hover:-translate-y-"]:hover,
+.minyao-app [class*="hover:scale-"]:hover { transform: none !important; }
+.minyao-app [class*="hover:shadow-xl"]:hover,
+.minyao-app [class*="hover:shadow-2xl"]:hover { box-shadow: 0 4px 14px rgba(22,55,49,.08) !important; }
+.minyao-app [class*="hover:shadow-lg"]:hover,
+.minyao-app [class*="hover:shadow-xl"]:hover { border-color: #cfe4df !important; }
+
+/* —— 4. 表单 / 输入框统一 —— */
+.minyao-app input[type="text"],
+.minyao-app input[type="search"],
+.minyao-app input[type="email"],
+.minyao-app input[type="password"],
+.minyao-app input[type="number"],
+.minyao-app input[type="date"],
+.minyao-app input[type="url"],
+.minyao-app textarea,
+.minyao-app select {
+  border-radius: 10px;
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.minyao-app input[type="text"]:focus,
+.minyao-app input[type="search"]:focus,
+.minyao-app input[type="email"]:focus,
+.minyao-app input[type="password"]:focus,
+.minyao-app input[type="number"]:focus,
+.minyao-app input[type="date"]:focus,
+.minyao-app input[type="url"]:focus,
+.minyao-app textarea:focus,
+.minyao-app select:focus {
+  border-color: #58a99d;
+  box-shadow: 0 0 0 3px rgba(23,121,109,.10);
+  outline: none;
+}
+.minyao-app .form-label { font-size: 13px; letter-spacing: .01em; }
+
+/* —— 5. 按钮统一 —— */
+.minyao-app .btn-primary { border-radius: 9px; }
+.minyao-app .btn-gradient { border-radius: 9px; box-shadow: none; }
+.minyao-app .btn-gradient:hover { transform: none; box-shadow: 0 4px 14px rgba(13,148,136,.25); }
+.minyao-app .btn-outline { border-radius: 9px; }
+.minyao-app .btn-outline:hover { transform: none; }
+
+/* —— 6. 表格统一 —— */
+.minyao-app .table-wrap { border-radius: 12px; }
+.minyao-app .table-wrap thead th { letter-spacing: .03em; }
+.minyao-app .table-wrap tbody tr:hover { background: #f0faf8; }
+
+/* —— 7. 空状态统一 —— */
+.minyao-app .empty-state { padding: 2.5rem 1rem; color: var(--minyao-muted); }
+.minyao-app .empty-state i { font-size: 2.5rem; opacity: .25; }
+
+/* —— 8. 面包屑弱化 —— */
+.minyao-app [class*="breadcrumb"] { color: var(--minyao-muted); font-size: .85rem; }
+
+/* —— 9. 首页模块优化：去掉“每块一张悬浮卡” —— */
+.minyao-page-home [class*="from-teal-50"],
+.minyao-page-home [class*="from-amber-50"],
+.minyao-page-home [class*="from-rose-50"],
+.minyao-page-home [class*="from-emerald-50"] {
+  background-image: none;
+  background-color: #f4f9f7;
+}
+.minyao-page-home [class*="blur-3xl"] { opacity: .45; }
+.minyao-page-home .group:hover .group-hover\:opacity-100 { opacity: 1; }
+
+/* —— 10. 标本库 / 列表页：信息密度优先 —— */
+.minyao-page-collections .minyao-module,
+.minyao-page-search .minyao-module { box-shadow: 0 1px 4px rgba(22,55,49,.04); }
+.minyao-page-collections .hover\:shadow-xl:hover { box-shadow: 0 4px 14px rgba(22,55,49,.07) !important; }
+
+/* —— 11. 详情页 —— */
+.minyao-page-detail .shadow-2xl { box-shadow: 0 8px 24px rgba(22,55,49,.08) !important; }
+.minyao-page-detail .text-4xl { font-size: 1.6rem; }
+
+/* —— 12. 科普页面：内容平台风格 —— */
+.minyao-page-science .text-4xl { font-size: 1.6rem; }
+.minyao-page-science .minyao-module { box-shadow: 0 1px 4px rgba(22,55,49,.04); }
+
+/* —— 13. 文创 / 商城：商品卡降阴影 —— */
+.minyao-page-shop [class*="hover:-translate-y-"]:hover,
+.minyao-page-shop [class*="hover:scale-"]:hover { transform: none !important; }
+.minyao-page-shop [class*="hover:shadow-xl"]:hover { box-shadow: 0 4px 14px rgba(22,55,49,.08) !important; }
+
+/* —— 14. 管理后台：紧凑一致 —— */
+.minyao-page-admin .minyao-main > * { padding-bottom: 2rem; }
+.minyao-page-admin .table-wrap thead th { font-size: .75rem; }
+.minyao-page-admin .btn-primary,
+.minyao-page-admin .btn-gradient { border-radius: 8px; }
+
+/* —— 15. 红军本草亲：保留红色历史主题，仅统一基础语言 —— */
+.minyao-page-redarmy .font-black { font-weight: 800; }
+.minyao-page-redarmy .text-4xl { font-size: clamp(1.5rem, 1.3rem + .8vw, 2rem); }
+
+/* —— 16. 页脚统一 —— */
+.minyao-app footer { background: #fff; border-top: 1px solid var(--minyao-line); }
+
+/* —— 17. 深色模式统一 —— */
+html.dark .minyao-app { background: #0b1121; }
+html.dark .minyao-app .minyao-main { background: #0b1121; }
+html.dark .minyao-app .minyao-module,
+html.dark .minyao-app .minyao-section,
+html.dark .minyao-app .card,
+html.dark .minyao-app .card-compact { background: #0f172a; border-color: #1e293b; }
+html.dark .minyao-app footer { background: #0f172a; border-top-color: #1e293b; }
+html.dark .minyao-app [class*="from-teal-50"],
+html.dark .minyao-app [class*="from-amber-50"],
+html.dark .minyao-app [class*="from-rose-50"],
+html.dark .minyao-app [class*="from-emerald-50"] { background-color: #13201d; }
+html.dark .minyao-app .minyao-main input[type="text"],
+html.dark .minyao-app .minyao-main input[type="search"],
+html.dark .minyao-app .minyao-main input[type="email"],
+html.dark .minyao-app .minyao-main input[type="password"],
+html.dark .minyao-app .minyao-main input[type="number"],
+html.dark .minyao-app .minyao-main input[type="date"],
+html.dark .minyao-app .minyao-main textarea,
+html.dark .minyao-app .minyao-main select { background-color: #0f172a; border-color: #334155; color: #e2e8f0; }
+
+/* —— 18. 移动端统一 —— */
+@media (max-width: 640px) {
+  .minyao-app .minyao-main > .max-w-3xl,
+  .minyao-app .minyao-main > .max-w-4xl,
+  .minyao-app .minyao-main > .max-w-5xl,
+  .minyao-app .minyao-main > .max-w-7xl,
+  .minyao-app .minyao-main > .max-w-full {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+  .minyao-app .text-4xl,
+  .minyao-app .text-5xl { letter-spacing: -0.02em; }
+}
+
+/* —— 19. 全局字体放大：固定 px 字号同步上调（随 html 20px 基准） —— */
+.minyao-app .input-field { font-size: 18px; }
+.minyao-app .form-label { font-size: 16px; }
+.minyao-app .alert { font-size: 18px; }
+.minyao-app .text-\[10px\] { font-size: 14px; }

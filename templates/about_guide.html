@@ -1,0 +1,504 @@
+{% extends 'base.html' %}
+
+{% block title %}使用指南 - 数智高原本草{% endblock %}
+
+{% block content %}
+<div class="bg-gray-50 min-h-screen">
+    <!-- 头部 -->
+    <section class="relative bg-gradient-to-br from-teal-600 to-cyan-700 py-8 lg:py-16 overflow-hidden">
+        <div class="max-w-full mx-auto px-4 sm:px-6 relative z-10 text-center">
+            <h1 class="text-4xl sm:text-5xl font-bold text-white mb-4">使用指南</h1>
+            <p class="text-lg text-teal-100 max-w-2xl mx-auto">快速了解数智高原本草系统的各项功能与操作方法</p>
+        </div>
+    </section>
+
+    <div class="max-w-full mx-auto px-4 sm:px-6 py-6 lg:py-12">
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+            <!-- 左侧目录 -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-5 lg:sticky lg:top-24">
+                    <h2 class="font-bold text-gray-900 mb-3 text-sm flex items-center gap-2">
+                        <i class="fas fa-list text-teal-600"></i> 目录
+                    </h2>
+                    <ul class="space-y-1.5 text-sm">
+                        <li><a href="#account" class="block px-2 py-1 rounded hover:bg-teal-50 hover:text-teal-700 transition-colors text-gray-600">1. 账号与登录</a></li>
+                        <li><a href="#profile-center" class="block px-2 py-1 rounded hover:bg-teal-50 hover:text-teal-700 transition-colors text-gray-600">2. 个人中心</a></li>
+                        <li><a href="#entry" class="block px-2 py-1 rounded hover:bg-teal-50 hover:text-teal-700 transition-colors text-gray-600">3. 数据录入</a></li>
+                        <li><a href="#ocr" class="block px-2 py-1 rounded hover:bg-teal-50 hover:text-teal-700 transition-colors text-gray-600">4. OCR 智能识别</a></li>
+                        <li><a href="#collections" class="block px-2 py-1 rounded hover:bg-teal-50 hover:text-teal-700 transition-colors text-gray-600">5. 浏览标本库</a></li>
+                        <li><a href="#science-video" class="block px-2 py-1 rounded hover:bg-teal-50 hover:text-teal-700 transition-colors text-gray-600">6. 科普视频</a></li>
+                        <li><a href="#science-zone" class="block px-2 py-1 rounded hover:bg-teal-50 hover:text-teal-700 transition-colors text-gray-600">7. 科普知识</a></li>
+                        <li><a href="#ai" class="block px-2 py-1 rounded hover:bg-teal-50 hover:text-teal-700 transition-colors text-gray-600">8. AI 助手·原原</a></li>
+                        <li><a href="#redarmy" class="block px-2 py-1 rounded hover:bg-teal-50 hover:text-teal-700 transition-colors text-gray-600">9. 红军本草</a></li>
+                        <li><a href="#environment" class="block px-2 py-1 rounded hover:bg-teal-50 hover:text-teal-700 transition-colors text-gray-600">10. 馆藏监测</a></li>
+                        <li><a href="#selfmed" class="block px-2 py-1 rounded hover:bg-teal-50 hover:text-teal-700 transition-colors text-gray-600">11. 土特产·文创</a></li>
+                        <li><a href="#order" class="block px-2 py-1 rounded hover:bg-teal-50 hover:text-teal-700 transition-colors text-gray-600">12. 购买与订单</a></li>
+                        <li><a href="#audit" class="block px-2 py-1 rounded hover:bg-teal-50 hover:text-teal-700 transition-colors text-gray-600">13. 审核管理</a></li>
+                        <li><a href="#admin" class="block px-2 py-1 rounded hover:bg-teal-50 hover:text-teal-700 transition-colors text-gray-600">14. 管理员功能</a></li>
+                        <li><a href="#rfid" class="block px-2 py-1 rounded hover:bg-teal-50 hover:text-teal-700 transition-colors text-gray-600">15. RFID 扫描</a></li>
+                        <li><a href="#team" class="block px-2 py-1 rounded hover:bg-teal-50 hover:text-teal-700 transition-colors text-gray-600">16. 团队管理</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 右侧内容 -->
+            <div class="lg:col-span-3 space-y-6">
+
+                <!-- 1. 账号与登录 -->
+        <section id="account" class="bg-white rounded-xl shadow-sm border border-gray-100 p-3 lg:p-8 mb-3">
+            <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <span class="w-7 h-7 bg-teal-600 text-white rounded-full flex items-center justify-center text-sm shrink-0">1</span>
+                账号与登录
+            </h2>
+            <div class="space-y-4 text-sm text-gray-600 leading-relaxed">
+                <h3 class="font-bold text-gray-800">注册账号</h3>
+                <p>访问系统首页，点击右上角「注册账号」进入注册页面。填写工号/学号、真实姓名、密码，并在「注册身份」下拉框中选择<strong>学生</strong>或<strong>老师</strong>身份，提交即可完成注册。</p>
+                <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 text-amber-800">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    <strong>密码要求：</strong>为保障账号安全，密码需<strong>至少 10 位</strong>，同时包含<strong>大写字母、小写字母、数字和特殊字符</strong>，且不能包含学号/工号或过于简单（如连续重复字符）。
+                </div>
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 text-blue-800">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    <strong>说明：</strong>注册无需邀请码，直接选择身份即可。管理员账号由系统管理员在后台创建。
+                </div>
+
+                <h3 class="font-bold text-gray-800 mt-4">登录系统</h3>
+                <p>使用注册的工号/学号和密码登录。为防范暴力破解，同一 IP 在 <strong>60 秒内连续登录失败 5 次</strong>会被暂时限制，请稍候再试。登录后可在右上角用户菜单中查看个人资料、修改信息。</p>
+
+                <h3 class="font-bold text-gray-800 mt-4">密码重置</h3>
+                <p>忘记密码请联系管理员重置。管理员重置后系统会<strong>随机生成一个全新的强密码</strong>，由管理员当场告知，请妥善保管并及时登录修改。</p>
+            </div>
+        </section>
+
+                <!-- 2. 个人中心 -->
+        <section id="profile-center" class="bg-white rounded-xl shadow-sm border border-gray-100 p-3 lg:p-8 mb-3">
+            <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <span class="w-7 h-7 bg-teal-600 text-white rounded-full flex items-center justify-center text-sm shrink-0">2</span>
+                个人中心
+            </h2>
+            <div class="space-y-4 text-sm text-gray-600 leading-relaxed">
+                <p>登录后点击右上角头像，即可进入「用户菜单」。个人中心由「个人资料」与「我的提交记录」两部分组成，是每位用户管理自己数据的主要入口。</p>
+
+                <h3 class="font-bold text-gray-800">个人资料</h3>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li><strong>编辑资料：</strong>修改真实姓名、邮箱、电话、性别、个人简介</li>
+                    <li><strong>头像上传：</strong>点击头像右下角相机图标即可上传新头像</li>
+                    <li><strong>贡献统计：</strong>查看总提交、已通过、审核中、已驳回数量，以及通过率、采集天数、首次/最近提交时间</li>
+                </ul>
+
+                <h3 class="font-bold text-gray-800 mt-4">我的提交记录</h3>
+                <p>列出自己提交的所有标本（腊叶 / 药材 / 滴胶）及其审核状态：</p>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li><strong>已通过：</strong>可在标本库公开展示，可点击「上传」继续补充多媒体</li>
+                    <li><strong>审核中：</strong>等待教师或管理员审核</li>
+                    <li><strong>已驳回：</strong>可点击「重录」修改后重新提交，也可「删除」该条记录</li>
+                </ul>
+
+                <h3 class="font-bold text-gray-800 mt-4">补充多媒体</h3>
+                <p>在标本详情页的「补充上传多媒体」区域，或我的提交记录中的「上传」入口，可以为已有标本上传<strong>补充照片</strong>和<strong>补充视频</strong>。非管理员提交的内容需要审核通过后才会公开展示。</p>
+
+                <h3 class="font-bold text-gray-800 mt-4">上传首页轮播图</h3>
+                <p>在「我的数据中心」底部可提交首页轮播图（建议尺寸 1920×600px，支持 jpg/png/gif）。管理员直接展示，其余用户提交后需管理员审核。</p>
+
+                <h3 class="font-bold text-gray-800 mt-4">深色模式</h3>
+                <p>点击页面右上角的<strong>月亮 / 太阳</strong>图标可切换深色/浅色模式，系统会自动记住你的选择，下次访问自动应用。</p>
+            </div>
+        </section>
+
+                <!-- 3. 数据录入 -->
+        <section id="entry" class="bg-white rounded-xl shadow-sm border border-gray-100 p-3 lg:p-8 mb-3">
+            <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <span class="w-7 h-7 bg-teal-600 text-white rounded-full flex items-center justify-center text-sm shrink-0">3</span>
+                数据录入
+            </h2>
+            <div class="space-y-4 text-sm text-gray-600 leading-relaxed">
+                <p>数据录入是系统的核心功能，支持三种类型的标本数据：<strong>腊叶标本</strong>、<strong>药材标本</strong>和<strong>滴胶标本</strong>。录入页面采用分步向导引导填写。</p>
+
+                <h3 class="font-bold text-gray-800">腊叶标本录入</h3>
+                <p>适用于传统植物压制标本。分步录入：</p>
+                <ol class="list-decimal pl-5 space-y-1">
+                    <li><strong>物种信息：</strong>中文名（必填）、拉丁学名、科名、属名</li>
+                    <li><strong>采集记录：</strong>采集号（必填）、编号ID/RFID（必填）、采集日期、采集人、采集地点、海拔、生境、物理存放位置</li>
+                    <li><strong>鉴定与药用：</strong>药材名/别名、药用部位（复选框多选）、标本份数、功能用途、来源（必填）、鉴定人、鉴定日期</li>
+                    <li><strong>图片上传：</strong>OCR识别图片（可选）、标本展示图片（必填）</li>
+                    <li>可选填写<strong>视频链接</strong>，关联科普视频</li>
+                </ol>
+
+                <h3 class="font-bold text-gray-800 mt-4">药材标本录入</h3>
+                <p>适用于药材饮片。分步录入：</p>
+                <ol class="list-decimal pl-5 space-y-1">
+                    <li><strong>来源植物信息：</strong>中文名（必填）、拉丁学名、科名、属名</li>
+                    <li><strong>药材详情：</strong>药材名称（必填）、分类（必填，下拉选择）、编号ID/RFID（必填）、药材编号（自动生成MAT-前缀）、来源（必填）、物理存放位置、功效</li>
+                    <li><strong>图片上传：</strong>OCR识别图片（可选）、标本展示图片（必填）</li>
+                    <li>可选填写<strong>视频链接</strong></li>
+                </ol>
+
+                <h3 class="font-bold text-gray-800 mt-4">滴胶标本录入</h3>
+                <p>适用于树脂封装的立体标本。分步录入：</p>
+                <ol class="list-decimal pl-5 space-y-1">
+                    <li><strong>来源植物信息：</strong>中文名（必填）、拉丁学名、科名、属名</li>
+                    <li><strong>滴胶标本详情：</strong>滴胶标本名称（必填）、分类、编号ID/RFID（必填）、滴胶编号（自动生成RESIN-前缀）、功效、生境（必填）、海拔（必填）、来源（必填）、物理存放位置</li>
+                    <li><strong>鉴定与药用：</strong>药材名/别名、药用部位（复选框多选）、标本份数、功能用途、鉴定人、鉴定日期</li>
+                    <li><strong>图片上传：</strong>OCR识别图片（可选）、标本展示图片（必填）</li>
+                    <li>可选填写<strong>视频链接</strong></li>
+                </ol>
+
+                <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 text-amber-800">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    <strong>提示：</strong>三种标本的中文名、拉丁学名、科名、属名输入框名称已统一，录入体验一致。学生提交的数据需要教师或管理员审核后才能公开显示。被驳回的数据可以修改后重新提交。
+                </div>
+            </div>
+        </section>
+
+                <!-- 4. OCR 智能识别 -->
+        <section id="ocr" class="bg-white rounded-xl shadow-sm border border-gray-100 p-3 lg:p-8 mb-3">
+            <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <span class="w-7 h-7 bg-teal-600 text-white rounded-full flex items-center justify-center text-sm shrink-0">4</span>
+                OCR 智能识别
+            </h2>
+            <div class="space-y-4 text-sm text-gray-600 leading-relaxed">
+                <p>系统集成<strong>百度 OCR + PaddleOCR</strong>双引擎，上传标本标签图片即可自动提取信息并填入表单。</p>
+
+                <h3 class="font-bold text-gray-800">使用步骤</h3>
+                <ol class="list-decimal pl-5 space-y-1">
+                    <li>在录入页面切换到对应的标本类型选项卡</li>
+                    <li>在「图片上传」区域，点击「选择OCR图片」上传带有文字信息的标签图片</li>
+                    <li>点击「开始OCR识别」按钮</li>
+                    <li>系统自动：图像预处理（灰度/去噪/增强）→ OCR识别 → 字段解析 → 模糊纠错 → <strong>自动填入对应输入框</strong></li>
+                    <li>检查自动填充的内容，修正不准确的地方</li>
+                    <li>继续上传标本展示图片并提交</li>
+                </ol>
+
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 text-blue-800">
+                    <i class="fas fa-lightbulb mr-1"></i>
+                    <strong>支持自动填入的字段：</strong>中文名、拉丁学名、科名、采集号、采集人、采集日期、采集地点、海拔、生境、药用名称、药用部位（自动勾选）、功能用途、来源、分类（下拉框匹配）。
+                </div>
+
+                <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 text-amber-800 mt-3">
+                    <i class="fas fa-exclamation-triangle mr-1"></i>
+                    <strong>注意：</strong>OCR识别结果可能存在误差，请务必人工核对自动填入的内容。识别后状态栏会显示引擎名称和置信度，供参考。
+                </div>
+            </div>
+        </section>
+
+                <!-- 5. 浏览标本库 -->
+        <section id="collections" class="bg-white rounded-xl shadow-sm border border-gray-100 p-3 lg:p-8 mb-3">
+            <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <span class="w-7 h-7 bg-teal-600 text-white rounded-full flex items-center justify-center text-sm shrink-0">5</span>
+                浏览标本库
+            </h2>
+            <div class="space-y-4 text-sm text-gray-600 leading-relaxed">
+                <p>标本库展示所有已审核通过的标本数据，支持多种方式浏览和检索。页面顶部提供<strong>腊叶标本、药材标本、滴胶标本</strong>三个分类选项卡，并显示每类数量。</p>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li><strong>卡片视图：</strong>以卡片形式展示标本缩略图和基本信息</li>
+                    <li><strong>分类筛选：</strong>点击顶部分类选项卡按腊叶/药材/滴胶切换查看</li>
+                    <li><strong>关键词搜索：</strong>首页或标本库按植物名称、药用名称等关键词搜索，并展示热门搜索词</li>
+                    <li><strong>高级检索：</strong>点击导航栏「高级搜索」进入多条件查询页面，支持按关键词、标本类型、科属、采集地点、海拔范围等组合筛选</li>
+                </ul>
+                <p>点击任一标本卡片可查看完整详情，包括图片、采集信息、药用信息、二维码标签等。在详情页还可以查看该植物的<strong>标本图集</strong>（其他用户上传的补充图片）、关联视频，并支持<strong>补充上传照片/视频</strong>；扫描详情页二维码即可快速访问该标本的数字化档案。</p>
+            </div>
+        </section>
+
+                <!-- 6. 科普视频 -->
+        <section id="science-video" class="bg-white rounded-xl shadow-sm border border-gray-100 p-3 lg:p-8 mb-3">
+            <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <span class="w-7 h-7 bg-teal-600 text-white rounded-full flex items-center justify-center text-sm shrink-0">6</span>
+                科普视频
+            </h2>
+            <div class="space-y-4 text-sm text-gray-600 leading-relaxed">
+                <p>点击导航栏「科普专区 → 科普视频」进入。包含两大栏目：</p>
+
+                <h3 class="font-bold text-gray-800">《云端草木》——青藏高原科学家精神全国教育基地宣讲导师科普栏目</h3>
+                <p>传承科学家精神，弘扬高原医药文化，科普民族医药知识。展示基地宣讲导师录制的科普视频。</p>
+
+                <h3 class="font-bold text-gray-800 mt-3">天府科普大咖说——刘圆教授藏羌彝药用植物专题分享</h3>
+                <p>刘圆教授数十年扎根高原的田野调查实录，民族医药传承创新专题分享。</p>
+
+                <h3 class="font-bold text-gray-800 mt-4">视频分类</h3>
+                <p>视频按内容分为<strong>短视频</strong>、<strong>专题纪录片</strong>和<strong>直播回放</strong>三类，可按分类筛选浏览。视频详情页可播放视频，并展示<strong>相关推荐视频</strong>与<strong>相关知识</strong>。</p>
+
+                <h3 class="font-bold text-gray-800 mt-4">上传视频（限教师/管理员）</h3>
+                <ol class="list-decimal pl-5 space-y-1">
+                    <li>进入科普视频页面，点击「添加视频」</li>
+                    <li>填写视频标题、简介、选择分类</li>
+                    <li>选择关联的植物名以自动匹配标本数据</li>
+                    <li>上传视频封面图片</li>
+                    <li>提交后视频即可在科普专区展示</li>
+                </ol>
+            </div>
+        </section>
+
+                <!-- 7. 科普知识 -->
+        <section id="science-zone" class="bg-white rounded-xl shadow-sm border border-gray-100 p-3 lg:p-8 mb-3">
+            <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <span class="w-7 h-7 bg-teal-600 text-white rounded-full flex items-center justify-center text-sm shrink-0">7</span>
+                科普知识
+            </h2>
+            <div class="space-y-4 text-sm text-gray-600 leading-relaxed">
+                <p>点击导航栏「科普专区 → 科普知识」进入知识聚合页面，整合了植物百科、药材知识和视频推荐。</p>
+
+                <h3 class="font-bold text-gray-800">本草知识</h3>
+                <p>合并展示<strong>植物百科</strong>与<strong>药材知识</strong>：展示植物的中文名、拉丁学名、药材名、功效、科属，以及关联的腊叶/药材标本数量。点击卡片可进入植物详情页，查看该植物的关联腊叶标本、药材标本、滴胶标本和相关视频。</p>
+
+                <h3 class="font-bold text-gray-800 mt-3">植物志外链</h3>
+                <p>每个本草知识卡片提供 <strong>iPlant 植物志</strong> 外链，可一键跳转查看权威植物信息。</p>
+
+                <h3 class="font-bold text-gray-800 mt-3">热门视频</h3>
+                <p>推荐最新科普视频，按<strong>短视频 / 纪录片 / 直播回放</strong>分类浏览，展示播放量和讲师信息。</p>
+            </div>
+        </section>
+
+                <!-- 8. AI 助手·原原 -->
+        <section id="ai" class="bg-white rounded-xl shadow-sm border border-gray-100 p-3 lg:p-8 mb-3">
+            <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <span class="w-7 h-7 bg-teal-600 text-white rounded-full flex items-center justify-center text-sm shrink-0">8</span>
+                AI 助手·原原
+            </h2>
+            <div class="space-y-4 text-sm text-gray-600 leading-relaxed">
+                <p>点击导航栏「<i class="fas fa-robot text-amber-500"></i> AI·原原」进入智能对话助手。原原是数智高原本草的AI科普助手，专注于青藏高原植物知识与长征医药文化。</p>
+
+                <h3 class="font-bold text-gray-800">功能特点</h3>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li><strong>智能问答：</strong>支持高原药用植物知识、民族医药科普、红军本草故事、濒危药材保护等话题</li>
+                    <li><strong>推荐问题：</strong>页面提供常用问题快捷入口，点击即可提问</li>
+                    <li><strong>语音播报：</strong>回答内容支持 TTS 语音朗读（点击音量图标即可收听，可随时停止）</li>
+                    <li><strong>对话管理：</strong>支持清空对话，重新开始</li>
+                </ul>
+
+                <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 text-amber-800">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    <strong>提示：</strong>AI 回答仅供参考，涉及专业医药知识请以实际标本和文献为准。
+                </div>
+            </div>
+        </section>
+
+                <!-- 9. 红军本草 -->
+        <section id="redarmy" class="bg-white rounded-xl shadow-sm border border-gray-100 p-3 lg:p-8 mb-3">
+            <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <span class="w-7 h-7 bg-teal-600 text-white rounded-full flex items-center justify-center text-sm shrink-0">9</span>
+                红军本草
+            </h2>
+            <div class="space-y-4 text-sm text-gray-600 leading-relaxed">
+                <p>红军本草专题页面以<strong>3D卫星地形图</strong>为核心，结合长征历史节点与川西道地药材，呈现红色医药文化。页面左侧有悬浮菜单栏，可快速跳转到地图、故事、资源等板块。</p>
+
+                <h3 class="font-bold text-gray-800">3D 卫星地形图</h3>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li><strong>交互操作：</strong>鼠标左键拖拽 360°旋转、右键拖拽平移、滚轮缩放、点击地点标记查看详情</li>
+                    <li><strong>红色标记：</strong>14 个长征关键节点（皎平渡→甘孜），标记按海拔着色的地形展示，点击弹出植物图片、历史事件和药材信息，可一键跳转到标本详情</li>
+                    <li><strong>行军路线：</strong>红色虚线连接各节点，展示长征在川行军轨迹</li>
+                    <li><strong>路线概览小地图：</strong>左上角缩略图可总览全路线，支持「全览 / 重置 / 跟随」操作，拖拽小地图可联动主地图视角</li>
+                    <li><strong>地形夸张：</strong>2.5 倍地形夸张系数，立体展示川西高原雪山峡谷，支持全屏浏览</li>
+                </ul>
+
+                <h3 class="font-bold text-gray-800 mt-3">精神传承</h3>
+                <p>展示「长征 → 科学家精神 → 民族团结 → 乡村振兴」的传承时间线。</p>
+
+                <h3 class="font-bold text-gray-800 mt-3">长征医药故事</h3>
+                <p>长征沿线医药故事的卡片列表，支持内嵌视频播放，管理员可管理故事内容。</p>
+
+                <h3 class="font-bold text-gray-800 mt-3">红色本草资源</h3>
+                <p>红色本草文化专题馆，按<strong>药用植物、食养资源、红色故事</strong>分类筛选，展示本草名称、学名、地域、历史事件与简介，点击可进入对应标本的「了解本草故事」。</p>
+
+                <h3 class="font-bold text-gray-800 mt-3">沿线风物 · 文化传承</h3>
+                <p>展示长征沿线的地方风物，按<strong>地方美食、山野特产、非遗文创</strong>分类筛选。点击卡片进入风物详情页，以「资源介绍 → 生长环境 → 地方故事·长征记忆 → 制作工艺 → 文化价值」五段式展开地域故事。</p>
+
+                <h3 class="font-bold text-gray-800 mt-3">红军本草植物详情页</h3>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li>展示药材名称、学名、分布、关联长征事件、生长环境、药用价值</li>
+                    <li>支持<strong>收藏</strong>与<strong>分享</strong></li>
+                    <li>「植物图片 / 标本照片」双页签浏览视觉资料，可上传补充标本照片</li>
+                    <li>下方展示<strong>相关本草·知识图谱、相关视频/知识、长征地区故事、相关产品·当地特色菜</strong></li>
+                </ul>
+            </div>
+        </section>
+
+                <!-- 10. 馆藏监测 -->
+        <section id="environment" class="bg-white rounded-xl shadow-sm border border-gray-100 p-3 lg:p-8 mb-3">
+            <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <span class="w-7 h-7 bg-teal-600 text-white rounded-full flex items-center justify-center text-sm shrink-0">10</span>
+                馆藏监测
+            </h2>
+            <div class="space-y-4 text-sm text-gray-600 leading-relaxed">
+                <p>馆藏监测模块实时展示标本仓库的温湿度数据，确保标本保存环境适宜。导航栏标识为<strong>「馆藏监测」</strong>，配有在线状态指示灯（绿色=在线，红色=离线/异常），悬停可查看实时温湿度。</p>
+
+                <h3 class="font-bold text-gray-800">实时监控</h3>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li><strong>实时数据：</strong>展示当前温度、湿度</li>
+                    <li><strong>24h 范围：</strong>展示当天温度和湿度的变化范围</li>
+                    <li><strong>预警系统：</strong>温度超过 28℃ 或低于 15℃，湿度超过 70% 或低于 30% 时触发告警</li>
+                </ul>
+
+                <h3 class="font-bold text-gray-800 mt-3">趋势图表</h3>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li>温度与湿度趋势折线图，支持切换 <strong>24小时 / 7天 / 30天</strong> 时间范围</li>
+                    <li>统计面板：今日平均值、日对比、月异常天数、在线率</li>
+                </ul>
+
+                <h3 class="font-bold text-gray-800 mt-3">室外天气</h3>
+                <p>展示成都地区实时天气数据：温度、体感温度、气压、能见度、湿度、风力、紫外线指数、云量等。</p>
+
+                <h3 class="font-bold text-gray-800 mt-3">数据导出</h3>
+                <p>支持将历史记录导出为 <strong>CSV 文件</strong>，方便离线分析。</p>
+            </div>
+        </section>
+
+                <!-- 11. 土特产·文创 -->
+        <section id="selfmed" class="bg-white rounded-xl shadow-sm border border-gray-100 p-3 lg:p-8 mb-3">
+            <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <span class="w-7 h-7 bg-teal-600 text-white rounded-full flex items-center justify-center text-sm shrink-0">11</span>
+                土特产·文创
+            </h2>
+            <div class="space-y-4 text-sm text-gray-600 leading-relaxed">
+                <p>土特产·文创专区展示青藏高原特色产品与文创商品，仅做链接平台不加价不提成。页面展示四大分类：<strong>土特产、文创香囊、标本资源、濒危药用植物</strong>。</p>
+                <h3 class="font-bold text-gray-800">商品信息字段</h3>
+                <p><strong>必填：</strong>商品名称、分类（土特产/文创/濒危植物/标本）、价格、描述、图片</p>
+                <p><strong>选填：</strong>产地、规格、商品图片、在售标记</p>
+                <h3 class="font-bold text-gray-800 mt-3">添加商品</h3>
+                <p>管理员/教师：用户菜单 → 商品管理 → 添加商品，填写信息后直接发布。</p>
+                <p>学生：填写商品信息后提交，需管理员审核后正式上架。</p>
+            </div>
+        </section>
+
+                <!-- 12. 购买与订单 -->
+        <section id="order" class="bg-white rounded-xl shadow-sm border border-gray-100 p-3 lg:p-8 mb-3">
+            <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <span class="w-7 h-7 bg-teal-600 text-white rounded-full flex items-center justify-center text-sm shrink-0">12</span>
+                购买与订单
+            </h2>
+            <div class="space-y-4 text-sm text-gray-600 leading-relaxed">
+                <p>标记为"在售"的商品可在详情页点击「立即购买」提交订单。</p>
+                <h3 class="font-bold text-gray-800">购买流程</h3>
+                <ol class="list-decimal pl-5 space-y-1">
+                    <li>进入商品详情页，点击「立即购买」</li>
+                    <li>填写购买人信息（姓名、电话、地址）</li>
+                    <li>选择数量，提交订单</li>
+                    <li>管理员确认订单后完成交易</li>
+                </ol>
+                <h3 class="font-bold text-gray-800 mt-3">我的订单（学生端）</h3>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li>用户菜单 → 我的订单，查看所有订单状态</li>
+                    <li>待确认/已确认的订单可取消</li>
+                    <li>任意订单可删除</li>
+                </ul>
+                <h3 class="font-bold text-gray-800 mt-3">订单管理（管理员）</h3>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li>用户菜单 → 订单管理，查看所有用户订单</li>
+                    <li>确认、完成或取消订单</li>
+                    <li>可删除任意订单</li>
+                </ul>
+            </div>
+        </section>
+
+                <!-- 13. 审核管理 -->
+        <section id="audit" class="bg-white rounded-xl shadow-sm border border-gray-100 p-3 lg:p-8 mb-3">
+            <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <span class="w-7 h-7 bg-teal-600 text-white rounded-full flex items-center justify-center text-sm shrink-0">13</span>
+                审核管理
+            </h2>
+            <div class="space-y-4 text-sm text-gray-600 leading-relaxed">
+                <p>教师和管理员可以通过审核工作台对学生提交的数据进行核验。页面顶部显示<strong>待处理任务总数</strong>，审核工作台现在支持<strong>6 种审核类型</strong>：</p>
+                <ol class="list-decimal pl-5 space-y-1">
+                    <li><strong>标本数据：</strong>腊叶标本、药材标本、滴胶标本的录入数据（可对比 OCR 原图）</li>
+                    <li><strong>科普视频：</strong>学生提交的科普视频</li>
+                    <li><strong>标本照片：</strong>学生为已有标本上传的补充图片</li>
+                    <li><strong>标本视频：</strong>学生为已有标本上传的补充视频</li>
+                    <li><strong>红军本草照片/视频：</strong>学生在红军本草植物详情页上传的标本照片与视频</li>
+                    <li><strong>轮播图：</strong>学生提交的首页轮播图投稿</li>
+                </ol>
+                <p class="mt-3">每种类型均支持预览查看（图片支持放大、视频支持播放），可选择「通过」或「驳回」操作。被驳回的数据提交者可修改后重新提交。</p>
+            </div>
+        </section>
+
+                <!-- 14. 管理员功能 -->
+        <section id="admin" class="bg-white rounded-xl shadow-sm border border-gray-100 p-3 lg:p-8 mb-3">
+            <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <span class="w-7 h-7 bg-teal-600 text-white rounded-full flex items-center justify-center text-sm shrink-0">14</span>
+                管理员功能
+            </h2>
+            <div class="space-y-4 text-sm text-gray-600 leading-relaxed">
+                <p>管理员拥有系统最高权限，除教师功能外还可管理用户、内容、团队和订单。管理员功能入口均位于右上角用户菜单的「管理工作台」区域。</p>
+
+                <h3 class="font-bold text-gray-800">数据统计中心</h3>
+                <p>点击导航栏「数据统计」进入统计看板，展示标本类型分布、录入趋势、馆藏环境温湿度、收藏统计等数据。</p>
+
+                <h3 class="font-bold text-gray-800 mt-4">用户管理</h3>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li>查看所有注册用户列表</li>
+                    <li>查看用户详细信息（账号、角色、注册时间、提交数据统计）</li>
+                    <li>重置用户密码为<strong>随机生成的强密码</strong>（重置后页面会显示新密码，请及时告知用户）</li>
+                    <li>分配用户角色：管理员、教师、学生、专家、科研人员</li>
+                    <li>删除用户账号</li>
+                </ul>
+
+                <h3 class="font-bold text-gray-800 mt-4">科普视频管理</h3>
+                <p>管理所有科普视频（编辑、删除），查看视频提交者和审核状态。</p>
+
+                <h3 class="font-bold text-gray-800 mt-4">标本视频管理</h3>
+                <p>管理关联到标本的补充视频，编辑视频信息和关联关系。</p>
+
+                <h3 class="font-bold text-gray-800 mt-4">轮播图管理</h3>
+                <p>管理首页轮播图：添加新图片、调整排序、删除。支持学生投稿审核。</p>
+
+                <h3 class="font-bold text-gray-800 mt-4">红军本草内容管理</h3>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li><strong>长征故事：</strong>管理红军本草页面的科普故事卡片，支持视频链接</li>
+                    <li><strong>节点地点：</strong>管理 3D 地图上的长征节点（地点、经纬度、海拔、时间事件、植物等）</li>
+                    <li><strong>资源卡片：</strong>管理「红色本草资源」板块的分类卡片</li>
+                    <li><strong>风物：</strong>管理「沿线风物」板块的地方美食/山野特产/非遗文创内容</li>
+                    <li><strong>植物信息：</strong>维护红军本草植物详情页的植物资料与照片</li>
+                </ul>
+
+                <h3 class="font-bold text-gray-800 mt-4">商品管理</h3>
+                <p>用户菜单 → 商品管理：添加、编辑、删除土特产·文创商品，审核学生提交的商品。</p>
+
+                <h3 class="font-bold text-gray-800 mt-4">订单管理</h3>
+                <p>用户菜单 → 订单管理：查看所有订单，确认、完成或取消交易。</p>
+            </div>
+        </section>
+
+                <!-- 15. RFID 扫描 -->
+        <section id="rfid" class="bg-white rounded-xl shadow-sm border border-gray-100 p-3 lg:p-8 mb-3">
+            <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <span class="w-7 h-7 bg-teal-600 text-white rounded-full flex items-center justify-center text-sm shrink-0">15</span>
+                RFID 扫描
+            </h2>
+            <div class="space-y-4 text-sm text-gray-600 leading-relaxed">
+                <p>系统支持 RFID 标签扫描，实现标本快速定位与跳转。RFID 功能在后台静默运行，用户在任何页面使用 RFID 扫描枪扫码后，系统会自动识别并跳转到对应标本详情页。</p>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li><strong>自动跳转：</strong>扫描 RFID 标签后自动跳转到对应标本详情页</li>
+                    <li><strong>录入辅助：</strong>录入标本时 RFID 扫描自动填充编号ID</li>
+                    <li><strong>适用范围：</strong>腊叶标本和药材标本均支持</li>
+                </ul>
+            </div>
+        </section>
+
+                <!-- 16. 团队管理 -->
+        <section id="team" class="bg-white rounded-xl shadow-sm border border-gray-100 p-3 lg:p-8 mb-3">
+            <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+                <span class="w-7 h-7 bg-teal-600 text-white rounded-full flex items-center justify-center text-sm shrink-0">16</span>
+                团队管理
+            </h2>
+            <div class="space-y-4 text-sm text-gray-600 leading-relaxed">
+                <p>管理员可通过「团队管理」维护团队介绍页面中的成员信息。</p>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li>添加新成员（姓名、专业、分工、核心职责）</li>
+                    <li>编辑现有成员信息</li>
+                    <li>删除成员</li>
+                    <li>所有修改实时反映在「团队介绍」页面</li>
+                </ul>
+            </div>
+        </section>
+
+            </div><!-- /右侧内容 -->
+        </div><!-- /grid -->
+
+        <!-- 页脚导航 -->
+        <div class="text-center mt-10">
+            <a href="/" class="inline-flex items-center gap-2 text-teal-600 hover:text-teal-700 font-medium">
+                <i class="fas fa-arrow-left"></i> 返回首页
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

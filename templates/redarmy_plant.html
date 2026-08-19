@@ -1,0 +1,268 @@
+{% extends 'base.html' %}
+{% block title %}{{ plant.name }} - 红军本草{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/redarmy_plant.css') }}">
+{% endblock %}
+
+{% block content %}
+<div id="redarmy-detail">
+
+    <!-- Hero：红军本草主题横幅 -->
+    <section class="hero">
+        <div class="hero-main">
+            <span class="pill">红军本草 · {{ plant.event }}</span>
+            <h1>{{ plant.name }}</h1>
+            {% if plant.sci %}
+            <p><i>{{ plant.sci }}</i> · {{ plant.subtitle }} · {{ plant.place }}</p>
+            {% else %}
+            <p>{{ plant.subtitle }} · {{ plant.place }}</p>
+            {% endif %}
+            <div class="hero-meta">
+                <span>{{ plant.event or '历史记载' }}</span>
+                <span>▣ 传统本草</span>
+                <span>● 数据已收录</span>
+            </div>
+        </div>
+        <div class="hero-actions">
+            <button id="fav">☆ 收藏</button>
+            <button class="primary" id="share">↗ 分享</button>
+            {% if current_user.is_authenticated %}
+                {% if story and story.id %}
+                <a href="/admin/redarmy/plant/edit/{{ story.id }}"><i class="fas fa-edit"></i>修改信息</a>
+                {% else %}
+                <a href="/admin/redarmy/plant/add?name={{ plant.name|urlencode }}"><i class="fas fa-plus"></i>修改信息</a>
+                {% endif %}
+            {% endif %}
+        </div>
+    </section>
+
+    <main class="wrap">
+
+        <!-- 摘要信息条 -->
+        <section class="summary-bar">
+            <div><span class="ico red">药</span><span><small>药材类别</small><b>{{ plant.name }}</b></span></div>
+            <div><span class="ico green">生</span><span><small>生长环境</small><b>{{ plant.env or '待补充' }}</b></span></div>
+            <div><span class="ico gold">史</span><span><small>历史关联</small><b>{{ plant.event }}</b></span></div>
+            <div><span class="ico blue">图</span><span><small>关联节点</small><b>{{ (plant_photos|length) + (1 if plant.story_video_url else 0) }} 个知识节点</b></span></div>
+        </section>
+
+        <div class="grid">
+
+            <!-- 左栏：资源简介 + 植物图片 -->
+            <aside class="left">
+                <section class="card profile">
+                    <div class="section-title"><div><em>01 · 资源简介</em><h2>{{ plant.name }}</h2></div><span class="tag ok">已收录</span></div>
+                    <p class="desc">{{ plant.detail }}</p>
+                    <div class="facts">
+                        <div><small>规范名称</small><b>{{ plant.name }}</b></div>
+                        <div><small>学名</small><b>{% if plant.sci %}{{ plant.sci }}{% else %}—{% endif %}</b></div>
+                        <div><small>分布</small><b>{{ plant.place }}</b></div>
+                        <div><small>关联事件</small><b>{{ plant.event }}</b></div>
+                    </div>
+                    {% if plant.env %}
+                    <div class="notice green"><strong>▲</strong><span><b>生长环境</b><small>{{ plant.env }}</small></span></div>
+                    {% endif %}
+                    {% if plant.effect %}
+                    <div class="notice rose"><strong>✣</strong><span><b>药用价值</b><small>{{ plant.effect }}</small></span></div>
+                    {% endif %}
+                </section>
+
+                <!-- 视觉资料（02）：植物图片 / 标本照片 两个页签，点击切换 -->
+                <section class="card specimen">
+                    <div class="section-title compact">
+                        <div><em>02 · 视觉资料</em><h3>植物图片 · 标本照片</h3></div>
+                        {% if current_user.is_authenticated %}
+                        <button class="link" id="media-upload-toggle">＋ 添加标本照片</button>
+                        {% endif %}
+                    </div>
+                    <div class="vis-tabs">
+                        <div class="tabs">
+                            <button class="active" data-pane="plant">植物图片</button>
+                            <button data-pane="specimen">标本照片</button>
+                        </div>
+                    </div>
+
+                    <!-- 页签面板：植物图片（管理员上传，与之前一致） -->
+                    <div class="vis-pane" data-pane="plant">
+                        {% if plant_photos %}
+                        <div class="photo-grid">
+                            {% for p in plant_photos[:8] %}
+                            <a href="{{ url_for('static', filename=p.image_path) }}" target="_blank" title="点击放大">
+                                <img src="{{ url_for('static', filename=p.image_path) }}" loading="lazy" alt="{{ plant.name }} 照片">
+                            </a>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="photo-box">
+                            <div class="botanical"><div class="stem"></div><div class="flower f1">✿</div><div class="flower f2">✿</div><div class="flower f3">✿</div></div>
+                            <div class="photo-empty">暂无植物照片，管理员可上传</div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- 页签面板：标本照片（标本库 + 本页上传，按图片路径去重，与之前一致） -->
+                    <div class="vis-pane" data-pane="specimen" style="display:none">
+                        {% set seen_photos = [] %}
+                        {% set merged_photos = [] %}
+                        {% for s in (specimen_photos or []) %}
+                            {% if s.image_path not in seen_photos %}
+                                {% set _ = seen_photos.append(s.image_path) %}
+                                {% set _ = merged_photos.append({'src': s.image_path, 'alt': (s.name or plant.name) ~ ' 标本', 'cap': (s.name or plant.name) ~ ' 标本'}) %}
+                            {% endif %}
+                        {% endfor %}
+                        {% for m in (plant_media or []) %}
+                            {% if m.media_type == 'photo' and m.file_path not in seen_photos %}
+                                {% set _ = seen_photos.append(m.file_path) %}
+                                {% set _ = merged_photos.append({'src': m.file_path, 'alt': m.caption or plant.name, 'cap': m.caption or '上传照片'}) %}
+                            {% endif %}
+                        {% endfor %}
+                        {% if merged_photos %}
+                        <div class="specimen-grid">
+                            {% for ph in merged_photos %}
+                            <a class="specimen-cell" href="{{ url_for('static', filename=ph.src) }}" target="_blank" title="{{ ph.alt }}">
+                                <img src="{{ url_for('static', filename=ph.src) }}" loading="lazy" alt="{{ ph.alt }}">
+                                <small>{{ ph.cap }}</small>
+                            </a>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="specimen-empty">
+                            <div class="specimen-ico">🔬</div>
+                            <p>暂无标本照片</p>
+                            {% if current_user.is_authenticated %}
+                            <small>点击右上角「添加标本照片」提交，审核通过后展示</small>
+                            {% else %}
+                            <small>标本库有该植物标本照片时自动展示</small>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+
+                        {% if current_user.is_authenticated %}
+                        <div class="media-upload" id="media-upload" style="display:none">
+                            <form method="POST" action="{{ url_for('specimen.upload_redarmy_media') }}" enctype="multipart/form-data" class="media-upload-form">
+                                <input type="hidden" name="plant_key" value="{{ plant.plant_key or plant.name }}">
+                                <input type="hidden" name="plant_name" value="{{ plant.name }}">
+                                <input type="hidden" name="media_type" value="photo">
+                                <input type="text" name="caption" placeholder="照片说明（可选）">
+                                <input type="file" name="photos" accept="image/*" multiple>
+                                <button type="submit" class="media-upload-btn">{{ '上传照片' if current_user.role in ['Admin','Teacher'] else '提交照片（需审核）' }}</button>
+                            </form>
+                        </div>
+                        {% endif %}
+                    </div>
+                </section>
+            </aside>
+
+            <!-- 中栏：知识图谱 + 相关视频/知识 -->
+            <section class="center">
+                <section class="card graph-card">
+                    <div class="section-title compact">
+                        <div><em>03 · 知识关联</em><h3>相关本草 · 知识图谱</h3></div>
+                        <div class="tabs"><button class="active" data-view="graph">关系图</button><button data-view="list">列表</button></div>
+                    </div>
+                    <div class="graph">
+                        <div class="grid-bg"></div>
+                        <svg viewBox="0 0 700 430" preserveAspectRatio="none">
+                            <line x1="350" y1="215" x2="120" y2="90"/><line x1="350" y1="215" x2="580" y2="90"/>
+                            <line x1="350" y1="215" x2="120" y2="340"/><line x1="350" y1="215" x2="580" y2="340"/>
+                        </svg>
+                        <div class="node center">{{ plant.name }}<small>当前药材</small></div>
+                        <a class="node n1" href="/about/redarmy">本草典籍<small>长征本草故事</small></a>
+                        <a class="node n2" href="/about/redarmy">红军本草<small>长征沿线植物</small></a>
+                        <span class="node n3">相关标本<small>{% if specimens %}× {{ specimens|length }} 份{% else %}暂无{% endif %}</small></span>
+                        <a class="node n4" href="/about/redarmy">产地分布<small>{{ plant.place }}</small></a>
+                        <div class="legend"><i></i>当前节点 <i class="gray"></i>关联节点</div>
+                    </div>
+                    <div class="graph-list">
+                        <div class="g-item"><span class="g-icon">📖</span><div><b>本草典籍</b><small>长征本草故事</small></div><a href="/about/redarmy">查看 →</a></div>
+                        <div class="g-item"><span class="g-icon">🚩</span><div><b>红军本草</b><small>长征沿线植物</small></div><a href="/about/redarmy">查看 →</a></div>
+                        <div class="g-item"><span class="g-icon">🧫</span><div><b>相关标本</b><small>{% if specimens %}关联标本 {{ specimens|length }} 份{% else %}暂无关联标本{% endif %}</small></div>{% if specimens %}<a href="/collections">查看 →</a>{% endif %}</div>
+                        <div class="g-item"><span class="g-icon">📍</span><div><b>产地分布</b><small>{{ plant.place }}</small></div><a href="/about/redarmy">查看 →</a></div>
+                    </div>
+                </section>
+
+                <section class="card knowledge">
+                    <div class="section-title compact">
+                        <div><em>04 · 资料内容</em><h3>相关视频 / 相关知识</h3></div>
+                        <button class="link" id="expand">展开全部 ↓</button>
+                    </div>
+                    <div class="knowledge-tabs">
+                        <button class="active" data-pane="pane-jizai">本草记载</button>
+                        <button data-pane="pane-gushi">历史故事</button>
+                        <button data-pane="pane-yanjiu">现代研究</button>
+                        <button data-pane="pane-video">相关视频</button>
+                    </div>
+                    <div id="pane-jizai" class="knowledge-pane">
+                        <article><span>01</span><div><b>本草记载</b><p>{{ plant.detail }}</p></div></article>
+                        {% if plant.env %}<article><span>02</span><div><b>生长环境</b><p>{{ plant.env }}</p></div></article>{% endif %}
+                        <article class="extra"><span>03</span><div><b>资料状态</b><p>资料已由管理后台在线维护，正文内容可在「编辑信息」中更新。</p></div></article>
+                    </div>
+                    <div id="pane-gushi" class="knowledge-pane" style="display:none">
+                        <article><span>01</span><div><b>历史故事</b><p>{{ plant.desc }}</p></div></article>
+                        {% if plant.note_raw %}<article class="extra"><span>02</span><div><b>备注</b><p>{{ plant.note_raw }}</p></div></article>{% endif %}
+                    </div>
+                    <div id="pane-yanjiu" class="knowledge-pane" style="display:none">
+                        <article><span>01</span><div><b>药用价值</b><p>{{ plant.effect }}</p></div></article>
+                        {% if plant.sci %}<article><span>02</span><div><b>学名</b><p>{{ plant.sci }}</p></div></article>{% endif %}
+                        <article class="extra"><span>03</span><div><b>研究与保护</b><p>道地药材与现代研究动态持续更新中，具体使用以权威资料为准。</p></div></article>
+                    </div>
+                    <div id="pane-video" class="knowledge-pane" style="display:none">
+                        {% if plant.story_video_url %}
+                        <article><span>▶</span><div><b>相关视频</b><p>本药材长征故事视频：</p></div></article>
+                        <div style="padding:12px">
+                            <video src="{{ url_for('static', filename=plant.story_video_url) }}" controls style="width:100%;border-radius:8px"></video>
+                        </div>
+                        {% else %}
+                        <article><span>—</span><div><b>相关视频</b><p>暂无视频，管理员可在后台添加上传。</p></div></article>
+                        {% endif %}
+                    </div>
+                </section>
+            </section>
+
+            <!-- 右栏：长征故事 + 相关产品 + 地点 -->
+            <aside class="right">
+                {% set product_map = {'皎平渡':'/self/developed/14','会理':'/self/developed/15','彝海':'/self/developed/16','安顺场':'/self/developed/17','泸定桥':'/self/developed/18','夹金山':'/self/developed/19','懋功（小金）':'/self/developed/20','两河口':'/self/developed/21','卓克基':'/self/developed/22','毛儿盖':'/self/developed/23','松潘草地':'/self/developed/24','巴西':'/self/developed/25'} %}
+                {% set product_url = product_map.get(plant.place, '') %}
+
+                <section class="card history">
+                    <div class="section-title compact"><div><em>05 · 历史关联</em><h3>长征地区故事</h3></div><span class="tag redtag">长征</span></div>
+                    <div class="timeline">
+                        <div><i></i><div><b>{{ plant.event }} · {{ plant.place }}</b><p>{{ plant.desc }}</p></div></div>
+                        <div><i></i><div><b>资源特色 · {{ plant.name }}</b><p>{{ plant.effect }}</p></div></div>
+                        <div><i></i><div><b>数字化收录</b><p>资料已收录于数智高原本草知识库，可关联标本与视频。</p></div></div>
+                    </div>
+                </section>
+
+                <section class="card product">
+                    <div class="section-title compact"><div><em>06 · 关联推荐</em><h3>相关产品 · 当地特色菜</h3></div></div>
+                    <div class="product-box"><div class="dish">🍲</div><div><b>{{ plant.dish or '当地特色美食' }}</b><small>长征沿线风味</small></div>{% if product_url %}<a href="{{ product_url }}">查看 →</a>{% endif %}</div>
+                    <div class="product-box"><div class="dish">{{ plant.icon or '▣' }}</div><div><b>{{ plant.name }}</b><small>特色本草 · {{ plant.place }}</small></div>{% if product_url %}<a href="{{ product_url }}">查看 →</a>{% endif %}</div>
+                </section>
+
+                <section class="card place">
+                    <div class="section-title compact"><div><em>07 · 地理信息</em><h3>地点</h3></div></div>
+                    <div class="map">
+                        <div class="road r1"></div><div class="road r2"></div>
+                        <div class="pin">●</div>
+                        <div class="map-card"><b>{{ plant.place }}</b><small>{{ plant.event }}</small></div>
+                    </div>
+                </section>
+            </aside>
+
+        </div>
+
+        <div class="footer-actions">
+            <a href="/about/redarmy" class="back"><i class="fas fa-arrow-left mr-2"></i>返回红军本草</a>
+            <div><a href="/about/guide">数据来源</a><a href="/about/guide">反馈纠错</a><a href="/about/guide">使用帮助</a></div>
+        </div>
+
+    </main>
+
+    <div id="toast"></div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/redarmy_plant.js') }}"></script>
+{% endblock %}

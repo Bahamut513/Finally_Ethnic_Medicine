@@ -1,0 +1,836 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ item.name }} - 标本详情 | 红军本草馆{% endblock %}
+
+{% block content %}
+{# 图片地址统一处理：外链原样、绝对路径原样、相对路径转 static #}
+{% macro img_src(path) -%}
+{%- if path -%}
+{%- if path.startswith('http://') or path.startswith('https://') -%}{{ path }}
+{%- elif path.startswith('/') -%}{{ path }}
+{%- else -%}{{ url_for('static', filename=path) }}
+{%- endif -%}
+{%- endif -%}
+{%- endmacro %}
+
+{% set spec_id = item.id %}
+{% set plant_name_display = item.ChineseName or item.MedicineName or item.name or '' %}
+{% set usage_text = item.Usage_Text or item.Efficacy or '' %}
+{% set collect_place = (item.Location or item.Source or item.Habitat or '') %}
+{% set collector_display = (item.Collectors or item.CollectorID or '') %}
+{% set collect_date = item.CollectionDate if item.type_label == '腊叶标本' else '' %}
+{% set preserve = {'腊叶标本':'腊叶标本','药材标本':'药材标本','滴胶标本':'滴胶标本'}.get(item.type_label, '待完善') %}
+{% set identifier_display = item.Identifier or '' %}
+{% set is_approved = item.AuditStatus and (item.AuditStatus|lower) == 'approved' %}
+{% set family_genus = item.Family or '待完善' %}
+{% set family_genus = family_genus ~ (' · ' ~ item.Genus) if item.Genus else family_genus %}
+{% set first_video = (specimen_videos or related_videos)[0] if (specimen_videos or related_videos) else none %}
+{% set video_url = first_video.video_url if first_video else none %}
+{% set video_title = first_video.title if first_video else none %}
+{% set video_cover = first_video.cover_image if first_video else none %}
+
+<div class="detail-page">
+  <div class="container">
+
+    <!-- 主体：图文信息 -->
+    <div class="main-detail">
+      <!-- 左侧 图片区 -->
+      <div class="gallery-section">
+        {% if gallery and gallery|length > 1 %}
+        <div class="thumbnail-list" id="viewer-thumbs">
+          {% for g in gallery %}
+          <div class="viewer-thumb {% if loop.first %}active{% endif %}" data-index="{{ loop.index0 }}" onclick="viewerGo({{ loop.index0 }})" title="{{ g.caption }}">
+            <img src="{{ img_src(g.src) }}" alt="{{ g.caption }}" loading="lazy">
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="main-image-wrapper" id="viewer-container">
+          {% if gallery %}
+          <img id="viewer-main" src="{{ img_src(gallery[0].src) }}" alt="{{ item.name }}">
+          <button id="viewer-prev" onclick="viewerPrev()" aria-label="上一张" class="viewer-arrow prev"><i class="fas fa-chevron-left"></i></button>
+          <button id="viewer-next" onclick="viewerNext()" aria-label="下一张" class="viewer-arrow next"><i class="fas fa-chevron-right"></i></button>
+          {% else %}
+          <div class="no-image">
+            <i class="fas fa-leaf"></i>
+            <p>暂无标本图片</p>
+          </div>
+          {% endif %}
+        </div>
+
+        <div class="image-tools">
+          <span class="counter" id="viewer-counter">0 / 0</span>
+          <div class="tools-group">
+            <button onclick="viewerZoomIn()">🔍 放大</button>
+            <button disabled title="3D 模型整理中">🌐 3D查看</button>
+            <button disabled title="显微观察整理中">🔬 显微观察</button>
+            <a id="viewer-download" href="#" download>⬇ 下载高清图</a>
+            <button onclick="viewerFullscreen()">⛶</button>
+          </div>
+          {% if current_user.is_authenticated %}
+          {% set spec_type = 'herbarium' if item.type_label=='腊叶标本' else ('resin' if item.type_label=='滴胶标本' else 'material') %}
+          <div class="tools-group admin-tools">
+            <a href="/edit/{{ spec_type }}/{{ item.id }}"><i class="fas fa-edit"></i> 编辑</a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- 右侧 信息区 -->
+      <div class="info-section">
+        <div class="info-header">
+          <div class="info-title">
+            <h1>{{ item.name }}</h1>
+            <p>{{ item.LatinName or '' }}{% if item.LatinNameAuthority %} {{ item.LatinNameAuthority }}{% endif %}</p>
+          </div>
+          <div class="info-actions">
+            <button class="action-btn" id="favBtn" onclick="toggleFav()"><i class="far fa-star"></i> 收藏</button>
+          </div>
+        </div>
+
+        <div class="specimen-id">
+          标本编号：<span class="spec-id-val">{{ spec_id or '待完善' }}</span>
+          <span class="status-tag {% if not is_approved %}pending{% endif %}">{% if is_approved %}已入库{% else %}待审核{% endif %}</span>
+        </div>
+
+        <div class="metadata-grid">
+          <div class="meta-item"><span class="meta-label">科属</span><span class="meta-value">{{ family_genus }}</span></div>
+          <div class="meta-item"><span class="meta-label">采集地点</span><span class="meta-value">{{ collect_place or '待完善' }}</span></div>
+          <div class="meta-item"><span class="meta-label">药用类别</span><span class="meta-value">{{ item.Category or '待完善' }}</span></div>
+          <div class="meta-item"><span class="meta-label">采集人</span><span class="meta-value">{{ collector_display or '待完善' }}</span></div>
+          <div class="meta-item"><span class="meta-label">保存方式</span><span class="meta-value">{{ preserve }}</span></div>
+          <div class="meta-item"><span class="meta-label">采集日期</span><span class="meta-value">{{ collect_date or '待完善' }}</span></div>
+        </div>
+
+        <div class="quote-box">
+          <p>“{{ usage_text if usage_text else '药用功效信息待完善' }}”</p>
+          {% if usage_text %}
+          <div class="quote-src">来源：民族医药资料 · 当地民间应用</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- 故事与视频 -->
+    <div class="story-video-section">
+      <div class="story-col">
+        <div class="story-block">
+          <div class="story-header">🌿 本草故事</div>
+          <div class="story-content">
+            <div class="story-text">{{ herb_story }}</div>
+          </div>
+          {% if plant_link_name %}
+          <a class="story-btn" href="https://www.iplant.cn/info/{{ plant_link_name | urlencode }}?t=z" target="_blank">查看iPlant 植物志</a>
+          {% endif %}
+        </div>
+
+        <!-- 第二部分：本草价值（药性速览） -->
+        <div class="story-block story-block-value">
+          <div class="story-header">💊 本草价值</div>
+          <ul class="value-list">
+            <li><span>药材名</span><span>{{ item.MedicinalName or item.MedicineName or '待完善' }}</span></li>
+            <li><span>入药部位</span><span>{{ item.MedicinalPart or '待完善' }}</span></li>
+            <li><span>生境</span><span>{{ item.Habitat or '待完善' }}</span></li>
+            <li><span>标本份数</span><span>{% if item.SpecimenCount is not none %}{{ item.SpecimenCount }} 份{% else %}待完善{% endif %}</span></li>
+            <li><span>性味功效</span><span>{{ item.Usage_Text or item.Efficacy or '待完善' }}</span></li>
+            {% if plant_intro %}
+            <li><span>馆藏量</span><span>腊叶 {{ plant_intro.herbarium_count }} 份 · 药材 {{ plant_intro.material_count }} 份</span></li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+
+      <div class="video-block" {% if video_url %}data-url="{{ video_url }}" data-title="{{ video_title }}" onclick="playRelatedVideo(this)"{% endif %}>
+        {% if video_cover %}<img src="{{ img_src(video_cover) }}" class="video-cover" alt="" loading="lazy">{% endif %}
+        <div class="video-play-btn"><i class="fas fa-play"></i></div>
+        <div class="video-title">{{ video_title or ('影像整理中' if not video_url else '标本数字影像') }}</div>
+      </div>
+    </div>
+
+    <!-- 四列信息卡片 -->
+    <div class="meta-card-grid">
+      <!-- 科学分类 -->
+      <div class="meta-card">
+        <div class="meta-card-title">🔬 科学分类</div>
+        <ul>
+          {% for layer, cn, latin in classification %}
+          <li><span>{{ layer }}</span><span>{{ cn }}{% if latin %} <i>{{ latin }}</i>{% endif %}</span></li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <!-- 采集信息 -->
+      <div class="meta-card">
+        <div class="meta-card-title">📍 采集信息</div>
+        <ul>
+          <li><span>采集地点</span><span>{{ collect_place or '待完善' }}</span></li>
+          <li><span>海拔高度</span><span>{% if item.Altitude %}{{ item.Altitude }}{% if item.type_label == '腊叶标本' %} m{% endif %}{% else %}待完善{% endif %}</span></li>
+          <li><span>采集人</span><span>{{ collector_display or '待完善' }}</span></li>
+          <li><span>采集日期</span><span>{{ collect_date or '待完善' }}</span></li>
+        </ul>
+      </div>
+
+      <!-- 数字档案 -->
+      <div class="meta-card">
+        <div class="meta-card-title">🖥️ 数字档案</div>
+        <ul>
+          <li><span>鉴定人</span><span>{{ identifier_display or '待完善' }}</span></li>
+          <li><span>鉴定日期</span><span>{% if item.IdentifyDate %}{{ item.IdentifyDate[:10] }}{% else %}待完善{% endif %}</span></li>
+          <li><span>数字化人员</span><span>{{ item.EntryUser or '未知' }}</span></li>
+          <li><span>录入时间</span><span>{% if item.AuditTime %}{{ item.AuditTime }}{% else %}待完善{% endif %}</span></li>
+          <li><span>最后更新</span><span>{% if item.AuditTime %}{{ item.AuditTime }}{% else %}待完善{% endif %}</span></li>
+        </ul>
+        <div class="qr-row">
+          <img src="{{ qr_code }}" alt="二维码" class="qr-code">
+          <div class="qr-text">扫一扫二维码<br>查看标本详情</div>
+        </div>
+      </div>
+
+      <!-- 相关文献 -->
+      <div class="meta-card">
+        <div class="meta-card-title">📚 相关文献</div>
+        <ul>
+          <li><span class="full">《中国植物志》《贵州植物志》等文献资料整理中</span></li>
+        </ul>
+        {% if plant_link_name %}
+        <a class="link-btn" href="https://www.iplant.cn/info/{{ plant_link_name | urlencode }}?t=z" target="_blank">查看更多文献 &gt;</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- 相关标本推荐 -->
+    <div class="related-slider">
+      <div class="slider-header">
+        <strong>相关标本推荐</strong>
+        <div class="slider-arrows">
+          <span onclick="scrollRelated(-1)" aria-label="向左">&lt;</span>
+          <span onclick="scrollRelated(1)" aria-label="向右">&gt;</span>
+        </div>
+      </div>
+      {% if related_specimens %}
+      <div class="slider-items" id="related-scroll">
+        {% for rs in related_specimens %}
+        <a class="slider-item" href="/detail/{{ rs.stype }}/{{ rs.sid }}">
+          {% if rs.img %}<img src="{{ img_src(rs.img) }}" alt="{{ rs.name }}" loading="lazy">{% else %}<div class="slider-noimg"><i class="fas fa-leaf"></i></div>{% endif %}
+          <strong>{{ rs.name or '未知植物' }}</strong>
+          <span class="slider-id">{{ rs.sid }}</span>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="slider-empty">相关标本整理中</div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+
+<!-- 图片预览模态框 -->
+<div id="imageModal" class="fixed inset-0 bg-black/90 hidden z-50 flex items-center justify-center" role="dialog" aria-label="图片预览">
+    <div class="relative w-full h-full flex items-center justify-center p-4">
+        <button onclick="hideModal()" class="absolute top-4 right-4 text-white/80 hover:text-white bg-black/30 hover:bg-black/50 rounded-full w-10 h-10 lg:w-12 lg:h-12 flex items-center justify-center text-2xl lg:text-3xl z-10 transition-all" aria-label="关闭预览">
+            <i class="fas fa-times"></i>
+        </button>
+        <button id="prevImageBtn" onclick="prevImage()" class="absolute left-4 text-white/60 hover:text-white bg-black/30 hover:bg-black/50 rounded-full w-10 h-10 lg:w-12 lg:h-12 flex items-center justify-center text-lg lg:text-xl z-10 transition-all hidden" aria-label="上一张">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        <button id="nextImageBtn" onclick="nextImage()" class="absolute right-4 text-white/60 hover:text-white bg-black/30 hover:bg-black/50 rounded-full w-10 h-10 lg:w-12 lg:h-12 flex items-center justify-center text-lg lg:text-xl z-10 transition-all hidden" aria-label="下一张">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+        <img id="modalImage" src="" class="max-w-full max-h-[90vh] object-contain rounded-lg shadow-2xl" alt="预览图片">
+        <div class="absolute bottom-4 lg:bottom-8 left-1/2 -translate-x-1/2 text-white/80 bg-black/40 backdrop-blur-sm px-4 py-2 rounded-lg text-xs lg:text-sm whitespace-nowrap" id="modalCaption"></div>
+    </div>
+</div>
+
+<!-- 视频播放模态框 -->
+<div id="videoModal" class="fixed inset-0 bg-black/80 hidden z-50 flex items-center justify-center" onclick="closeVideoModal(event)">
+    <div class="relative w-full max-w-4xl mx-4" onclick="event.stopPropagation()">
+        <button onclick="closeVideoModal()" class="absolute -top-10 right-0 text-white text-2xl hover:text-gray-300">&times;</button>
+        <video id="videoPlayer" class="w-full rounded-lg" controls autoplay>
+            您的浏览器不支持视频播放
+        </video>
+        <p id="videoModalTitle" class="text-white text-sm mt-2"></p>
+    </div>
+</div>
+
+<script>
+// ============ 高清查看器 ============
+const gallery = [
+    {% for g in gallery %}
+    {src: {{ img_src(g.src) | tojson }}, caption: {{ (g.caption or item.name) | tojson }}},
+    {% endfor %}
+];
+let cur = 0;
+
+function renderViewer() {
+    const item = gallery[cur];
+    const main = document.getElementById('viewer-main');
+    const counter = document.getElementById('viewer-counter');
+    const download = document.getElementById('viewer-download');
+    const prev = document.getElementById('viewer-prev');
+    const next = document.getElementById('viewer-next');
+    if (main) main.src = item.src;
+    if (counter) counter.textContent = (cur + 1) + ' / ' + gallery.length;
+    if (download) download.href = item.src;
+    if (prev) prev.style.display = 'flex';
+    if (next) next.style.display = 'flex';
+    if (gallery.length === 1) {
+        if (prev) prev.style.display = 'none';
+        if (next) next.style.display = 'none';
+    } else {
+        if (prev) prev.style.visibility = cur > 0 ? 'visible' : 'hidden';
+        if (next) next.style.visibility = cur < gallery.length - 1 ? 'visible' : 'hidden';
+    }
+    const thumbs = document.querySelectorAll('#viewer-thumbs .viewer-thumb');
+    thumbs.forEach((t, i) => t.classList.toggle('active', i === cur));
+}
+
+function viewerPrev() { if (cur > 0) { cur--; renderViewer(); } }
+function viewerNext() { if (cur < gallery.length - 1) { cur++; renderViewer(); } }
+function viewerGo(i) { cur = i; renderViewer(); }
+
+function viewerZoomIn() {
+    if (!gallery.length) return;
+    currentImageIndex = cur;
+    showImageModal(gallery[cur].src, gallery[cur].caption);
+}
+
+function viewerFullscreen() {
+    const el = document.getElementById('viewer-container');
+    if (!el) return;
+    if (!document.fullscreenElement) {
+        el.requestFullscreen().catch(function(){});
+    } else {
+        document.exitFullscreen().catch(function(){});
+    }
+}
+
+// ============ 相关标本横向滚动 ============
+function scrollRelated(dir) {
+    const el = document.getElementById('related-scroll');
+    if (!el) return;
+    el.scrollBy({ left: dir * 420, behavior: 'smooth' });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    imageGallery = gallery;
+    const main = document.getElementById('viewer-main');
+    if (main) {
+        main.addEventListener('click', function() {
+            if (!gallery.length) return;
+            currentImageIndex = cur;
+            showImageModal(gallery[cur].src, gallery[cur].caption);
+        });
+    }
+    updateNavButtons();
+    if (gallery.length) renderViewer();
+
+    // 收藏状态
+    const favBtn = document.getElementById('favBtn');
+    if (favBtn) {
+        const key = 'spec_fav_' + {{ (type|tojson) }} + '_' + {{ (spec_id or '')|tojson }};
+        if (localStorage.getItem(key)) {
+            favBtn.classList.add('active');
+            favBtn.innerHTML = '<i class="fas fa-star"></i> 已收藏';
+        }
+    }
+});
+
+// ============ 收藏（本地） ============
+function toggleFav() {
+    const favBtn = document.getElementById('favBtn');
+    if (!favBtn) return;
+    const key = 'spec_fav_' + {{ (type|tojson) }} + '_' + {{ (spec_id or '')|tojson }};
+    if (localStorage.getItem(key)) {
+        localStorage.removeItem(key);
+        favBtn.classList.remove('active');
+        favBtn.innerHTML = '<i class="far fa-star"></i> 收藏';
+    } else {
+        localStorage.setItem(key, '1');
+        favBtn.classList.add('active');
+        favBtn.innerHTML = '<i class="fas fa-star"></i> 已收藏';
+    }
+}
+
+// ============ 图片预览模态框 ============
+let imageGallery = [];
+let currentImageIndex = 0;
+
+function showImageModal(src, caption) {
+    const modal = document.getElementById('imageModal');
+    document.getElementById('modalImage').src = src;
+    document.getElementById('modalCaption').textContent = caption || '图片预览';
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    updateNavButtons();
+}
+
+function hideModal() {
+    document.getElementById('imageModal').classList.add('hidden');
+    document.body.style.overflow = '';
+}
+
+function prevImage() {
+    if (currentImageIndex > 0) {
+        currentImageIndex--;
+        const img = imageGallery[currentImageIndex];
+        showImageModal(img.src, img.caption);
+    }
+}
+
+function nextImage() {
+    if (currentImageIndex < imageGallery.length - 1) {
+        currentImageIndex++;
+        const img = imageGallery[currentImageIndex];
+        showImageModal(img.src, img.caption);
+    }
+}
+
+function updateNavButtons() {
+    const prevBtn = document.getElementById('prevImageBtn');
+    const nextBtn = document.getElementById('nextImageBtn');
+    if (prevBtn) prevBtn.style.display = currentImageIndex > 0 ? 'flex' : 'none';
+    if (nextBtn) nextBtn.style.display = currentImageIndex < imageGallery.length - 1 ? 'flex' : 'none';
+}
+
+document.addEventListener('keydown', function(e) {
+    const modal = document.getElementById('imageModal');
+    if (modal.classList.contains('hidden')) return;
+    switch(e.key) {
+        case 'Escape': hideModal(); break;
+        case 'ArrowLeft': prevImage(); break;
+        case 'ArrowRight': nextImage(); break;
+    }
+});
+
+document.getElementById('imageModal').addEventListener('click', function(e) {
+    if (e.target === this) hideModal();
+});
+
+// ============ 视频播放 ============
+function playRelatedVideo(el) {
+    var url = el.dataset.url;
+    var title = el.dataset.title || '';
+    if (!url) return;
+    if (url.indexOf('http') === 0) { window.open(url, '_blank'); return; }
+    var player = document.getElementById('videoPlayer');
+    var modal = document.getElementById('videoModal');
+    var titleEl = document.getElementById('videoModalTitle');
+    player.src = url.indexOf('/') === 0 ? url : '/static/' + url;
+    titleEl.textContent = title || '';
+    modal.classList.remove('hidden');
+    player.play();
+}
+function closeVideoModal(e) {
+    var modal = document.getElementById('videoModal');
+    var player = document.getElementById('videoPlayer');
+    if (e && e.target !== modal) return;
+    modal.classList.add('hidden');
+    player.pause();
+    player.src = '';
+}
+</script>
+
+<style>
+:root {
+    --primary-color: #1c5b43;
+    --bg-color: #f5f7f6;
+    --text-main: #333333;
+    --text-muted: #666666;
+    --border-color: #e8e8e8;
+}
+
+main.minyao-main { background-color: var(--bg-color); }
+.detail-page { background-color: var(--bg-color); min-height: 100vh; }
+
+.detail-page .container {
+    max-width: none;
+    width: 100%;
+    padding: 0 24px;
+    padding-bottom: 40px;
+}
+
+/* 面包屑 */
+.detail-page .breadcrumb {
+    padding: 20px 0;
+    font-size: 14px;
+    color: var(--text-muted);
+}
+.detail-page .breadcrumb span { color: var(--text-main); }
+
+/* 主体：图文 */
+.main-detail {
+    display: flex;
+    gap: 40px;
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+
+.gallery-section {
+    flex: 0 0 50%;
+    position: relative;
+}
+
+.main-image-wrapper {
+    position: relative;
+    width: 100%;
+    height: 400px;
+    background: #f0f4ef;
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.main-image-wrapper img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    cursor: zoom-in;
+}
+.main-image-wrapper .no-image { text-align: center; color: #9aa89f; }
+.main-image-wrapper .no-image i { font-size: 40px; display: block; margin-bottom: 10px; }
+.main-image-wrapper .no-image p { font-size: 14px; }
+
+.viewer-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.9);
+    border: 1px solid var(--border-color);
+    color: var(--primary-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 5;
+    font-size: 14px;
+    transition: all .2s;
+}
+.viewer-arrow:hover { background: var(--primary-color); color: #fff; }
+.viewer-arrow.prev { left: 10px; }
+.viewer-arrow.next { right: 10px; }
+
+/* 缩略图 */
+.thumbnail-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: absolute;
+    left: -58px;
+    top: 20px;
+    z-index: 6;
+}
+.thumbnail-list .viewer-thumb {
+    width: 50px;
+    height: 50px;
+    background: #ddd;
+    border: 2px solid transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    overflow: hidden;
+    flex-shrink: 0;
+    transition: border-color .15s;
+}
+.thumbnail-list .viewer-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.thumbnail-list .viewer-thumb.active { border-color: var(--primary-color); }
+
+/* 图片工具条 */
+.image-tools {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 15px;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.image-tools .counter { font-size: 13px; color: var(--text-muted); font-family: monospace; }
+.tools-group { display: flex; gap: 8px; flex-wrap: wrap; }
+.tools-group button, .tools-group a {
+    background: #f5f5f5;
+    border: 1px solid #eee;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: all .15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.tools-group button:hover:not(:disabled), .tools-group a:hover { background: var(--primary-color); color: #fff; border-color: var(--primary-color); }
+.tools-group button:disabled { opacity: .5; cursor: not-allowed; }
+.admin-tools a { background: #fff; border-color: var(--primary-color); color: var(--primary-color); }
+
+/* 信息区 */
+.info-section { flex: 1; padding: 10px 0; min-width: 0; }
+.info-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 15px; gap: 12px; }
+.info-title h1 { font-size: 24px; font-weight: bold; margin-bottom: 5px; color: var(--text-main); }
+.info-title p { font-size: 14px; color: #888; font-style: italic; }
+.info-actions { display: flex; gap: 10px; flex-shrink: 0; }
+.action-btn {
+    border: 1px solid #ccc;
+    background: #fff;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--text-main);
+    transition: all .15s;
+}
+.action-btn:hover { border-color: var(--primary-color); color: var(--primary-color); }
+.action-btn.green { background: var(--primary-color); color: #fff; border: none; }
+.action-btn.green:hover { background: #26684f; color: #fff; }
+.action-btn.active { border-color: var(--primary-color); color: var(--primary-color); }
+
+.specimen-id {
+    font-size: 14px;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+.specimen-id .spec-id-val { font-weight: bold; color: var(--primary-color); font-family: monospace; font-size: 15px; }
+.status-tag {
+    background: var(--primary-color);
+    color: #fff;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+}
+.status-tag.pending { background: #d99a2b; }
+
+.metadata-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 30px;
+    margin-bottom: 20px;
+}
+.meta-item { display: flex; font-size: 14px; }
+.meta-label { color: #888; width: 80px; flex-shrink: 0; }
+.meta-value { color: var(--text-main); overflow-wrap: anywhere; text-align: left; }
+
+.quote-box {
+    background: #f1f6e9;
+    padding: 15px;
+    border-radius: 8px;
+    color: #666;
+    font-size: 14px;
+    border-left: 4px solid var(--primary-color);
+}
+.quote-box p { color: #555; line-height: 1.7; }
+.quote-box .quote-src { margin-top: 8px; font-size: 12px; color: #888; }
+
+/* 故事与视频 */
+.story-video-section { display: flex; gap: 20px; margin-bottom: 20px; align-items: stretch; }
+.story-block {
+    flex: 1;
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.story-header { font-weight: bold; font-size: 18px; margin-bottom: 15px; color: var(--text-main); }
+.story-content { display: flex; gap: 20px; align-items: flex-start; }
+.story-text { flex: 1; font-size: 16px; color: #555; line-height: 1.9; }
+.story-btn {
+    background: var(--primary-color);
+    color: #fff;
+    border: none;
+    padding: 8px 20px;
+    border-radius: 20px;
+    margin-top: auto;
+    align-self: center;
+    cursor: pointer;
+    font-size: 13px;
+    display: inline-block;
+    text-decoration: none;
+}
+.story-btn:hover { background: #26684f; }
+/* 本草故事 + 本草价值：两列并排 */
+.story-col { flex: 1; min-width: 0; display: flex; flex-direction: row; gap: 16px; }
+.story-block-value { flex: 1; }
+.value-list { list-style: none; font-size: 14px; }
+.value-list li {
+    padding: 9px 0;
+    display: flex;
+    border-bottom: 1px solid #f0f0f0;
+    gap: 10px;
+}
+.value-list li:last-child { border-bottom: none; }
+.value-list li span:first-child { width: 80px; color: #888; flex-shrink: 0; }
+.value-list li span:last-child { color: var(--text-main); }
+
+.video-block {
+    flex: 1;
+    background: #000;
+    border-radius: 12px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    cursor: pointer;
+    min-width: 0;
+    min-height: 220px;
+    align-self: flex-start;
+}
+/* 封面按原比例完整显示（不裁切、不拉伸、无黑边） */
+.video-cover { display: block; width: 100%; height: auto; opacity: 0.55; }
+.video-play-btn {
+    width: 60px;
+    height: 60px;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: absolute;
+    top: 0; right: 0; bottom: 0; left: 0;
+    margin: auto;
+    z-index: 2;
+    color: #fff;
+    font-size: 22px;
+    padding-left: 4px;
+    transition: transform .2s;
+}
+.video-block:hover .video-play-btn { transform: scale(1.1); }
+.video-title {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: bold;
+    z-index: 2;
+    max-width: 80%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.6);
+}
+
+/* 四列信息卡片 */
+.meta-card-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    margin-bottom: 30px;
+}
+.meta-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.meta-card-title { font-weight: bold; font-size: 16px; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; color: var(--text-main); }
+.meta-card ul { list-style: none; font-size: 14px; }
+.meta-card ul li {
+    padding: 8px 0;
+    display: flex;
+    border-bottom: 1px solid #f5f5f5;
+    gap: 10px;
+}
+.meta-card ul li:last-child { border-bottom: none; }
+.meta-card ul li span:first-child { width: 80px; color: #888; flex-shrink: 0; }
+.meta-card ul li span.full { width: auto; color: #666; }
+.meta-card ul li span i { font-style: italic; color: #999; font-size: 12px; }
+.meta-card ul li span:last-child { color: var(--text-main); }
+
+.qr-row { display: flex; align-items: center; gap: 15px; margin-top: 12px; }
+.qr-code { width: 80px; height: 80px; background: #fff; border: 1px solid var(--border-color); border-radius: 4px; padding: 3px; }
+.qr-text { font-size: 12px; color: #888; line-height: 1.6; }
+.link-btn {
+    display: block;
+    text-align: center;
+    background: #f5f5f5;
+    padding: 8px;
+    border-radius: 20px;
+    color: #333;
+    text-decoration: none;
+    font-size: 14px;
+    margin-top: 10px;
+    transition: all .15s;
+}
+.link-btn:hover { background: var(--primary-color); color: #fff; }
+
+/* 相关标本 */
+.related-slider { margin-bottom: 10px; }
+.slider-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+.slider-header strong { font-size: 18px; color: var(--text-main); }
+.slider-arrows span {
+    cursor: pointer;
+    padding: 5px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    margin-left: 5px;
+    color: var(--text-muted);
+    transition: all .15s;
+    display: inline-block;
+}
+.slider-arrows span:hover { background: var(--primary-color); color: #fff; border-color: var(--primary-color); }
+.slider-items { display: flex; gap: 15px; overflow-x: auto; padding-bottom: 10px; scroll-behavior: smooth; }
+.slider-item {
+    background: #fff;
+    border-radius: 8px;
+    flex: 0 0 260px;
+    padding: 16px;
+    text-align: center;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    transition: all .15s;
+    border: 1px solid transparent;
+}
+.slider-item:hover { border-color: var(--primary-color); transform: translateY(-2px); }
+.slider-item img { width: 100%; height: 160px; object-fit: cover; background: #eee; margin-bottom: 12px; border-radius: 6px; }
+.slider-noimg { width: 100%; height: 160px; background: #eee; margin-bottom: 12px; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #aaa; font-size: 28px; }
+.slider-item strong { font-size: 15px; color: var(--text-main); }
+.slider-item .slider-id { font-size: 13px; color: #888; display: block; margin-top: 5px; font-family: monospace; }
+.slider-empty { background: #fff; border-radius: 12px; padding: 30px; text-align: center; color: #999; font-size: 14px; }
+
+/* 模态框动画 */
+#imageModal { animation: modalFadeIn 0.2s ease-out; backdrop-filter: blur(4px); }
+@keyframes modalFadeIn { from { opacity: 0; } to { opacity: 1; } }
+#modalImage { animation: imageZoomIn 0.3s ease-out; }
+@keyframes imageZoomIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* 响应式 */
+@media (max-width: 992px) {
+    .main-detail { flex-direction: column; }
+    .gallery-section { flex: 1 1 auto; }
+    .thumbnail-list { left: auto; top: auto; flex-direction: row; position: relative; margin-bottom: 12px; }
+    .story-video-section { flex-direction: column; align-items: stretch; }
+    .video-block { height: auto; align-self: stretch; }
+    .story-col { flex: none; }
+    .meta-card-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 640px) {
+    .meta-card-grid { grid-template-columns: 1fr; }
+    .main-image-wrapper { height: 300px; }
+    .metadata-grid { grid-template-columns: 1fr; }
+    .story-content { flex-direction: column; }
+    .info-header { flex-direction: column; }
+    .story-col { flex-direction: column; height: auto; }
+}
+</style>
+
+{% endblock %}

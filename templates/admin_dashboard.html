@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+{% block title %}数据统计中心 - 数智高原本草{% endblock %}
+
+{% block extra_head %}
+<style>
+    .dash-kpi {
+        background: #fff; border-radius: 16px; padding: 18px 20px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 2px 12px rgba(0,0,0,0.04);
+        border: 1px solid #f1f5f9;
+        display: flex; align-items: center; gap: 14px;
+    }
+    .dash-kpi .icon {
+        width: 46px; height: 46px; border-radius: 13px; flex-shrink: 0;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 18px; color: #fff;
+    }
+    .dash-kpi .num { font-size: 1.5rem; font-weight: 800; color: #1f2937; line-height: 1.2; }
+    .dash-kpi .label { font-size: 0.8rem; color: #94a3b8; }
+    .dash-card {
+        background: #fff; border-radius: 16px; padding: 20px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 2px 12px rgba(0,0,0,0.04);
+        border: 1px solid #f1f5f9;
+    }
+    .dash-card h3 {
+        font-size: 0.95rem; font-weight: 700; color: #334155;
+        display: flex; align-items: center; gap: 8px; margin-bottom: 14px;
+    }
+    .chart-box { position: relative; height: 280px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <div class="flex items-center justify-between">
+        <div>
+            <h1 class="text-xl font-bold text-gray-900">数据统计中心</h1>
+            <p class="text-sm text-gray-400 mt-1">平台数字化成果与馆藏环境总览</p>
+        </div>
+    </div>
+
+    <!-- KPI 卡片 -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="dash-kpi">
+            <div class="icon" style="background:linear-gradient(135deg,#0d9488,#14b8a6)"><i class="fas fa-box"></i></div>
+            <div><div class="num">{{ stats.specimens }}</div><div class="label">标本总数（已通过）</div></div>
+        </div>
+        <div class="dash-kpi">
+            <div class="icon" style="background:linear-gradient(135deg,#f59e0b,#f97316)"><i class="fas fa-seedling"></i></div>
+            <div><div class="num">{{ stats.species }}</div><div class="label">植物物种</div></div>
+        </div>
+        <div class="dash-kpi">
+            <div class="icon" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)"><i class="fas fa-sitemap"></i></div>
+            <div><div class="num">{{ stats.families }}</div><div class="label">植物科数</div></div>
+        </div>
+        <div class="dash-kpi">
+            <div class="icon" style="background:linear-gradient(135deg,#ec4899,#f43f5e)"><i class="fas fa-users"></i></div>
+            <div><div class="num">{{ stats.collectors }}</div><div class="label">采集人/收藏家</div></div>
+        </div>
+    </div>
+
+    <!-- 图表区 -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="dash-card">
+            <h3><i class="fas fa-chart-bar text-teal-500"></i> 各类型标本数量</h3>
+            <div class="chart-box"><canvas id="typeChart"></canvas></div>
+        </div>
+        <div class="dash-card">
+            <h3><i class="fas fa-chart-line text-amber-500"></i> 近 6 月标本录入趋势</h3>
+            <div class="chart-box"><canvas id="trendChart"></canvas></div>
+        </div>
+        <div class="dash-card lg:col-span-2">
+            <h3><i class="fas fa-thermometer-half text-teal-600"></i> 馆藏环境温湿度趋势（近 7 天）</h3>
+            <div class="chart-box"><canvas id="envChart"></canvas></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.bootcdn.net/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+(function() {
+    // 标本类型柱状图
+    var typeData = {{ stats.specimen_types | tojson }};
+    new Chart(document.getElementById('typeChart'), {
+        type: 'bar',
+        data: {
+            labels: typeData.map(function(d) { return d.label; }),
+            datasets: [{
+                label: '标本数量',
+                data: typeData.map(function(d) { return d.count; }),
+                backgroundColor: ['#0d9488', '#f59e0b', '#6366f1'],
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+    });
+
+    // 提交趋势折线图
+    var trendData = {{ stats.submission_trend | tojson }};
+    new Chart(document.getElementById('trendChart'), {
+        type: 'line',
+        data: {
+            labels: trendData.map(function(d) { return d.month; }),
+            datasets: [{
+                label: '录入数量',
+                data: trendData.map(function(d) { return d.count; }),
+                borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.12)',
+                fill: true, tension: 0.3, pointRadius: 4
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+    });
+
+    // 温湿度趋势（拉取环境图表接口）
+    function loadEnvChart() {
+        var ctx = document.getElementById('envChart');
+        var noData = function() {
+            ctx.closest('.dash-card').querySelector('h3').innerHTML +=
+                '<span class="ml-2 text-xs text-gray-400 font-normal">（无数据，传感器未上线）</span>';
+            ctx.parentElement.innerHTML = '<div class="h-full flex items-center justify-center text-sm text-gray-400">暂无可展示的环境数据</div>';
+        };
+        Promise.all([
+            fetch('/api/environment/chart?type=temp&period=7d').then(function(r) { return r.json(); }),
+            fetch('/api/environment/chart?type=hum&period=7d').then(function(r) { return r.json(); })
+        ]).then(function(results) {
+            var temp = results[0] || {}, hum = results[1] || {};
+            var tData = temp.data || [], hData = hum.data || [];
+            if (!tData.length && !hData.length) return noData();
+            var labels = tData.length ? tData.map(function(d) { return d.time; })
+                                      : hData.map(function(d) { return d.time; });
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: '温度 (°C)',
+                            data: tData.map(function(d) { return d.value; }),
+                            borderColor: '#0d9488', backgroundColor: 'rgba(13,148,136,0.10)',
+                            fill: true, tension: 0.3, yAxisID: 'y'
+                        },
+                        {
+                            label: '湿度 (%)',
+                            data: hData.map(function(d) { return d.value; }),
+                            borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,0.10)',
+                            fill: true, tension: 0.3, yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: false, position: 'left' },
+                        y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false } }
+                    }
+                }
+            });
+        }).catch(noData);
+    }
+    loadEnvChart();
+})();
+</script>
+{% endblock %}

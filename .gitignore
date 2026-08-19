@@ -1,0 +1,77 @@
+# Python虚拟环境
+venv/
+env/
+ENV/
+.venv/
+
+# Python缓存文件
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# 环境变量文件（包含敏感信息）
+.env
+.env.local
+.env.development
+.env.production
+
+# Node.js依赖
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# 数据库文件
+*.db
+*.sqlite
+*.sqlite3
+
+# IDE配置文件
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# 日志文件
+*.log
+logs/
+
+# 打包文件
+dist/
+build/
+*.egg-info/
+*.egg
+MANIFEST
+
+# 系统文件
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 生产部署
+gunicorn.pid
+*.pid
+.gstack/
+
+# AI 工具残留目录（不纳入版本控制）
+.claude/
+.reasonix/
+.gstack/
+skills/
+
+# 视频文件（体积过大，超出 GitHub 单文件 100MB 限制，请单独获取）
+*.mp4
+*.avi
+*.mov
+*.wmv
+static/videos/

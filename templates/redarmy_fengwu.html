@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}{{ item.name }} - 沿线风物 · 文化传承{% endblock %}
+{% block content %}
+<div class="bg-gray-50 min-h-screen">
+    <div class="bg-gradient-to-br from-amber-800 via-amber-900 to-red-900 py-12 lg:py-14">
+        <div class="max-w-full mx-auto px-2 text-center">
+            <p class="text-amber-200 text-base mb-2"><i class="fas fa-map-marked-alt mr-1"></i> 沿线风物 · 文化传承</p>
+            <h1 class="text-4xl sm:text-5xl font-bold text-white mb-1">{{ item.name }}</h1>
+            <p class="text-amber-100 text-base">📍 {{ item.place }} · 🍃 {{ cat_text }}</p>
+            <p class="text-amber-200/60 text-xs mt-2 tracking-widest">物 → 地 → 人 · 自然资源 → 民族药 → 地域生活 → 文化传承</p>
+        </div>
+    </div>
+
+    <div class="max-w-full mx-auto px-2 py-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+
+            <!-- 左列：地域图片 + 快速信息 + 制作工艺速览 -->
+            <div class="flex flex-col space-y-4">
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="aspect-video bg-amber-50">
+                        <img src="{{ item.img }}" alt="{{ item.name }}" class="w-full h-full object-cover" loading="lazy" onerror="this.outerHTML='<div style=width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:48px;background:#f3eddf;>🌿</div>'">
+                    </div>
+                    <div class="p-4 space-y-2">
+                        <div class="flex items-center gap-2 text-sm text-gray-700">
+                            <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-xs"><i class="fas fa-map-marker-alt"></i></span>
+                            <span>地域：<b>{{ item.place }}</b></span>
+                        </div>
+                        <div class="flex items-center gap-2 text-sm text-gray-700">
+                            <span class="w-6 h-6 rounded-full bg-green-100 text-green-700 flex items-center justify-center text-xs"><i class="fas fa-leaf"></i></span>
+                            <span>类型：<b>{{ cat_text }}</b></span>
+                        </div>
+                        <div class="flex items-center gap-2 text-sm text-gray-700">
+                            <span class="w-6 h-6 rounded-full bg-red-100 text-red-700 flex items-center justify-center text-xs"><i class="fas fa-star"></i></span>
+                            <span>红色记忆：<b>{{ item.memory }}</b></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-amber-100 p-5">
+                    <h3 class="font-bold text-gray-900 mb-2"><i class="fas fa-tools text-amber-600 mr-1"></i>制作工艺 / 来源</h3>
+                    <p class="text-gray-700 leading-relaxed text-base">{{ item.craft }}</p>
+                    <a href="/self/developed" class="mt-4 inline-flex items-center gap-1 text-xs bg-amber-600 text-white px-4 py-2 rounded-lg hover:bg-amber-700 transition-colors">
+                        <i class="fas fa-store"></i> 查看沿线好物入口 →
+                    </a>
+                </div>
+            </div>
+
+            <!-- 右侧：五段式文化叙事 -->
+            <div class="lg:col-span-2 flex flex-col space-y-4">
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+                    <h3 class="font-bold text-gray-900 mb-2 text-lg"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-600 text-white text-xs mr-2">1</span><i class="fas fa-book-open text-amber-600 mr-1"></i>资源介绍</h3>
+                    <p class="text-gray-700 leading-relaxed text-base">{{ item.intro }}</p>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+                    <h3 class="font-bold text-gray-900 mb-2 text-lg"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-green-700 text-white text-xs mr-2">2</span><i class="fas fa-mountain text-green-600 mr-1"></i>生长环境</h3>
+                    <p class="text-gray-700 leading-relaxed text-base">{{ item.env }}</p>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-red-100 p-5">
+                    <h3 class="font-bold text-gray-900 mb-2 text-lg"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-red-600 text-white text-xs mr-2">3</span><i class="fas fa-history text-red-600 mr-1"></i>地方故事 · 长征记忆</h3>
+                    <p class="text-gray-700 leading-relaxed text-base">{{ item.story }}</p>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-amber-100 p-5">
+                    <h3 class="font-bold text-gray-900 mb-2 text-lg"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-600 text-white text-xs mr-2">4</span><i class="fas fa-tools text-amber-600 mr-1"></i>制作工艺</h3>
+                    <p class="text-gray-700 leading-relaxed text-base">{{ item.craft_detail }}</p>
+                </div>
+                <div class="bg-white rounded-2xl shadow-sm border border-green-100 p-5">
+                    <h3 class="font-bold text-gray-900 mb-2 text-lg"><span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-green-700 text-white text-xs mr-2">5</span><i class="fas fa-gem text-green-700 mr-1"></i>文化价值</h3>
+                    <p class="text-gray-700 leading-relaxed text-base">{{ item.culture }}</p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="max-w-full mx-auto px-2 pt-12 pb-32 text-center">
+            <a href="/about/redarmy#herb-culture" class="inline-flex items-center justify-center gap-2 w-64 py-4 bg-amber-700 text-white rounded-xl hover:bg-amber-800 transition-colors font-bold text-lg">
+                <i class="fas fa-arrow-left"></i> 返回沿线风物
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

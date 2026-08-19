@@ -1,0 +1,801 @@
+{% extends 'base.html' %}
+
+{% block title %}首页 - 数智高原本草{% endblock %}
+
+{% block content %}
+<!-- ══════════════════════════════════════════
+     1. 轮播图
+     ══════════════════════════════════════════ -->
+<section class="relative bg-gray-900 overflow-hidden rounded-none lg:rounded-[48px] lg:mx-4 lg:mt-4">
+    <div class="swiper homepage-swiper w-full overflow-hidden lg:rounded-[48px]">
+        <div class="swiper-wrapper">
+            {% if banners %}
+                {% for b in banners %}
+                <div class="swiper-slide">
+                    <div class="relative w-full aspect-video homepage-banner-slide">
+                        <img src="{{ url_for('static', filename=b.image_path) }}"
+                             alt=""
+                             class="w-full h-full object-cover"
+                             onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-800 to-teal-900\'><i class=\'fas fa-image text-5xl text-white/30\'></i></div>'">
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                {% set default_banners = [
+                    ('images/lun-00.jpg', '青藏高原 · 数智高原本草'),
+                    ('images/lun-01.jpg', '探索民族医药宝库'),
+                    ('images/lun-02.jpg', '传承科学家精神'),
+                    ('images/lun-03.jpg', '守护高原植物多样性'),
+                    ('images/lun-04.jpg', '科技赋能传统医药'),
+                                    ] %}
+                {% for img, title in default_banners %}
+                <div class="swiper-slide">
+                    <div class="relative w-full aspect-video homepage-banner-slide">
+                        <img src="{{ url_for('static', filename=img) }}"
+                             alt=""
+                             class="w-full h-full object-cover"
+                             onerror="this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center bg-gradient-to-br from-gray-800 to-teal-900\'><i class=\'fas fa-image text-5xl text-white/30\'></i></div>'">
+                    </div>
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+        <div class="swiper-pagination !bottom-5"></div>
+        <div class="swiper-button-prev !text-white/60 hover:!text-white !hidden sm:!flex"></div>
+        <div class="swiper-button-next !text-white/60 hover:!text-white !hidden sm:!flex"></div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     2. 搜索 + 数据 — 悬浮卡片风格
+     ══════════════════════════════════════════ -->
+<section class="relative bg-gray-50 pt-6 lg:pt-10 pb-10 lg:pb-16 border-b border-gray-100">
+    <div class="px-2 lg:px-4">
+        <!-- 悬浮卡片 -->
+        <div class="relative z-10 bg-white rounded-none lg:rounded-2xl shadow-lg border border-gray-100 p-6 lg:p-10">
+            <div class="flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-20">
+                <!-- 品牌 + 搜索 -->
+                <div class="flex-1 w-full max-w-xl text-center">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 bg-teal-50 rounded-full text-teal-700 text-xs font-medium mb-3 border border-teal-100">
+                        <i class="fas fa-university text-teal-500"></i> 西南民族大学 · 数智高原本草
+                    </div>
+                    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black text-gray-900 mb-2">
+                        探索<span class="text-teal-600">数智高原本草</span>
+                    </h1>
+                    <p class="text-base text-gray-500 mb-5">科技创新 · 科学普及 · 科学家精神 —— 一站式智能服务平台</p>
+
+                    <form action="/search" method="GET" class="relative group mx-auto">
+                        <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-teal-500 transition-colors"></i>
+                        <input type="text" name="q"
+                               placeholder="搜索药材名称、功效、拉丁学名..."
+                               class="w-full pl-12 pr-20 py-3.5 bg-gray-50 border border-gray-200 rounded-xl text-gray-800 placeholder-gray-400 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-all text-sm">
+                        <button type="submit" class="absolute right-1.5 top-1/2 -translate-y-1/2 px-5 py-2 bg-teal-600 text-white font-medium rounded-lg hover:bg-teal-500 transition-all text-sm shadow-sm">
+                            搜索
+                        </button>
+                    </form>
+                    <div class="flex flex-wrap items-center justify-center gap-2 mt-3 text-xs">
+                        <span class="text-gray-400">热门：</span>
+                        <a href="/search?q=人参" class="px-2.5 py-0.5 bg-gray-100 text-gray-600 rounded-full hover:bg-teal-50 hover:text-teal-600 transition-colors">人参</a>
+                        <a href="/search?q=当归" class="px-2.5 py-0.5 bg-gray-100 text-gray-600 rounded-full hover:bg-teal-50 hover:text-teal-600 transition-colors">当归</a>
+                        <a href="/search?q=红毛五加" class="px-2.5 py-0.5 bg-gray-100 text-gray-600 rounded-full hover:bg-teal-50 hover:text-teal-600 transition-colors">红毛五加</a>
+                        <a href="/search?q=两头毛" class="px-2.5 py-0.5 bg-gray-100 text-gray-600 rounded-full hover:bg-teal-50 hover:text-teal-600 transition-colors">两头毛</a>
+                        <a href="/search?q=甘松" class="px-2.5 py-0.5 bg-gray-100 text-gray-600 rounded-full hover:bg-teal-50 hover:text-teal-600 transition-colors">甘松</a>
+                    </div>
+                </div>
+
+                <!-- 分隔线（桌面端） -->
+                <div class="hidden lg:block w-px h-32 bg-gray-200 flex-shrink-0"></div>
+
+                <!-- 数据统计 -->
+                <div class="flex-shrink-0 text-center">
+                    <div class="flex lg:grid lg:grid-cols-3 gap-8 lg:gap-10 justify-center">
+                        <div class="lg:border-r lg:border-gray-100 lg:pr-10">
+                            <div class="text-3xl lg:text-4xl font-black text-gray-900">{{ stats.specimens or '30000' }}<span class="text-lg text-gray-400">+</span></div>
+                            <div class="text-xs text-gray-400 mt-1">精选资源</div>
+                        </div>
+                        <div class="lg:border-r lg:border-gray-100 lg:pr-10">
+                            <div class="text-3xl lg:text-4xl font-black text-gray-900">{{ stats.species or '2000' }}<span class="text-lg text-gray-400">+</span></div>
+                            <div class="text-xs text-gray-400 mt-1">收录物种</div>
+                        </div>
+                        <div>
+                            <div class="text-3xl lg:text-4xl font-black text-gray-900">{{ stats.families or '150' }}<span class="text-lg text-gray-400">+</span></div>
+                            <div class="text-xs text-gray-400 mt-1">涉及科属</div>
+                        </div>
+                    </div>
+                    <div class="flex justify-center gap-6 mt-4 pt-4 border-t border-gray-100 text-xs text-gray-400">
+                        <span>🏔️ 青藏高原</span>
+                        <span>📍 317/318国道</span>
+                        <span>🌿 25年采集</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     2.5 平台门户 — 四大功能入口卡（3.0）
+     ══════════════════════════════════════════ -->
+<section class="py-10 lg:py-14 bg-gradient-to-b from-gray-50 to-white border-b border-gray-100">
+    <div class="px-2 lg:px-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
+
+            <!-- 热门药材 -->
+            <a href="/search?q={{ hot_herbs[0].Keyword|urlencode if hot_herbs else '' }}" class="group block bg-white border border-gray-100 rounded-2xl p-6 hover:shadow-xl hover:border-amber-200 hover:-translate-y-1 transition-all duration-300">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-11 h-11 rounded-xl bg-amber-100 flex items-center justify-center text-amber-600 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-fire text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-gray-900">热门药材</h3>
+                </div>
+                <p class="text-sm text-gray-500 mb-4 leading-relaxed">大家都在搜的高原本草，一键直达检索结果。</p>
+                <div class="flex flex-wrap gap-2">
+                    {% for h in hot_herbs[:3] %}
+                    <span class="px-2.5 py-1 bg-amber-50 text-amber-700 text-xs rounded-full font-medium">{{ h.Keyword }}</span>
+                    {% endfor %}
+                </div>
+            </a>
+
+            <!-- 3D地形 · 长征路线 -->
+            <a href="/about/redarmy" class="group block bg-white border border-gray-100 rounded-2xl p-6 hover:shadow-xl hover:border-emerald-300 hover:-translate-y-1 transition-all duration-300">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-600 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-mountain text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-gray-900">3D地形 · 长征路线</h3>
+                </div>
+                <p class="text-sm text-gray-500 mb-4 leading-relaxed">3D 地形还原长征沿线山川险阻，重走长征路，纵览沿途本草风物。</p>
+                <span class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 group-hover:gap-2 transition-all">
+                    查看路线 <i class="fas fa-arrow-right text-xs"></i>
+                </span>
+            </a>
+
+            <!-- AI 智能助手 -->
+            <a href="/ai/chat" class="group block bg-white border border-gray-100 rounded-2xl p-6 hover:shadow-xl hover:border-amber-300 hover:-translate-y-1 transition-all duration-300">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-11 h-11 rounded-xl bg-amber-50 flex items-center justify-center text-amber-500 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-robot text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-gray-900">AI 智能助手</h3>
+                </div>
+                <p class="text-sm text-gray-500 mb-4 leading-relaxed">问问"原原"——高原本草科普、民族医药知识随时解答。</p>
+                <span class="inline-flex items-center gap-1 text-xs font-semibold text-amber-600 group-hover:gap-2 transition-all">
+                    去问问 <i class="fas fa-arrow-right text-xs"></i>
+                </span>
+            </a>
+
+{% if not (current_user.is_authenticated and current_user.role == 'Admin') %}
+            <!-- 土特产·文创 -->
+            <a href="/self/developed" class="group block bg-white border border-gray-100 rounded-2xl p-6 hover:shadow-xl hover:border-rose-300 hover:-translate-y-1 transition-all duration-300">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-11 h-11 rounded-xl bg-rose-100 flex items-center justify-center text-rose-600 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-paint-brush text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-gray-900">土特产·文创</h3>
+                </div>
+                <p class="text-sm text-gray-500 mb-4 leading-relaxed">高原特产、文创香囊、标本周边一站直达，联系卖家选购。</p>
+                <span class="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 group-hover:gap-2 transition-all">
+                    逛文创 <i class="fas fa-arrow-right text-xs"></i>
+                </span>
+            </a>
+        {% endif %}
+
+{% if current_user.is_authenticated and current_user.role == 'Admin' %}
+            <!-- 数据统计 -->
+            <a href="/admin/dashboard" class="group block bg-white border border-gray-100 rounded-2xl p-6 hover:shadow-xl hover:border-indigo-300 hover:-translate-y-1 transition-all duration-300">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-11 h-11 rounded-xl bg-indigo-100 flex items-center justify-center text-indigo-600 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-chart-pie text-lg"></i>
+                    </div>
+                    <h3 class="font-bold text-gray-900">数据统计</h3>
+                </div>
+                <p class="text-sm text-gray-500 mb-4 leading-relaxed">标本类型、录入趋势与馆藏环境温湿度一览。</p>
+                <span class="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 group-hover:gap-2 transition-all">
+                    进入统计 <i class="fas fa-arrow-right text-xs"></i>
+                </span>
+            </a>
+        {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     3. 平台资源 — 三列标本入口
+     ══════════════════════════════════════════ -->
+<section class="py-10 lg:py-16 bg-white border-b border-gray-100">
+    <div class="px-2 lg:px-4">
+        <div class="text-center mb-8 lg:mb-12">
+            <span class="px-3 py-1 bg-teal-100 text-teal-700 rounded-full text-xs font-bold">教学科研</span>
+            <span class="px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-xs font-bold ml-2">平台资源</span>
+            <h2 class="text-3xl lg:text-4xl font-black text-gray-900 mt-4 mb-2">数字化标本库</h2>
+            <p class="text-base text-gray-500">腊叶标本 · 药材标本 · 滴胶标本 — 25年采集积累，全方位数字化展示</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 lg:gap-8">
+            <!-- 腊叶标本 -->
+            <a href="/collections?type=herbarium" class="group block bg-gradient-to-br from-teal-50 to-emerald-50 p-8 lg:p-10 text-center border border-teal-100 hover:shadow-xl hover:border-teal-300 hover:-translate-y-1 transition-all duration-300 rounded-2xl">
+                <div class="w-16 h-16 bg-white shadow-md rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                    <i class="fas fa-leaf text-2xl text-teal-600"></i>
+                </div>
+                <div class="text-4xl font-black text-teal-600 mb-2">20000<span class="text-xl text-teal-400">+</span></div>
+                <h3 class="text-lg font-bold text-gray-900 mb-2">腊叶标本</h3>
+                <p class="text-sm text-gray-500">植物压制标本，生长过程、高清图像与采集信息</p>
+            </a>
+
+            <!-- 药材标本 -->
+            <a href="/collections?type=material" class="group block bg-gradient-to-br from-amber-50 to-orange-50 p-8 lg:p-10 text-center border border-amber-100 hover:shadow-xl hover:border-amber-300 hover:-translate-y-1 transition-all duration-300 rounded-2xl">
+                <div class="w-16 h-16 bg-white shadow-md rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                    <i class="fas fa-flask text-2xl text-amber-600"></i>
+                </div>
+                <div class="text-4xl font-black text-amber-600 mb-2">10000<span class="text-xl text-amber-400">+</span></div>
+                <h3 class="text-lg font-bold text-gray-900 mb-2">药材标本</h3>
+                <p class="text-sm text-gray-500">民族药材数字化，功效与分类记录</p>
+            </a>
+
+            <!-- 滴胶标本 -->
+            <a href="/collections?type=resin" class="group block bg-gradient-to-br from-rose-50 to-pink-50 p-8 lg:p-10 text-center border border-rose-100 hover:shadow-xl hover:border-rose-300 hover:-translate-y-1 transition-all duration-300 rounded-2xl">
+                <div class="w-16 h-16 bg-white shadow-md rounded-2xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                    <i class="fas fa-gem text-2xl text-rose-600"></i>
+                </div>
+                <div class="text-4xl font-black text-rose-600 mb-2">1000<span class="text-xl text-rose-400">+</span></div>
+                <h3 class="text-lg font-bold text-gray-900 mb-2">滴胶标本</h3>
+                <p class="text-sm text-gray-500">树脂封装标本，工艺精湛细节清晰</p>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     4. 走进青藏高原 — 科普视频
+     ══════════════════════════════════════════ -->
+<section class="relative py-16 lg:py-24 overflow-hidden" style="background: linear-gradient(135deg, #f8fafc 0%, #f0fdf4 40%, #eff6ff 100%);">
+    <!-- 装饰背景 -->
+    <div class="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-red-100/40 to-transparent rounded-full -translate-y-1/2 translate-x-1/4 blur-3xl"></div>
+    <div class="absolute bottom-0 left-0 w-80 h-80 bg-gradient-to-tr from-blue-100/30 to-transparent rounded-full translate-y-1/3 -translate-x-1/4 blur-3xl"></div>
+
+    <div class="relative px-2 lg:px-4">
+        <div class="mb-12 lg:mb-16">
+            <div class="text-center mb-8 lg:mb-10">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 bg-white/80 backdrop-blur-sm rounded-full shadow-sm border border-gray-100 mb-4">
+                    <i class="fas fa-play-circle text-teal-500 text-sm"></i>
+                    <span class="text-xs font-bold text-teal-600 uppercase tracking-wider">科普视频</span>
+                </div>
+                <h2 class="text-4xl lg:text-5xl font-black text-gray-900">
+                    走进<span class="text-teal-600">青藏高原</span>
+                </h2>
+            </div>
+
+        </div>
+
+        <div class="space-y-14">
+            <!-- ═══════════ 专区一 ═══════════ -->
+            <div>
+                <a href="/science" class="group block bg-white rounded-3xl p-8 lg:p-12 border border-red-100 shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 mb-6">
+                    <div class="flex items-center justify-center gap-3 mb-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-400 to-amber-400 flex items-center justify-center shadow-lg flex-shrink-0">
+                            <span class="text-white text-xl">🏔️</span>
+                        </div>
+                        <h3 class="font-black text-gray-800 text-xl lg:text-2xl leading-snug group-hover:text-red-600 transition-colors">
+                            《云端草木》——青藏高原科学家精神全国教育基地宣讲导师科普栏目
+                        </h3>
+                    </div>
+                    <p class="text-lg text-gray-400 text-center mt-3">传承科学家精神 · 弘扬高原医药文化 · 科普民族医药知识</p>
+                    <div class="text-center mt-4">
+                        <span class="inline-flex items-center gap-1.5 text-red-500 text-lg font-semibold group-hover:gap-2.5 transition-all">
+                            查看全部 <i class="fas fa-arrow-right text-sm"></i>
+                        </span>
+                    </div>
+                </a>
+                {% if base_videos %}
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
+                    {% for v in base_videos %}
+                    <a href="/science/{{ v.id }}" class="group relative bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 border border-red-50">
+                        <div class="aspect-video bg-gray-100 overflow-hidden">
+                            {% if v.cover_image %}
+                            <img src="{{ url_for('static', filename=v.cover_image) }}" alt="{{ v.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy">
+                            {% else %}
+                            <div class="w-full h-full bg-gradient-to-br from-red-700 to-amber-600 flex items-center justify-center"><i class="fas fa-mountain text-5xl text-white/30"></i></div>
+                            {% endif %}
+                            <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                <div class="w-14 h-14 bg-white rounded-full flex items-center justify-center shadow-xl"><i class="fas fa-play text-red-600 text-xl ml-0.5"></i></div>
+                            </div>
+                            {% if v.duration %}
+                            <span class="absolute bottom-2 right-2 bg-black/60 backdrop-blur-sm text-white text-[11px] px-2 py-0.5 rounded-full font-medium">{{ (v.duration // 60) }}:{{ '%02d' % (v.duration % 60) }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="p-4">
+                            <h4 class="font-bold text-gray-800 line-clamp-2 group-hover:text-red-600 transition-colors text-sm">{{ v.title }}</h4>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- ═══════════ 专区二 ═══════════ -->
+            <div>
+                <a href="/science#liuyuan" class="group block bg-white rounded-3xl p-8 lg:p-12 border border-blue-100 shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 mb-6">
+                    <div class="flex items-center justify-center gap-3 mb-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-400 to-indigo-400 flex items-center justify-center shadow-lg flex-shrink-0">
+                            <span class="text-white text-xl">🎓</span>
+                        </div>
+                        <h3 class="font-black text-gray-800 text-xl lg:text-2xl leading-snug group-hover:text-blue-600 transition-colors">
+                            天府科普大咖说——刘圆教授藏羌彝药用植物专题分享
+                        </h3>
+                    </div>
+                    <p class="text-lg text-gray-400 text-center mt-3">数十年扎根高原 · 田野调查实录 · 民族医药传承创新</p>
+                    <div class="text-center mt-4">
+                        <span class="inline-flex items-center gap-1.5 text-blue-500 text-lg font-semibold group-hover:gap-2.5 transition-all">
+                            查看全部 <i class="fas fa-arrow-right text-sm"></i>
+                        </span>
+                    </div>
+                </a>
+                {% if liuyuan_videos %}
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
+                    {% for v in liuyuan_videos %}
+                    <a href="/science/{{ v.id }}" class="group relative bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 border border-blue-50">
+                        <div class="aspect-video bg-gray-100 overflow-hidden">
+                            {% if v.cover_image %}
+                            <img src="{{ url_for('static', filename=v.cover_image) }}" alt="{{ v.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy">
+                            {% else %}
+                            <div class="w-full h-full bg-gradient-to-br from-blue-800 to-indigo-600 flex items-center justify-center"><i class="fas fa-user-graduate text-5xl text-white/30"></i></div>
+                            {% endif %}
+                            <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                <div class="w-14 h-14 bg-white rounded-full flex items-center justify-center shadow-xl"><i class="fas fa-play text-blue-600 text-xl ml-0.5"></i></div>
+                            </div>
+                            {% if v.duration %}
+                            <span class="absolute bottom-2 right-2 bg-black/60 backdrop-blur-sm text-white text-[11px] px-2 py-0.5 rounded-full font-medium">{{ (v.duration // 60) }}:{{ '%02d' % (v.duration % 60) }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="p-4">
+                            <h4 class="font-bold text-gray-800 line-clamp-2 group-hover:text-blue-600 transition-colors text-sm">{{ v.title }}</h4>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- ═══════════ 专区三 ═══════════ -->
+            <div>
+                <a href="/science#redarmy" class="group block bg-white rounded-3xl p-8 lg:p-12 border border-amber-100 shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 mb-6">
+                    <div class="flex items-center justify-center gap-3 mb-3">
+                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-red-500 flex items-center justify-center shadow-lg flex-shrink-0">
+                            <span class="text-white text-xl">🌿</span>
+                        </div>
+                        <h3 class="font-black text-gray-800 text-xl lg:text-2xl leading-snug group-hover:text-amber-600 transition-colors">
+                            山河本草——红军征途高原植物宣讲栏目
+                        </h3>
+                    </div>
+                    <p class="text-lg text-gray-400 text-center mt-3">重温长征医药故事 · 探寻高原本草智慧 · 传承红色医药精神</p>
+                    <div class="text-center mt-4">
+                        <span class="inline-flex items-center gap-1.5 text-amber-500 text-lg font-semibold group-hover:gap-2.5 transition-all">
+                            查看全部 <i class="fas fa-arrow-right text-sm"></i>
+                        </span>
+                    </div>
+                </a>
+                {% if redarmy_videos %}
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
+                    {% for v in redarmy_videos %}
+                    <a href="/science/{{ v.id }}" class="group relative bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 border border-amber-50">
+                        <div class="aspect-video bg-gray-100 overflow-hidden">
+                            {% if v.cover_image %}
+                            <img src="{{ url_for('static', filename=v.cover_image) }}" alt="{{ v.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy">
+                            {% else %}
+                            <div class="w-full h-full bg-gradient-to-br from-amber-700 to-red-600 flex items-center justify-center"><i class="fas fa-leaf text-5xl text-white/30"></i></div>
+                            {% endif %}
+                            <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                <div class="w-14 h-14 bg-white rounded-full flex items-center justify-center shadow-xl"><i class="fas fa-play text-amber-600 text-xl ml-0.5"></i></div>
+                            </div>
+                            {% if v.duration %}
+                            <span class="absolute bottom-2 right-2 bg-black/60 backdrop-blur-sm text-white text-[11px] px-2 py-0.5 rounded-full font-medium">{{ (v.duration // 60) }}:{{ '%02d' % (v.duration % 60) }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="p-4">
+                            <h4 class="font-bold text-gray-800 line-clamp-2 group-hover:text-amber-600 transition-colors text-sm">{{ v.title }}</h4>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     5. 红军本草 — 每个植物都与长征精神血脉相连
+     ══════════════════════════════════════════ -->
+<section class="py-10 lg:py-16 bg-gradient-to-br from-red-50 via-white to-amber-50 border-b border-gray-100">
+    <div class="px-2 lg:px-4">
+        <div class="bg-white/80 backdrop-blur-sm rounded-none lg:rounded-2xl p-6 lg:p-10 border border-red-100 shadow-sm">
+            <div class="text-center mb-8">
+                <span class="px-3 py-1 bg-red-100 text-red-700 rounded-full text-xs font-bold">传承故事</span>
+                <h2 class="text-3xl lg:text-5xl font-black text-gray-900 mt-3 mb-2">红军本草</h2>
+                <div class="w-16 h-1 bg-red-500 mx-auto mb-3 rounded-full"></div>
+                <p class="text-base lg:text-lg text-gray-500 max-w-2xl mx-auto">每一株本草都生长在红军走过的土地上——用长征故事讲述植物，以红色精神照亮科研之路</p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2 lg:gap-3 mb-8">
+                <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">🏔️ 濒危药材保护</span>
+                <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">🌱 育种繁殖</span>
+                <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">🧑‍🌾 生态种植</span>
+                <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">📖 传承故事</span>
+            </div>
+
+            <!-- 植物×红色故事 卡片（14组：按长征路线顺序排列） -->
+            <div class="redarmy-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5 mb-8">
+                {% for p in redarmy_plants %}
+                {% set card_photo = redarmy_photos.get(p._base_name or p.plant, '') %}
+                {% set card_env = p.env or redarmy_envs.get(p.plant, '') %}
+                <a href="/redarmy/plant/?name={{ p.plant|urlencode }}" class="redarmy-card group block bg-white rounded-2xl overflow-hidden border border-red-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                    <!-- 顶部照片区：有标本照片用照片，否则统一用默认图（红军本草） -->
+                    <div class="redarmy-photo relative overflow-hidden">
+                        <img src="{{ card_photo or url_for('static', filename='images/redarmy-default.svg') }}" alt="{{ p.plant }} 标本照片" loading="lazy">
+                        <span class="redarmy-event">{{ p.event }}</span>
+                        <span class="redarmy-badge">本草资源</span>
+                    </div>
+                    <!-- 红色信息主体 -->
+                    <div class="redarmy-body">
+                        <h3 class="redarmy-name">{{ p.plant }}</h3>
+                        <p class="redarmy-sub">{{ p.subtitle }}</p>
+                        <div class="redarmy-rows">
+                            <div class="redarmy-row"><span>生长环境</span><span>{{ card_env or '待补充' }}</span></div>
+                            <div class="redarmy-row"><span>药用价值</span><span>{{ p.effect }}</span></div>
+                            <div class="redarmy-row"><span>关联地点</span><span>{{ p.place }}</span></div>
+                        </div>
+                        <div class="redarmy-btn">查看详情 →</div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+
+            <div class="text-center">
+                <p class="text-sm text-gray-400 mb-4">317/318国道沿线 · 14个长征节点 · 14种红军本草</p>
+                <a href="/about/redarmy" class="inline-flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-xl font-bold text-sm transition-all shadow-md hover:shadow-lg">
+                    <i class="fas fa-map-marked-alt"></i> 进入红军本草 — 3D长征路线
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     6. 精选资源
+     ══════════════════════════════════════════ -->
+<section class="py-10 lg:py-16 bg-gray-50 border-b border-gray-100">
+    <div class="px-2 lg:px-4">
+        <div class="text-center mb-8 lg:mb-12">
+            <span class="px-3 py-1 bg-amber-100 text-amber-700 rounded-full text-xs font-bold">植物志资源</span>
+            <h2 class="text-3xl lg:text-4xl font-black text-gray-900 mt-4 mb-2">精选资源</h2>
+            <div class="w-12 h-1 bg-amber-500 mx-auto mb-3 rounded-full"></div>
+            <p class="text-base text-gray-500 mb-3">腊叶标本 · 药材标本 · 滴胶标本 — 25年采集积累</p>
+            <a href="/collections" class="inline-flex items-center gap-1 text-amber-600 hover:text-amber-700 font-medium text-sm">
+                查看全部标本 <i class="fas fa-arrow-right ml-1"></i>
+            </a>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6 featured-grid">
+            {% if featured_items %}
+                {% for item in featured_items[:8] %}
+                <div class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group border border-gray-100 hover:-translate-y-1">
+                    <a href="/detail/{{ item.type }}/{{ item.id }}" class="block">
+                        <div class="relative h-64 lg:h-72 overflow-hidden bg-gray-100">
+                            {% if item.ImagePath %}
+                                <img src="{{ url_for('static', filename=item.ImagePath) }}"
+                                     alt="{{ item.name }}"
+                                     class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                                     loading="lazy"
+                                     onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'w-full h-full flex items-center justify-center\'><i class=\'fas fa-image text-4xl text-gray-300\'></i></div>';">
+                            {% else %}
+                                <div class="w-full h-full flex items-center justify-center bg-gray-50">
+                                    <i class="fas {{ 'fa-leaf' if item.type == 'herbarium' else 'fa-flask' }} text-5xl text-gray-300"></i>
+                                </div>
+                            {% endif %}
+
+                            <div class="absolute top-3 right-3 px-2.5 py-1 bg-white/90 backdrop-blur-sm rounded-full text-xs font-medium text-gray-700 shadow-sm">
+                                {{ '腊叶标本' if item.type == 'herbarium' else ('滴胶标本' if item.type == 'resin' else '药材标本') }}
+                            </div>
+                        </div>
+
+                        <div class="p-4">
+                            <h3 class="text-base lg:text-lg font-bold text-gray-900 mb-1 group-hover:text-teal-600 transition-colors truncate">
+                                {{ item.name }}
+                            </h3>
+                            <p class="text-sm text-gray-500 italic mb-2 truncate">
+                                <span class="font-bold text-blue-700">{{ item.LatinName or '暂无学名' }}</span>{% if item.LatinNameAuthority %} <span class="text-black">{{ item.LatinNameAuthority }}</span>{% endif %}
+                            </p>
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-gray-400">
+                                    <i class="far fa-calendar-alt mr-1"></i> 近期更新
+                                </span>
+                                <span class="text-teal-600 opacity-0 group-hover:opacity-100 transition-opacity">
+                                    查看详情 <i class="fas fa-arrow-right ml-1 text-xs"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="col-span-full text-center py-16 bg-white rounded-2xl border border-dashed border-gray-300">
+                    <i class="fas fa-inbox text-5xl text-gray-300 mb-4"></i>
+                    <p class="text-gray-500 text-base">暂无已审核通过的标本</p>
+                    <p class="text-xs text-gray-400 mt-1">请先登录并录入数据，经教师审核后显示</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     7. 全产业链 + 精神传承
+     ══════════════════════════════════════════ -->
+<section class="py-10 lg:py-16 bg-white">
+    <div class="px-2 lg:px-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10">
+            <div class="bg-gradient-to-br from-green-50 to-teal-50 rounded-2xl p-8 lg:p-10 border border-green-100">
+                <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-bold">全产业链</span>
+                <h3 class="text-2xl font-bold text-gray-900 mt-4 mb-3">濒危药材保护 · 育种 · 种植</h3>
+                <p class="text-base text-gray-600 leading-relaxed mb-5">
+                    从青藏高原野外采集到实验室育种繁殖，从生态种植基地到数字化标本库，
+                    25年来我们一直守护着这片土地上的民族医药资源。
+                </p>
+                <div class="flex flex-wrap gap-2">
+                    <span class="px-3 py-1.5 bg-white rounded-lg text-xs text-gray-600 border border-green-200 shadow-sm">🏔️ 野外采集</span>
+                    <span class="px-3 py-1.5 bg-white rounded-lg text-xs text-gray-600 border border-green-200 shadow-sm">🧬 实验室育种</span>
+                    <span class="px-3 py-1.5 bg-white rounded-lg text-xs text-gray-600 border border-green-200 shadow-sm">🌱 生态种植</span>
+                    <span class="px-3 py-1.5 bg-white rounded-lg text-xs text-gray-600 border border-green-200 shadow-sm">📊 数字化标本</span>
+                    <span class="px-3 py-1.5 bg-white rounded-lg text-xs text-gray-600 border border-green-200 shadow-sm">📖 科普传承</span>
+                </div>
+            </div>
+
+            <div class="bg-gradient-to-br from-red-50 to-amber-50 rounded-2xl p-8 lg:p-10 border border-red-100">
+                <span class="px-3 py-1 bg-red-100 text-red-700 rounded-full text-xs font-bold">精神传承</span>
+                <h3 class="text-2xl font-bold text-gray-900 mt-4 mb-3">从长征到现在 — 守护人民健康</h3>
+                <p class="text-base text-gray-600 leading-relaxed mb-5">
+                    从1935年红军长征经过高原，到2026年科研团队重走长征路，
+                    植物不仅仅见证历史，更持续守护着这里人民的健康。
+                    红军精神代代相传——铸牢中华民族共同体意识。
+                </p>
+                <div class="flex flex-wrap items-center gap-3 text-xs text-gray-500">
+                    <span class="px-3 py-1.5 bg-white rounded-lg shadow-sm border border-red-100">🚩 1935 长征</span>
+                    <span class="text-gray-300">→</span>
+                    <span class="px-3 py-1.5 bg-white rounded-lg shadow-sm border border-red-100">🔬 科学家精神</span>
+                    <span class="text-gray-300">→</span>
+                    <span class="px-3 py-1.5 bg-white rounded-lg shadow-sm border border-red-100">🤝 民族团结</span>
+                    <span class="text-gray-300">→</span>
+                    <span class="px-3 py-1.5 bg-white rounded-lg shadow-sm border border-red-100">🌱 乡村振兴</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+(function() {
+    var grid = document.querySelector('.featured-grid');
+    if (!grid) return;
+
+    function buildCard(item) {
+        var imgHtml = item.image
+            ? '<img src="/static/' + item.image + '" alt="" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" loading="lazy">'
+            : '<div class="w-full h-full flex items-center justify-center bg-gray-50"><i class="fas fa-' + (item.type==='herbarium'?'leaf':'flask') + ' text-4xl text-gray-300"></i></div>';
+        var typeLabel = item.type === 'herbarium' ? '腊叶标本' : (item.type === 'resin' ? '滴胶标本' : '药材标本');
+        return '<div class="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 group border border-gray-100 hover:-translate-y-1">' +
+            '<a href="/detail/' + item.type + '/' + item.id + '" class="block">' +
+            '<div class="relative h-64 lg:h-72 overflow-hidden bg-gray-100">' + imgHtml +
+            '<div class="absolute top-3 right-3 px-2.5 py-1 bg-white/90 backdrop-blur-sm rounded-full text-xs font-medium text-gray-700 shadow-sm">' + typeLabel + '</div>' +
+            '</div>' +
+            '<div class="p-4">' +
+            '<h3 class="text-base lg:text-lg font-bold text-gray-900 mb-1 group-hover:text-teal-600 transition-colors truncate">' + item.name + '</h3>' +
+            '<p class="text-sm text-gray-500 italic mb-2 truncate">' + (item.latin ? '<span class="font-bold text-blue-700">' + item.latin + '</span>' + (item.latin_authority ? ' <span class="text-black">' + item.latin_authority + '</span>' : '') : '暂无学名') + '</p>' +
+            '<div class="flex items-center justify-between text-xs"><span class="text-gray-400"><i class="far fa-calendar-alt mr-1"></i>随机推荐</span><span class="text-teal-600 opacity-0 group-hover:opacity-100 transition-opacity">查看详情 <i class="fas fa-arrow-right ml-1 text-xs"></i></span></div>' +
+            '</div></a></div>';
+    }
+
+    function refresh() {
+        fetch('/api/random-specimens')
+            .then(function(r) { return r.json(); })
+            .then(function(data) {
+                if (data.items && data.items.length) {
+                    // 精选资源只展示 8 个（与服务端渲染的 [:8] 保持一致）
+                    grid.innerHTML = data.items.slice(0, 8).map(buildCard).join('');
+                }
+            })
+            .catch(function() {});
+    }
+
+    setInterval(refresh, 10000);
+})();
+</script>
+{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* 防止轮播初始化前布局跳动 */
+    .homepage-swiper {
+        background: #111827;
+    }
+    /* 轮播图自适应：高度跟随屏幕宽度按 16:9（与源图比例一致，不裁切）；
+       超大屏时用视口高度封顶，防止轮播高过一屏 */
+    .homepage-banner-slide {
+        aspect-ratio: 16 / 9;
+        max-height: calc(100vh - 110px);
+    }
+    .homepage-swiper .swiper-pagination-bullet {
+        background: #fff;
+        opacity: 0.5;
+        width: 10px;
+        height: 10px;
+    }
+    .homepage-swiper .swiper-pagination-bullet-active {
+        background: #14b8a6;
+        opacity: 1;
+    }
+    .homepage-swiper .swiper-button-prev:after,
+    .homepage-swiper .swiper-button-next:after {
+        font-size: 1.25rem;
+        font-weight: bold;
+    }
+
+    /* ═══ 红军本草首页富卡片（参考图竖版卡：照片 + 红底信息区） ═══ */
+    /* 桌面端一行 5 张（覆盖编译 CSS 中缺失的 lg:grid-cols-5） */
+    @media (min-width: 1024px) {
+        .redarmy-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+    .redarmy-card:hover {
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, .12), 0 8px 10px -6px rgba(0, 0, 0, .1);
+    }
+    .redarmy-card {
+        display: flex;
+        flex-direction: column;
+    }
+    .redarmy-photo {
+        position: relative;
+        height: 270px;
+        background: linear-gradient(135deg, #b91c1c, #7f1d1d);
+    }
+    .redarmy-photo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform .5s ease;
+    }
+    .redarmy-card:hover .redarmy-photo img {
+        transform: scale(1.05);
+    }
+    .redarmy-badge,
+    .redarmy-event {
+        position: absolute;
+        background: rgba(255, 255, 255, .95);
+        color: #b91c1c;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1;
+        padding: 5px 11px;
+        border-radius: 999px;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
+    }
+    .redarmy-badge { top: 10px; left: 10px; }
+    .redarmy-event { left: 10px; bottom: 10px; }
+    .redarmy-body {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        background: #dc2626;
+        padding: 16px 16px 15px;
+        color: #fff;
+    }
+    .redarmy-name {
+        font-size: 18px;
+        font-weight: 900;
+        line-height: 1.25;
+    }
+    .redarmy-sub {
+        font-size: 13px;
+        color: #fecaca;
+        margin: 2px 0 12px;
+    }
+    .redarmy-rows {
+        font-size: 13px;
+        line-height: 1.45;
+        margin-bottom: auto;
+    }
+    .redarmy-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 4px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, .18);
+    }
+    .redarmy-row:last-child { border-bottom: none; }
+    .redarmy-row > span:first-child { flex-shrink: 0; opacity: .82; }
+    .redarmy-row > span:last-child { text-align: right; }
+    .redarmy-btn {
+        margin-top: 14px;
+        background: #fff;
+        color: #dc2626;
+        text-align: center;
+        border-radius: 999px;
+        padding: 7px 0;
+        font-size: 14px;
+        font-weight: 700;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, .16);
+        transition: background .2s;
+    }
+    .redarmy-card:hover .redarmy-btn { background: #fff1f2; }
+    /* 轮播隐藏卡片：每次只显示 10 张（2行×5个） */
+    .redarmy-card.redarmy-hidden { display: none !important; }
+</style>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+/* ═══ 红军本草卡片轮播：14 种每次显示 10 个（2行×5个），每 10 秒切换下一组 ═══ */
+(function() {
+    var cards = document.querySelectorAll('.redarmy-grid .redarmy-card');
+    var total = cards.length;
+    if (total <= 10) return; // 不足 10 个不轮播
+    var SHOW = 10, STEP = 4, INTERVAL = 10000; // 每次显示10个，步进4个，10秒一换
+    var start = 0;
+    function inWindow(i, s, n, w) {
+        if (i >= s && i < s + w) return true;
+        if (s + w > n) return i < (s + w) % n; // 尾部回绕到开头
+        return false;
+    }
+    function render() {
+        cards.forEach(function(c, i) {
+            c.classList.toggle('redarmy-hidden', !inWindow(i, start, total, SHOW));
+        });
+    }
+    render();
+    setInterval(function() {
+        start = (start + STEP) % total;
+        render();
+    }, INTERVAL);
+})();
+</script>
+<script>
+/* 首页轮播：Swiper 以 defer 方式加载，需等待其就绪后再初始化，否则轮播保持静态 */
+(function() {
+    function initSwiper() {
+        if (!window.Swiper) return false;
+        var swiperEl = document.querySelector('.homepage-swiper');
+        if (!swiperEl) return false;
+        new Swiper('.homepage-swiper', {
+            loop: true,
+            autoplay: {
+                delay: 5000,
+                disableOnInteraction: false,
+            },
+            pagination: {
+                el: '.swiper-pagination',
+                clickable: true,
+            },
+            navigation: {
+                nextEl: '.swiper-button-next',
+                prevEl: '.swiper-button-prev',
+            },
+            effect: 'fade',
+            fadeEffect: {
+                crossFade: true
+            },
+            speed: 800,
+        });
+        return true;
+    }
+
+    // 立即尝试（少数情况下已就绪）；否则等 DOMContentLoaded —— defer 脚本在此之前已执行完毕
+    if (initSwiper()) return;
+    document.addEventListener('DOMContentLoaded', function () {
+        var tries = 0;
+        (function retry() {
+            if (initSwiper()) return;
+            if (++tries > 30) return; // CDN 异常则放弃，最多轮询约 3 秒
+            setTimeout(retry, 100);
+        })();
+    });
+})();
+</script>
+{% endblock %}

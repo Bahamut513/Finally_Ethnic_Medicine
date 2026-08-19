@@ -1,0 +1,1066 @@
+{% extends 'base.html' %}
+
+{% block title %}红军本草 - 数智高原本草{% endblock %}
+{% block extra_head %}
+<link href="https://api.mapbox.com/mapbox-gl-js/v3.5.1/mapbox-gl.css" rel="stylesheet" />
+{% endblock %}
+
+{% block content %}
+<script src="https://api.mapbox.com/mapbox-gl-js/v3.5.1/mapbox-gl.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root { --red-brown: #9b2c2c; --deep-red: #7a2e2a; --herb-green: #2f6b3c; --shadow-sm: 0 8px 20px rgba(0,0,0,0.05); }
+
+/* 触发区域（鼠标移至此处显示菜单） */
+.menu-trigger {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 12px;
+    height: 100%;
+    z-index: 1001;
+    cursor: pointer;
+    background: transparent;
+}
+/* 悬浮菜单栏 */
+.left-menu {
+    position: fixed;
+    left: -180px;
+    top: 80px;
+    width: 180px;
+    height: calc(100% - 80px);
+    background: #fff;
+    border-right: 1px solid #e0d6cc;
+    box-shadow: 2px 0 12px rgba(0,0,0,0.15);
+    z-index: 1000;
+    overflow-y: auto;
+    overflow-x: hidden;
+    transition: left 0.3s ease;
+}
+.menu-trigger:hover + .left-menu,
+.left-menu:hover {
+    left: 0;
+}
+.left-menu::-webkit-scrollbar { width: 4px; }
+.left-menu::-webkit-scrollbar-track { background: #f1f1f1; }
+.left-menu::-webkit-scrollbar-thumb { background: #c1b5a8; border-radius: 4px; }
+
+.left-menu .logo {
+    padding: 1.5rem 1rem;
+    text-align: center;
+    border-bottom: 1px solid #f0e6dd;
+    margin-bottom: 1rem;
+}
+.left-menu .logo h3 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--red-brown), var(--herb-green));
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
+.left-menu .menu-items {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0 0.75rem;
+}
+.left-menu .menu-items a {
+    display: block;
+    padding: 0.6rem 1rem;
+    color: #4b3a2a;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 500;
+    border-radius: 12px;
+    transition: all 0.2s;
+    white-space: nowrap;
+    overflow-x: hidden;
+    text-overflow: ellipsis;
+}
+.left-menu .menu-items a:hover {
+    background: #f5ede4;
+    color: var(--red-brown);
+}
+.left-menu .menu-items a.active {
+    background: #9b2c2c;
+    color: white;
+}
+
+/* 主内容区域 */
+.main-content {
+    margin-left: 0;
+    min-height: 100vh;
+}
+
+@media (max-width: 768px) {
+    .menu-trigger { width: 8px; }
+    .left-menu { top: 60px; height: calc(100% - 60px); }
+}
+
+/* 地图容器 */
+.map-container {
+    position: relative;
+    width: 100%;
+    margin: 0;
+    border-radius: 0;
+    overflow: hidden;
+}
+#map3d {
+    width: 100%;
+    height: 600px;
+    background: #f0ebe3;
+}
+@media (min-width: 640px) { #map3d { height: 750px; } }
+@media (min-width: 1024px) { #map3d { height: 900px; } }
+
+/* 全屏时撑满（Mapbox 内置全屏控件 fullscreen #map3d） */
+#map3d:fullscreen,
+#map3d:-webkit-full-screen,
+#map3d:-ms-fullscreen {
+    height: 100vh !important;
+    width: 100%;
+    background: #f0ebe3;
+}
+/* 全屏时（Mapbox FullscreenControl 对 #map3d 触发）隐藏小地图、图例 */
+#map3d:fullscreen ~ #mini-map,
+#map3d:-webkit-full-screen ~ #mini-map,
+#map3d:-ms-fullscreen ~ #mini-map { display: none; }
+#map3d:fullscreen ~ .map-caption,
+#map3d:-webkit-full-screen ~ .map-caption,
+#map3d:-ms-fullscreen ~ .map-caption { display: none; }
+#map3d:fullscreen ~ .interaction-hint,
+#map3d:-webkit-full-screen ~ .interaction-hint,
+#map3d:-ms-fullscreen ~ .interaction-hint { display: none; }
+
+/* ═══ 小地图（缩略图/路线概览）═══ */
+.mini-map-wrapper {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 20;
+    transition: all 0.3s ease;
+}
+#mini-map {
+    width: 240px;
+    height: 200px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid white;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+    background: #f8f5f0;
+    cursor: crosshair;
+    transition: all 0.3s ease;
+}
+.mini-map-wrapper:hover #mini-map {
+    width: 340px;
+    height: 280px;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.35);
+}
+.mini-toolbar {
+    display: flex; gap: 4px; margin-top: 6px;
+    opacity: 0; transition: opacity 0.2s;
+}
+.mini-map-wrapper:hover .mini-toolbar { opacity: 1; }
+.mini-btn {
+    flex: 1; padding: 3px 6px; border: 1px solid #e5e7eb; border-radius: 6px;
+    background: #fff; font-size: 10px; cursor: pointer; color: #555;
+    text-align: center; white-space: nowrap; transition: all 0.15s;
+}
+.mini-btn:hover { background: #fef6ef; border-color: #c41e3a; color: #7a2e2a; }
+.mini-label {
+    position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
+    font-size: 9px; font-weight: 700; color: #fff; background: rgba(0,0,0,0.45);
+    padding: 2px 10px; border-radius: 10px; pointer-events: none;
+    letter-spacing: 0.5px;
+}
+@media (max-width: 768px) {
+    #mini-map { width: 140px; height: 120px; }
+    .mini-map-wrapper:hover #mini-map { width: 220px; height: 180px; }
+    .mini-toolbar { display: none; }
+}
+
+/* 交互提示 */
+.interaction-hint {
+    position: absolute;
+    bottom: 60px;
+    right: 16px;
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(8px);
+    padding: 6px 12px;
+    border-radius: 24px;
+    color: #ffefcf;
+    font-size: 0.7rem;
+    pointer-events: none;
+    z-index: 10;
+    font-weight: 500;
+    display: flex;
+    gap: 12px;
+}
+.interaction-hint i { margin-right: 3px; }
+
+.map-caption {
+    padding: 0.6rem 1.2rem;
+    background: #fffaf2;
+    font-size: 0.85rem;
+    color: #1f2937;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    border-top: 1px solid #f0e2d6;
+}
+.legend { display: flex; gap: 1.2rem; align-items: center; flex-wrap: wrap; }
+.legend-item { display: flex; align-items: center; gap: 0.3rem; font-size: 0.75rem; }
+.legend-dot { width: 10px; height: 10px; background: #e03a3a; border-radius: 50%; display: inline-block; box-shadow: 0 0 0 1px white; }
+.legend-line { width: 24px; height: 3px; background: #ffcf7a; display: inline-block; }
+.legend-alt { background: linear-gradient(90deg, #f5f0eb, #c4b59a, #8a7a5a, #5a4a2a); width: 40px; height: 6px; border-radius: 3px; display: inline-block; }
+
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; margin-top: 1rem; }
+@media (max-width: 640px) { .card-grid { grid-template-columns: 1fr; } }
+.node-card { background: white; border-radius: 1.5rem; overflow: hidden; transition: all 0.25s ease; box-shadow: var(--shadow-sm); border: 1px solid #f0e6dd; }
+.node-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.08); }
+.card-header { background: linear-gradient(135deg, #fff3e8, #fff); padding: 1rem 1.2rem 0.5rem; border-bottom: 2px solid #f1e2d4; }
+.card-header h3 { font-size: 1.2rem; font-weight: 700; color: var(--deep-red); }
+.date-event { font-size: 0.8rem; color: #7a4a2a; margin-top: 3px; }
+.card-content { padding: 0.8rem 1.2rem; }
+.herb-info { background: #fef6ef; padding: 0.6rem; border-radius: 12px; margin: 0.6rem 0; border-left: 4px solid var(--herb-green); }
+.herb-name { font-weight: 800; color: var(--herb-green); font-size: 0.9rem; }
+.herb-effect { font-size: 0.85rem; color: #2d1f14; margin-top: 4px; }
+
+.section-title { font-size: 1.2rem; }
+@media (min-width: 1024px) { .section-title { font-size: 1.3rem; } }
+
+/* ═══ 红色本草文化专题馆 — 卡片模块（3.0 升级）═══
+   定位：红色本草文化专题馆，非土特产商城。
+   配色：植物深绿 #2f6b3c / 土地土黄 #d4a017 / 长征红 #9b2c2c */
+.herb-section {
+    background: linear-gradient(180deg, #fffdf7 0%, #f7f1e4 100%);
+    border-top: 1px solid #eee3cf;
+}
+.herb-header { text-align: center; padding: 1.2rem 1rem 0.4rem; }
+.herb-kicker {
+    display: inline-block; padding: 0.3rem 1rem; border-radius: 999px;
+    background: #9b2c2c; color: #fff; font-size: 0.7rem; font-weight: 700;
+    letter-spacing: 0.12em; box-shadow: 0 2px 10px rgba(155,44,44,0.25);
+}
+.herb-header h2 {
+    font-size: 1.7rem; font-weight: 800; color: #2f6b3c; margin: 0.7rem 0 0.3rem;
+    letter-spacing: 0.05em;
+}
+.herb-header p { color: #8a7a5a; font-size: 0.85rem; }
+.herb-filter {
+    display: flex; justify-content: center; flex-wrap: wrap; gap: 0.5rem;
+    padding: 0.9rem 1rem 1.2rem;
+}
+.filter-btn {
+    border: 1.5px solid #d8cfbd; background: #fff; color: #6b5a3a;
+    padding: 0.4rem 1.1rem; border-radius: 999px; font-size: 0.8rem;
+    font-weight: 600; cursor: pointer; transition: all 0.2s;
+}
+.filter-btn:hover { border-color: #2f6b3c; color: #2f6b3c; }
+.filter-btn.active {
+    background: #2f6b3c; border-color: #2f6b3c; color: #fff;
+}
+.herb-list {
+    display: grid; grid-template-columns: 1fr; gap: 1.25rem;
+    width: 100%; padding: 0 1rem 1.5rem;
+}
+@media (min-width: 640px) { .herb-list { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .herb-list { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1400px) { .herb-list { grid-template-columns: repeat(5, 1fr); } }
+.herb-card {
+    display: flex; flex-direction: column;
+    background: #fff; border-radius: 1rem; overflow: hidden;
+    border: 1px solid #efe4d2; box-shadow: 0 6px 18px rgba(122,74,42,0.06);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.herb-card:hover { transform: scale(1.03); box-shadow: 0 14px 30px rgba(122,74,42,0.14); }
+.herb-card-media { position: relative; aspect-ratio: 4/3; background: #f3eddf; overflow: hidden; }
+.herb-card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.herb-badge {
+    position: absolute; top: 0.7rem; left: 0; z-index: 2;
+    background: linear-gradient(135deg, #c41e3a, #9b2c2c); color: #fff;
+    font-size: 0.65rem; font-weight: 700; padding: 0.28rem 0.7rem;
+    border-radius: 0 0.6rem 0.6rem 0; box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    letter-spacing: 0.05em;
+}
+.herb-card-body { padding: 0.9rem 1rem 0.5rem; display: flex; flex-direction: column; gap: 0.35rem; flex: 1; }
+.herb-card-body h3 { font-size: 1.15rem; font-weight: 800; color: #2d1f14; }
+.herb-sci { font-size: 0.78rem; font-style: italic; color: #8a7a5a; }
+.herb-meta { display: flex; flex-wrap: wrap; gap: 0.35rem 0.6rem; margin-top: 0.2rem; }
+.herb-meta span { font-size: 0.72rem; color: #6b5a3a; background: #faf4e8; padding: 0.18rem 0.5rem; border-radius: 999px; }
+.herb-desc { font-size: 0.78rem; color: #7a6a55; line-height: 1.55; margin-top: 0.3rem; }
+.herb-card-link {
+    margin: 0.4rem 1rem 0.9rem; display: flex; align-items: center; justify-content: center; gap: 0.4rem;
+    padding: 0.55rem; border-radius: 0.7rem; background: #f6efe1; color: #2f6b3c;
+    font-size: 0.8rem; font-weight: 700; text-decoration: none; transition: all 0.2s;
+}
+.herb-card-link:hover { background: #2f6b3c; color: #fff; }
+/* 沿线风物 · 文化传承（地域文化资源卡，PC 5 列铺满，移动单列，卡片紧凑） */
+.fengwu-list {
+    display: grid; grid-template-columns: 1fr; gap: 1rem 1.1rem;
+    width: 100%; padding: 0 1rem 1.5rem;
+}
+@media (min-width: 640px) { .fengwu-list { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .fengwu-list { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1400px) { .fengwu-list { grid-template-columns: repeat(5, 1fr); } }
+.fengwu-card {
+    display: flex; flex-direction: column; overflow: hidden;
+    background: #fff; border: 1px solid #f0e2cf; border-radius: 0.9rem;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.fengwu-card:hover { transform: scale(1.03); box-shadow: 0 12px 26px rgba(161,98,7,0.15); border-color: #e0c795; }
+.fengwu-media { position: relative; aspect-ratio: 16/9; overflow: hidden; background: #f3eddf; }
+.fengwu-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+.fengwu-card:hover .fengwu-media img { transform: scale(1.05); }
+.fengwu-badge {
+    position: absolute; top: 0.5rem; left: 0.5rem;
+    padding: 0.15rem 0.5rem; border-radius: 999px;
+    font-size: 0.64rem; font-weight: 700; color: #fff;
+}
+.fengwu-badge.food { background: #a16207; }      /* 土黄：地方美食 */
+.fengwu-badge.special { background: #2f6b3c; }    /* 绿：山野特产 */
+.fengwu-badge.culture { background: #9b2c2c; }    /* 红：非遗文创 */
+.fengwu-body { padding: 0.6rem 0.8rem 0.3rem; flex: 1; min-height: 0; }
+.fengwu-name { font-size: 0.95rem; font-weight: 800; color: #2d1f14; }
+.fengwu-meta { display: flex; flex-wrap: wrap; gap: 0.25rem 0.4rem; margin-top: 0.4rem; }
+.fengwu-meta span { font-size: 0.62rem; padding: 0.12rem 0.4rem; border-radius: 999px; white-space: nowrap; }
+.fengwu-meta .m-place { color: #6b5a3a; background: #faf4e8; }
+.fengwu-meta .m-cat { color: #2f6b3c; background: #eef4ea; }
+.fengwu-meta .m-memory { color: #9b2c2c; background: #fbecec; }
+.fengwu-craft {
+    font-size: 0.72rem; color: #7a6a55; line-height: 1.45; margin-top: 0.4rem;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.fengwu-link {
+    margin: 0.3rem 0.8rem 0.7rem; display: flex; align-items: center; justify-content: center; gap: 0.35rem;
+    padding: 0.42rem; border-radius: 0.6rem; background: #f6efe1; color: #a16207;
+    font-size: 0.72rem; font-weight: 700; text-decoration: none; transition: all 0.2s;
+}
+.fengwu-link:hover { background: #a16207; color: #fff; }
+/* 沿线风物模块用土黄色系，与绿色本草资源区分（绿=自然资源，土黄=地域文化） */
+#herb-culture .herb-header h2 { color: #a16207; }
+#herb-culture .filter-btn:hover { border-color: #a16207; color: #a16207; }
+#herb-culture .filter-btn.active { background: #a16207; border-color: #a16207; color: #fff; }
+
+</style>
+
+<!-- 触发区域 -->
+<div class="menu-trigger"></div>
+
+<!-- 悬浮菜单栏 -->
+<div class="left-menu">
+    <div class="logo">
+        <h3>数智高原本草</h3>
+    </div>
+    <div class="menu-items">
+        <a href="#intro"><i class="fas fa-info-circle"></i> 操作说明</a>
+        <a href="#map-area"><i class="fas fa-globe-asia"></i> 长征路线图</a>
+        <a href="#spirit-line"><i class="fas fa-fire"></i> 精神传承</a>
+        <a href="#story-section"><i class="fas fa-book-open"></i> 长征故事</a>
+        <a href="#herb-resource"><i class="fas fa-leaf"></i> 红色本草资源</a>
+        <a href="#herb-culture"><i class="fas fa-map-marked-alt"></i> 沿线风物 · 文化传承</a>
+    </div>
+</div>
+
+<!-- 主内容区域 -->
+<div class="main-content">
+    <div class="min-h-screen bg-gray-50">
+        <!-- 英雄区 -->
+        <section class="relative py-12 lg:py-24 overflow-hidden" style="min-height: 360px; background: url('{{ url_for('static', filename='images/99.jpg') }}') center/cover no-repeat;">
+            <div class="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black/70"></div>
+            <div class="relative z-10 max-w-7xl mx-auto px-4 lg:px-8 text-center">
+                <h1 class="text-4xl sm:text-5xl font-bold text-white mb-3">
+                    <span class="inline-flex items-center gap-3">
+                        <span class="inline-flex items-center justify-center w-14 h-14 bg-red-800/30 rounded-full border border-red-700/30"><i class="fas fa-flag text-2xl text-red-300"></i></span>
+                        红军本草
+                    </span>
+                </h1>
+                <p class="text-lg text-red-100 max-w-3xl mx-auto mb-2">用脚步丈量长征路，把论文写在高原大地上</p>
+                <p class="text-sm text-red-200/60 max-w-xl mx-auto">从1935到2026 — 红军精神在高原延续，植物见证红色传承</p>
+            </div>
+        </section>
+
+        <!-- 路线说明条 -->
+        <div class="w-full bg-white border-b border-gray-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3" id="intro">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 bg-red-100 rounded-xl flex items-center justify-center"><i class="fas fa-map-marked-alt text-red-600 text-lg"></i></div>
+                <div>
+                    <h3 class="font-bold text-gray-900 text-sm">3D地形 · 长征路线</h3>
+                    <p class="text-xs text-gray-500">🖱 左键旋转 | 右键平移 | 滚轮缩放 | 点击地点标记查看详情</p>
+                </div>
+            </div>
+            <div class="flex gap-4 text-center">
+                <div><span class="text-lg font-bold text-red-700">14</span><p class="text-xs text-gray-500">关键节点</p></div>
+                <div><span class="text-lg font-bold text-red-700">14</span><p class="text-xs text-gray-500">红军本草</p></div>
+                <div><span class="text-lg font-bold text-red-700">317/318</span><p class="text-xs text-gray-500">国道沿线</p></div>
+            </div>
+        </div>
+
+        <!-- ════════════════════════════════════════
+             地图区域 — 主地图 + 缩略小地图
+             ════════════════════════════════════════ -->
+        <div class="w-full" id="map-area">
+            <div class="px-4 py-3 flex items-center justify-between flex-wrap gap-2">
+                <h2 class="font-bold text-gray-800 border-l-4 border-red-700 pl-3 text-sm">
+                    <i class="fas fa-satellite"></i> 3D地形 · 红军长征路线
+                </h2>
+                {% if current_user.is_authenticated and current_user.role == 'Admin' %}
+                <a href="/admin/redarmy/nodes" class="inline-flex items-center gap-1 px-3 py-1.5 bg-red-600 text-white text-xs rounded-lg hover:bg-red-700 transition-colors">
+                    <i class="fas fa-cog"></i> 管理地点
+                </a>
+                {% endif %}
+            </div>
+            <div class="map-container">
+                <div id="map3d"></div>
+                <!-- 小地图（缩略图） -->
+                <div class="mini-map-wrapper">
+                    <div class="mini-label">🗺️ 路线概览</div>
+                    <div id="mini-map"></div>
+                    <div class="mini-toolbar">
+                        <button class="mini-btn" onclick="event.stopPropagation();if(miniMap){var b=new mapboxgl.LngLatBounds();nodesData.forEach(function(n){b.extend([n.lng,n.lat]);});miniMap.fitBounds(b,{padding:15,duration:600});}"><i class="fas fa-expand-arrows-alt"></i> 全览</button>
+                        <button class="mini-btn" onclick="event.stopPropagation();if(mainMap){mainMap.flyTo({center:[102.5,30.5],zoom:6.5,pitch:50,bearing:340,duration:1500});}"><i class="fas fa-sync-alt"></i> 重置</button>
+                        <button class="mini-btn" id="mini-follow-btn" onclick="event.stopPropagation();toggleMiniFollow();"><i class="fas fa-crosshairs"></i> 跟随</button>
+                    </div>
+                </div>
+                <div class="interaction-hint">
+                    <span><i class="fas fa-mouse-pointer"></i> 拖拽旋转</span>
+                    <span><i class="fas fa-search-plus"></i> 滚轮缩放</span>
+                    <span><i class="fas fa-map-marker-alt"></i> 点击地点</span>
+                </div>
+                <div class="map-caption">
+                    <span><i class="fas fa-mountain"></i> 海拔着色 · 点击地点标记查看详情</span>
+                    <div class="legend">
+                        <span class="legend-item"><span class="legend-dot" style="background:#7a2e2a;width:12px;height:12px;"></span> 14个长征地点</span>
+                        <span class="legend-item"><span class="legend-line"></span> 长征行军路线</span>
+                        <span class="legend-item"><span class="legend-alt"></span> 低 → 高海拔</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 精神传承 -->
+        <div id="spirit-line" class="w-full" style="padding:1.5rem 1rem;background:linear-gradient(135deg,#fef9f5,#fff5ec);">
+            <div style="text-align:center;margin-bottom:1.5rem;">
+                <h3 style="font-size:1.2rem;font-weight:700;color:#7a2e2a;">红军精神 · 从长征到新时代</h3>
+                <p style="color:#6b5a4a;font-size:0.85rem;margin-top:0.3rem;">从1935到2026，植物见证红色基因的代代传承</p>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:1rem;text-align:center;">
+                <div style="flex:1;min-width:120px;background:white;border-radius:1rem;padding:1rem;border:2px solid #e03a3a;">
+                    <div style="font-size:2rem;">🚩</div>
+                    <div style="font-weight:700;color:#9b2c2c;font-size:0.9rem;">1935 长征</div>
+                    <div style="font-size:0.75rem;color:#666;">红军过雪山草地<br>植物救死扶伤</div>
+                </div>
+                <div style="color:#ccc;display:flex;align-items:center;font-size:1.5rem;">→</div>
+                <div style="flex:1;min-width:120px;background:white;border-radius:1rem;padding:1rem;border:2px solid #2f6b3c;">
+                    <div style="font-size:2rem;">🔬</div>
+                    <div style="font-weight:700;color:#2f6b3c;font-size:0.9rem;">科学家精神</div>
+                    <div style="font-size:0.75rem;color:#666;">重走长征路<br>高原科研考察</div>
+                </div>
+                <div style="color:#ccc;display:flex;align-items:center;font-size:1.5rem;">→</div>
+                <div style="flex:1;min-width:120px;background:white;border-radius:1rem;padding:1rem;border:2px solid #d4a017;">
+                    <div style="font-size:2rem;">🤝</div>
+                    <div style="font-weight:700;color:#8b6914;font-size:0.9rem;">民族团结</div>
+                    <div style="font-size:0.75rem;color:#666;">藏羌彝汉一家亲<br>共同繁荣进步</div>
+                </div>
+                <div style="color:#ccc;display:flex;align-items:center;font-size:1.5rem;">→</div>
+                <div style="flex:1;min-width:120px;background:white;border-radius:1rem;padding:1rem;border:2px solid #2563eb;">
+                    <div style="font-size:2rem;">🌱</div>
+                    <div style="font-weight:700;color:#2563eb;font-size:0.9rem;">乡村振兴</div>
+                    <div style="font-size:0.75rem;color:#666;">濒危药材保护<br>精准扶贫乡村振兴</div>
+                </div>
+            </div>
+            <p style="text-align:center;font-size:0.8rem;color:#999;margin-top:1rem;">铸牢中华民族共同体意识 · 红军精神常在</p>
+        </div>
+
+        <!-- 长征医药故事 -->
+        <div id="story-section" class="w-full bg-white" style="padding:1.5rem 1rem;">
+            <div class="flex items-center justify-between" style="margin-bottom:1rem;">
+                <div style="font-weight:700;color:#35281e;border-left:5px solid #9b2c2c;padding-left:1rem;"><i class="fas fa-book-open"></i> 长征医药故事</div>
+                {% if current_user.is_authenticated %}
+                <a href="/admin/redarmy/stories" class="text-xs bg-teal-600 text-white px-3 py-1.5 rounded-lg hover:bg-teal-700 transition-colors"><i class="fas fa-edit mr-1"></i>管理</a>
+                {% endif %}
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {% for story in stories %}
+                <div style="background:#fff;border-radius:0.75rem;padding:1rem;box-shadow:0 2px 8px rgba(0,0,0,0.04);border-left:4px solid #9b2c2c;">
+                    <h3 style="color:#7a2e2a;font-size:1rem;font-weight:700;margin-bottom:0.4rem;">{{ story.title }}</h3>
+                    <p style="font-size:0.9rem;color:#2d1f14;line-height:1.5;">{{ story.content }}</p>
+                    {% if story.video_url %}
+                    <div class="mt-2"><div class="relative bg-black rounded-lg overflow-hidden" style="padding-bottom:56.25%;"><video controls preload="metadata" class="absolute inset-0 w-full h-full"><source src="{{ url_for('static', filename=story.video_url) }}" type="video/mp4"></video></div></div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- 红色本草文化专题馆 — 红色本草资源（卡片模块 3.0） -->
+        <div id="herb-resource" class="w-full herb-section">
+            <div class="herb-header">
+                <span class="herb-kicker">红色本草文化专题馆</span>
+                <h2><i class="fas fa-leaf mr-2"></i>红色本草资源</h2>
+                <p>红色土地的本草馈赠 · 文化 → 植物 → 药材 → 标本 → 产品</p>
+            </div>
+
+            <!-- 分类筛选 -->
+            <div class="herb-filter">
+                <button class="filter-btn active" data-cat="all">全部 <span class="cnt">{{ resources|length }}</span></button>
+                <button class="filter-btn" data-cat="medicinal">药用植物 <span class="cnt">{{ resources|selectattr('cat','equalto','medicinal')|list|length }}</span></button>
+                <button class="filter-btn" data-cat="food">食养资源 <span class="cnt">{{ resources|selectattr('cat','equalto','food')|list|length }}</span></button>
+                <button class="filter-btn" data-cat="story">红色故事 <span class="cnt">{{ resources|selectattr('cat','equalto','story')|list|length }}</span></button>
+            </div>
+
+            {% if current_user.is_authenticated and current_user.role == 'Admin' %}
+            <div class="flex justify-end px-1 mb-2">
+                <a href="/admin/redarmy/resources" class="inline-flex items-center gap-1 px-3 py-1.5 bg-red-600 text-white text-xs rounded-lg hover:bg-red-700 transition-colors">
+                    <i class="fas fa-cog"></i> 管理资源卡片
+                </a>
+            </div>
+            {% endif %}
+
+            <div class="herb-list">
+                {% for h in resources %}
+                <div class="herb-card" data-cat="{{ h.cat }}">
+                    <div class="herb-card-media">
+                        <img src="{{ h.img }}" alt="{{ h.name }}" loading="lazy" onerror="this.outerHTML='<div style=width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:48px;background:#f3eddf;>🌿</div>'">
+                        <span class="herb-badge">⭐ 红色资源</span>
+                    </div>
+                    <div class="herb-card-body">
+                        <h3>{{ h.name }}</h3>
+                        <p class="herb-sci">{{ h.sci }}</p>
+                        <div class="herb-meta">
+                            <span>📍 {{ h.place }}</span>
+                            <span>🌱 {{ h.cat_text }}</span>
+                            <span>⭐ {{ h.event }}</span>
+                        </div>
+                        <p class="herb-desc">{{ h.desc }}</p>
+                    </div>
+                    <a class="herb-card-link" href="/redarmy/plant/?name={{ h.link|urlencode }}">了解本草故事 <i class="fas fa-arrow-right"></i></a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- ═══ 沿线风物 · 文化传承（地域文化资源卡，铺满全宽，PC 3 列） ═══ -->
+        <div id="herb-culture" class="w-full herb-section">
+            <div class="herb-header">
+                <span class="herb-kicker">长征沿线的乡土记忆 · 自然馈赠与人间烟火</span>
+                <h2><i class="fas fa-map-marked-alt mr-2"></i>沿线风物 · 文化传承</h2>
+                <p>地方风味 · 传统工艺 · 文化记忆 —— 探索物 · 地 · 人的故事</p>
+            </div>
+
+            <div class="herb-filter" id="culture-filter">
+                <button class="filter-btn active" data-cat="all">全部 <span class="cnt">{{ fengwu|length }}</span></button>
+                <button class="filter-btn" data-cat="food">地方美食 <span class="cnt">{{ fengwu|selectattr('cat','equalto','food')|list|length }}</span></button>
+                <button class="filter-btn" data-cat="special">山野特产 <span class="cnt">{{ fengwu|selectattr('cat','equalto','special')|list|length }}</span></button>
+                <button class="filter-btn" data-cat="culture">非遗文创 <span class="cnt">{{ fengwu|selectattr('cat','equalto','culture')|list|length }}</span></button>
+            </div>
+
+            {% if current_user.is_authenticated and current_user.role == 'Admin' %}
+            <div class="flex justify-end px-1 mb-2">
+                <a href="/admin/redarmy/fengwu" class="inline-flex items-center gap-1 px-3 py-1.5 bg-amber-600 text-white text-xs rounded-lg hover:bg-amber-700 transition-colors">
+                    <i class="fas fa-cog"></i> 管理风物
+                </a>
+            </div>
+            {% endif %}
+
+            <div class="fengwu-list">
+                {% for f in fengwu %}
+                <div class="fengwu-card" data-cat="{{ f.cat }}">
+                    <div class="fengwu-media">
+                        <img src="{{ f.img }}" alt="{{ f.name }}" loading="lazy" onerror="this.outerHTML='<div style=width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:48px;background:#f3eddf;>🌿</div>'">
+                        <span class="fengwu-badge {{ f.cat }}">{{ f.cat_text }}</span>
+                    </div>
+                    <div class="fengwu-body">
+                        <h3 class="fengwu-name">{{ f.name }}</h3>
+                        <div class="fengwu-meta">
+                            <span class="m-place">📍 {{ f.place }}</span>
+                            <span class="m-cat">🍃 {{ f.cat_text }}</span>
+                            <span class="m-memory">⭐ {{ f.memory }}</span>
+                        </div>
+                        <p class="fengwu-craft">{{ f.craft }}</p>
+                    </div>
+                    <a class="fengwu-link" href="/redarmy/fengwu/{{ f.key }}">探索地域故事 <i class="fas fa-arrow-right"></i></a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// ============================================================
+// 节点数据（红军本草位置 + 植物信息，由后台 redarmy_node 表动态提供）
+// ============================================================
+var nodesData = {{ nodes | tojson }};
+
+// ============================================================
+// 导航跳转
+// ============================================================
+function navigateToSpecimen(name) {
+    var triedNames = [];
+    function tryNext(index) {
+        if (index >= [name, name+' (腊叶)', name+'标本', name+'（标本）'].length) {
+            alert('未找到「'+name+'」对应的标本记录，请前往标本库手动搜索。');
+            return;
+        }
+        var names = [name, name+' (腊叶)', name+'标本', name+'（标本）'];
+        var n = names[index];
+        triedNames.push(n);
+        fetch('/api/find-specimen?name='+encodeURIComponent(n))
+            .then(function(r){return r.json()})
+            .then(function(data){if(data.found){window.location.href='/detail/'+data.type+'/'+data.id}else{tryNext(index+1)}})
+            .catch(function(){tryNext(index+1)});
+    }
+    tryNext(0);
+}
+
+// ============================================================
+// 双地图初始化
+// ============================================================
+var mainMap, miniMap;
+
+function initMaps() {
+    if (typeof mapboxgl === 'undefined') return;
+    var container = document.getElementById('map3d');
+    if (!container) return;
+
+    // Mapbox token 从环境变量读取，不硬编码
+    var mbToken = '{{ config["MAPBOX_TOKEN"] }}';
+    if (!mbToken) {
+        console.warn('Mapbox token 未配置，请在 .env 中设置 MAPBOX_TOKEN');
+        return;
+    }
+    mapboxgl.accessToken = mbToken;
+
+    // ==================== 主地图 ====================
+    mainMap = new mapboxgl.Map({
+        container: 'map3d',
+        style: 'mapbox://styles/mapbox/outdoors-v12',
+        center: [102.5, 30.5],
+        zoom: 6.5,
+        pitch: 50,
+        bearing: 340,
+        antialias: true,
+        dragRotate: true,
+        dragPan: true,
+        scrollZoom: true,
+        touchZoomRotate: true,
+        keyboard: true,
+        doubleClickZoom: true
+    });
+
+    mainMap.addControl(new mapboxgl.NavigationControl({ visualizePitch: true }), 'top-right');
+    mainMap.addControl(new mapboxgl.FullscreenControl(), 'top-right');
+
+    mainMap.on('load', function() {
+        function applyChineseLabels(map) {
+            var style = map.getStyle();
+            if (!style || !style.layers) return;
+            style.layers.forEach(function(layer) {
+                if (layer.type === 'symbol' && layer.layout && layer.layout['text-field']) {
+                    try {
+                        map.setLayoutProperty(layer.id, 'text-field',
+                            ['coalesce', ['get', 'name:zh-Hans'], ['get', 'name:zh'], ['get', 'name_zh-Hans'], ['get', 'name_zh'], ['get', 'name:zh-Hant'], ['get', 'name_en'], ['get', 'name']]);
+                    } catch(e) {}
+                }
+            });
+        }
+        applyChineseLabels(mainMap);
+        mainMap.on('idle', function() { applyChineseLabels(mainMap); });
+
+        // 海拔地形 + 着色
+        mainMap.addSource('mapbox-dem', {
+            type: 'raster-dem',
+            url: 'mapbox://mapbox.mapbox-terrain-dem-v1',
+            tileSize: 512,
+            maxzoom: 14
+        });
+        mainMap.setTerrain({ source: 'mapbox-dem', exaggeration: 2.5 });
+        mainMap.setFog({
+            range: [1, 15],
+            color: '#f5f0eb',
+            highColor: '#e0d8cc',
+            'horizon-blend': 0.15
+        });
+
+        // 海拔着色层 - 使用hillshade模拟海拔效果
+        mainMap.addSource('hillshade', {
+            type: 'raster-dem',
+            url: 'mapbox://mapbox.mapbox-terrain-dem-v1',
+            tileSize: 512,
+            maxzoom: 14
+        });
+        mainMap.addLayer({
+            id: 'hillshading',
+            type: 'hillshade',
+            source: 'hillshade',
+            paint: {
+                'hillshade-illumination-direction': 315,
+                'hillshade-illumination-anchor': 'viewport',
+                'hillshade-highlight-color': '#e8e0d5',
+                'hillshade-shadow-color': '#8a7a5a',
+                'hillshade-accent-color': '#c4b59a'
+            }
+        }, 'waterway-label');
+
+        // 路线数据
+        var coordinates = nodesData.map(function(n) { return [n.lng, n.lat]; });
+
+        // 路线图层
+        mainMap.addSource('longmarch-route', {
+            type: 'geojson',
+            data: {
+                type: 'Feature',
+                properties: {},
+                geometry: { type: 'LineString', coordinates: coordinates }
+            }
+        });
+        mainMap.addLayer({
+            id: 'route-line',
+            type: 'line',
+            source: 'longmarch-route',
+            layout: { 'line-join': 'round', 'line-cap': 'round' },
+            paint: {
+                'line-color': '#c41e3a',
+                'line-width': 3,
+                'line-opacity': 0.85,
+                'line-dasharray': [1.5, 2]
+            }
+        });
+
+        // 路线发光底层
+        mainMap.addLayer({
+            id: 'route-glow',
+            type: 'line',
+            source: 'longmarch-route',
+            layout: { 'line-join': 'round', 'line-cap': 'round' },
+            paint: {
+                'line-color': '#ff6b6b',
+                'line-width': 8,
+                'line-opacity': 0.15
+            }
+        });
+
+        // 为每个节点创建地点标记 + 植物图片popup
+        nodesData.forEach(function(node) {
+            // 海拔着色函数：根据海拔返回颜色
+            function getElevationColor(elev) {
+                if (elev < 1500) return '#4ade80';    // 低海拔 - 绿
+                if (elev < 2500) return '#fbbf24';    // 中海拔 - 黄
+                if (elev < 3500) return '#fb923c';    // 高海拔 - 橙
+                return '#ef4444';                       // 极高海拔 - 红
+            }
+            var elevColor = getElevationColor(node.elevation);
+
+            // 地点标记（海拔色）
+            var el = document.createElement('div');
+            el.style.cursor = 'pointer';
+            el.style.width = '30px';
+            el.style.height = '30px';
+            el.style.borderRadius = '50%';
+            el.style.background = elevColor;
+            el.style.border = '3px solid white';
+            el.style.boxShadow = '0 2px 8px rgba(0,0,0,0.35)';
+            el.style.display = 'flex';
+            el.style.alignItems = 'center';
+            el.style.justifyContent = 'center';
+            el.style.color = 'white';
+            el.style.fontSize = '14px';
+            el.innerHTML = '📍';
+            el.title = node.place + ' · ' + node.herbName;
+
+            // Popup：包含真实植物图片 + 海拔 + 故事
+            var popupHtml =
+                '<div style="font-family:sans-serif;max-width:420px;">' +
+                // 植物图片
+                (node.plantImg ? '<div style="width:100%;height:200px;background:#e5e7eb;border-radius:10px 10px 0 0;overflow:hidden;"><img src="' + node.plantImg + '" style="width:100%;height:100%;object-fit:cover;" onerror="this.outerHTML=\'<div style=width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:56px;background:#f3f4f6;>🌿</div>\'"></div>' : '<div style="width:100%;height:120px;border-radius:10px 10px 0 0;display:flex;align-items:center;justify-content:center;font-size:56px;background:#f3f4f6;">🌿</div>') +
+                // 内容区
+                '<div style="padding:14px 16px 12px;">' +
+                '<div style="font-size:19px;font-weight:700;color:#1f2937;margin-bottom:2px;">' + node.place + '</div>' +
+                '<div style="font-size:12px;color:#9ca3af;margin-bottom:10px;">' + node.dateEvent + ' · ' + node.story + '</div>' +
+                '<div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">' +
+                '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + elevColor + ';"></span>' +
+                '<span style="font-size:13px;font-weight:600;color:#374151;">🌿 ' + node.herbName + '</span>' +
+                '<span style="font-size:12px;color:#6b7280;">| 🏔️ ' + node.elevation + 'm</span></div>' +
+                '<div style="font-size:13px;color:#6b7280;line-height:1.6;margin-bottom:12px;">' + node.herbEffect + '</div>' +
+                '<button onclick="navigateToSpecimen(\'' + node.herbName.replace(/'/g,"\\'") + '\')" style="width:100%;padding:10px;background:#7a2e2a;color:white;border:none;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;">📋 查看标本详情 →</button>' +
+                '</div></div>';
+
+            var popup = new mapboxgl.Popup({ offset: 25, maxWidth: '460px' })
+                .setHTML(popupHtml);
+
+            new mapboxgl.Marker(el)
+                .setLngLat([node.lng, node.lat])
+                .setPopup(popup)
+                .addTo(mainMap);
+        });
+
+        // 起点标记（绿色）
+        if (coordinates.length > 0) {
+            var startEl = document.createElement('div');
+            startEl.style.cssText = 'width:40px;height:40px;border-radius:50%;background:#1a8d3c;border:3px solid #ffd700;display:flex;align-items:center;justify-content:center;color:white;font-weight:bold;font-size:14px;box-shadow:0 2px 10px rgba(0,0,0,0.4);';
+            startEl.innerHTML = '起';
+            startEl.title = '起点：皎平渡 — 巧渡金沙江';
+            var startPopup = new mapboxgl.Popup({ offset: 25, maxWidth: '300px' }).setHTML(
+                '<div style="text-align:center;padding:4px 8px;"><strong style="color:#1a8d3c;font-size:15px;">🚩 长征起点</strong><br><span style="font-size:13px;">皎平渡 · 1935-05-03</span><br><span style="font-size:12px;color:#666;">巧渡金沙江，红军长征入川第一站</span></div>'
+            );
+            new mapboxgl.Marker(startEl)
+                .setLngLat(coordinates[0])
+                .setPopup(startPopup)
+                .addTo(mainMap);
+        }
+
+        // 终点标记（红色星形）
+        if (coordinates.length > 1) {
+            var endEl = document.createElement('div');
+            endEl.style.cssText = 'width:40px;height:40px;border-radius:50%;background:#c41e3a;border:3px solid #ff6b35;display:flex;align-items:center;justify-content:center;color:white;font-weight:bold;font-size:14px;box-shadow:0 2px 10px rgba(0,0,0,0.4);';
+            endEl.innerHTML = '🏁';
+            endEl.title = '终点：甘孜 — 甘孜会师';
+            var endPopup = new mapboxgl.Popup({ offset: 25, maxWidth: '300px' }).setHTML(
+                '<div style="text-align:center;padding:4px 8px;"><strong style="color:#c41e3a;font-size:15px;">🏁 长征会师点</strong><br><span style="font-size:13px;">甘孜 · 1936-07-01</span><br><span style="font-size:12px;color:#666;">红二、四方面军甘孜会师</span></div>'
+            );
+            new mapboxgl.Marker(endEl)
+                .setLngLat(coordinates[coordinates.length-1])
+                .setPopup(endPopup)
+                .addTo(mainMap);
+        }
+
+        // 重置视角按钮
+        var resetBtn = document.createElement('button');
+        resetBtn.innerHTML = '<i class="fas fa-sync-alt"></i> 重置';
+        resetBtn.style.cssText = 'position:absolute;top:10px;left:60px;z-index:10;background:white;border:none;border-radius:8px;padding:8px 16px;font-size:13px;font-weight:600;color:#333;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,0.2);';
+        resetBtn.onclick = function() {
+            mainMap.flyTo({ center: [102.5, 30.5], zoom: 6.5, pitch: 50, bearing: 340, duration: 2000 });
+        };
+        document.getElementById('map3d').appendChild(resetBtn);
+
+        // ==================== 小地图（缩略图） ====================
+        var miniContainer = document.getElementById('mini-map');
+        if (miniContainer) {
+            miniMap = new mapboxgl.Map({
+                container: 'mini-map',
+                style: 'mapbox://styles/mapbox/outdoors-v12',
+                center: [102.0, 31.0],
+                zoom: 4.8,
+                pitch: 35,
+                bearing: 0,
+                attributionControl: false,
+                dragRotate: false,
+                dragPan: false,
+                scrollZoom: false,
+                doubleClickZoom: false,
+                touchZoomRotate: false,
+                keyboard: false,
+                boxZoom: false,
+                interactive: true
+            });
+
+            miniMap.on('load', function() {
+                function applyChinese2(map) {
+                    var s = map.getStyle();
+                    if (!s || !s.layers) return;
+                    s.layers.forEach(function(layer) {
+                        if (layer.type === 'symbol' && layer.layout && layer.layout['text-field']) {
+                            try {
+                                map.setLayoutProperty(layer.id, 'text-field',
+                                    ['coalesce', ['get', 'name:zh-Hans'], ['get', 'name:zh'], ['get', 'name_zh-Hans'], ['get', 'name_zh'], ['get', 'name:zh-Hant'], ['get', 'name_en'], ['get', 'name']]);
+                            } catch(e) {}
+                        }
+                    });
+                }
+                applyChinese2(miniMap);
+                miniMap.on('idle', function() { applyChinese2(miniMap); });
+                // 3D 地形
+                miniMap.addSource('mini-dem', {
+                    type: 'raster-dem',
+                    url: 'mapbox://mapbox.mapbox-terrain-dem-v1',
+                    tileSize: 512,
+                    maxzoom: 14
+                });
+                miniMap.setTerrain({ source: 'mini-dem', exaggeration: 2.2 });
+                miniMap.addLayer({
+                    id: 'mini-hillshade',
+                    type: 'hillshade',
+                    source: 'mini-dem',
+                    paint: {
+                        'hillshade-illumination-direction': 315,
+                        'hillshade-highlight-color': '#f5f0eb',
+                        'hillshade-shadow-color': '#4a3728',
+                        'hillshade-accent-color': '#8a7a5a',
+                        'hillshade-shadow-opacity': 0.6,
+                        'hillshade-highlight-opacity': 0.3
+                    }
+                }, 'waterway-label');
+
+                // 小地图路线
+                miniMap.addSource('mini-route', {
+                    type: 'geojson',
+                    data: {
+                        type: 'Feature',
+                        properties: {},
+                        geometry: { type: 'LineString', coordinates: coordinates }
+                    }
+                });
+                miniMap.addLayer({
+                    id: 'mini-route-line',
+                    type: 'line',
+                    source: 'mini-route',
+                    layout: { 'line-join': 'round', 'line-cap': 'round' },
+                    paint: { 'line-color': '#c41e3a', 'line-width': 2.5, 'line-opacity': 0.8 }
+                });
+
+                // 路线发光底层
+                miniMap.addLayer({
+                    id: 'mini-route-glow',
+                    type: 'line',
+                    source: 'mini-route',
+                    layout: { 'line-join': 'round', 'line-cap': 'round' },
+                    paint: { 'line-color': '#ff6b6b', 'line-width': 6, 'line-opacity': 0.2 }
+                });
+
+                // 自动适配所有节点范围
+                var bounds = new mapboxgl.LngLatBounds();
+                nodesData.forEach(function(n) { bounds.extend([n.lng, n.lat]); });
+                miniMap.fitBounds(bounds, { padding: 20, duration: 0 });
+
+                // 小地图节点标记
+                nodesData.forEach(function(node) {
+                    var dot = document.createElement('div');
+                    dot.style.cssText = 'width:8px;height:8px;border-radius:50%;background:#c41e3a;border:1.5px solid white;box-shadow:0 1px 3px rgba(0,0,0,0.3);cursor:pointer;';
+                    dot.title = node.place;
+                    dot.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        mainMap.flyTo({ center: [node.lng, node.lat], zoom: 8, pitch: 55, duration: 1500 });
+                    });
+                    new mapboxgl.Marker(dot).setLngLat([node.lng, node.lat]).addTo(miniMap);
+                });
+
+                // 起点终点大标记
+                var startDot = document.createElement('div');
+                startDot.style.cssText = 'width:12px;height:12px;border-radius:50%;background:#1a8d3c;border:2px solid #ffd700;box-shadow:0 1px 4px rgba(0,0,0,0.4);';
+                new mapboxgl.Marker(startDot).setLngLat(coordinates[0]).addTo(miniMap);
+                var endDot = document.createElement('div');
+                endDot.style.cssText = 'width:12px;height:12px;border-radius:50%;background:#c41e3a;border:2px solid #ff6b35;box-shadow:0 1px 4px rgba(0,0,0,0.4);';
+                new mapboxgl.Marker(endDot).setLngLat(coordinates[coordinates.length-1]).addTo(miniMap);
+
+                // 点击跳转
+                miniMap.on('click', function(e) {
+                    mainMap.flyTo({
+                        center: [e.lngLat.lng, e.lngLat.lat],
+                        zoom: 7.5,
+                        pitch: 50,
+                        duration: 1500
+                    });
+                });
+
+                // 视口范围指示框
+                var viewBounds = document.createElement('div');
+                viewBounds.style.cssText = 'position:absolute;border:2px solid #c41e3a;border-radius:3px;background:rgba(196,30,58,0.1);pointer-events:none;z-index:10;display:none;';
+                miniContainer.appendChild(viewBounds);
+
+                function updateMiniBounds() {
+                    try {
+                        var mb = mainMap.getBounds();
+                        var sw = miniMap.project(mb.getSouthWest());
+                        var ne = miniMap.project(mb.getNorthEast());
+                        if (sw && ne) {
+                            var l = Math.max(0, sw.x), t = Math.max(0, ne.y);
+                            var w = Math.min(ne.x - sw.x, miniContainer.offsetWidth - l);
+                            var h = Math.min(sw.y - ne.y, miniContainer.offsetHeight - t);
+                            viewBounds.style.display = 'block';
+                            viewBounds.style.left = l + 'px';
+                            viewBounds.style.top = t + 'px';
+                            viewBounds.style.width = w + 'px';
+                            viewBounds.style.height = h + 'px';
+                        }
+                    } catch(e) { viewBounds.style.display = 'none'; }
+                }
+
+                // 拖拽小地图 → 移动主地图视角
+                var miniDragging = false;
+                miniMap.on('mousedown', function(e) { miniDragging = true; });
+                miniMap.on('mouseup', function(e) { miniDragging = false; });
+                miniMap.on('mouseleave', function(e) { miniDragging = false; });
+                miniMap.on('mousemove', function(e) {
+                    if (!miniDragging) return;
+                    mainMap.setCenter([e.lngLat.lng, e.lngLat.lat]);
+                });
+
+                // 跟随模式
+                window._miniFollow = false;
+                window.toggleMiniFollow = function() {
+                    window._miniFollow = !window._miniFollow;
+                    var btn = document.getElementById('mini-follow-btn');
+                    if (window._miniFollow) {
+                        btn.style.background = '#7a2e2a'; btn.style.color = '#fff'; btn.style.borderColor = '#7a2e2a';
+                        btn.innerHTML = '<i class="fas fa-crosshairs"></i> 跟随中';
+                    } else {
+                        btn.style.background = '#fff'; btn.style.color = '#555'; btn.style.borderColor = '#e5e7eb';
+                        btn.innerHTML = '<i class="fas fa-crosshairs"></i> 跟随';
+                    }
+                };
+                mainMap.on('move', function() {
+                    updateMiniBounds();
+                    if (window._miniFollow) {
+                        var c = mainMap.getCenter();
+                        miniMap.setCenter([c.lng, c.lat]);
+                    }
+                });
+                mainMap.on('resize', updateMiniBounds);
+                setTimeout(updateMiniBounds, 800);
+            });
+
+            // 悬停放大时自动 resize
+            var miniWrapper = miniContainer.parentElement;
+            miniWrapper.addEventListener('mouseenter', function() {
+                setTimeout(function() { miniMap.resize(); }, 350);
+            });
+            miniWrapper.addEventListener('mouseleave', function() {
+                setTimeout(function() { miniMap.resize(); }, 350);
+            });
+        }
+    });
+}
+
+// 平滑滚动跳转
+document.querySelectorAll('[href^="#"]').forEach(function(a) {
+    a.addEventListener('click', function(e) {
+        var target = document.querySelector(this.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+});
+
+// 分类筛选（红色本草资源 + 沿线风物，按区块作用域隔离，互不干扰）
+function bindFilter(scopeId, cardSel) {
+    var scope = document.getElementById(scopeId);
+    if (!scope) return;
+    var btns = scope.querySelectorAll('.filter-btn');
+    if (!btns.length) return;
+    btns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var cat = this.getAttribute('data-cat');
+            btns.forEach(function(b) { b.classList.remove('active'); });
+            this.classList.add('active');
+            scope.querySelectorAll(cardSel).forEach(function(card) {
+                var show = (cat === 'all' || card.getAttribute('data-cat') === cat);
+                card.style.display = show ? '' : 'none';
+            });
+        });
+    });
+}
+bindFilter('herb-resource', '.herb-card');
+bindFilter('herb-culture', '.fengwu-card');
+
+document.addEventListener('DOMContentLoaded', initMaps);
+
+// 全屏变化时 resize 地图
+document.addEventListener('fullscreenchange', function() {
+    setTimeout(function() {
+        if (mainMap) mainMap.resize();
+        if (miniMap) miniMap.resize();
+    }, 300);
+});
+</script>
+{% endblock %}

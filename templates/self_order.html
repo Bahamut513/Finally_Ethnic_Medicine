@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}购买 {{ medicine.name }} - 土特产·文创{% endblock %}
+{% block content %}
+<div class="min-h-screen bg-gray-50 py-10">
+    <div class="max-w-2xl mx-auto px-4">
+        <div class="mb-6">
+            <a href="/self/developed/{{ medicine.id }}" class="text-sm text-teal-600 hover:text-teal-700"><i class="fas fa-arrow-left mr-1"></i> 返回商品详情</a>
+        </div>
+        
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="bg-gradient-to-r from-teal-600 to-emerald-600 px-6 py-5">
+                <h1 class="text-xl font-bold text-white">购买商品</h1>
+                <p class="text-teal-100 text-sm mt-1">{{ medicine.name }}</p>
+            </div>
+
+            <form method="POST" class="p-6 space-y-5">
+                <div class="bg-teal-50 rounded-xl p-4 flex items-center gap-4">
+                    {% if medicine.image_path %}
+                    <img src="{{ url_for('static', filename=medicine.image_path) }}" class="w-16 h-16 object-cover rounded-lg">
+                    {% else %}
+                    <div class="w-16 h-16 bg-teal-100 rounded-lg flex items-center justify-center"><i class="fas fa-pills text-teal-500 text-2xl"></i></div>
+                    {% endif %}
+                    <div>
+                        <h3 class="font-bold text-gray-900">{{ medicine.name }}</h3>
+                        <p class="text-sm text-gray-500">{{ medicine.specifications or '' }}</p>
+                    </div>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">购买人 <span class="text-red-500">*</span></label>
+                    <input type="text" name="buyer_name" required value="{{ current_user.RealName if current_user.is_authenticated else '' }}" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500" placeholder="您的姓名">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">联系电话</label>
+                    <input type="text" name="buyer_phone" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500" placeholder="手机号码">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">收货地址</label>
+                    <textarea name="buyer_address" rows="2" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500" placeholder="详细收货地址"></textarea>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">数量</label>
+                        <input type="number" name="quantity" id="order-quantity" value="1" min="1" max="99" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500" onchange="calcTotal()" oninput="calcTotal()">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">单价</label>
+                        <div class="w-full px-4 py-2.5 border border-gray-200 rounded-lg bg-gray-50 text-gray-700 text-lg font-bold">¥{% if medicine.price and medicine.price > 0 %}{{ '%.2f' % medicine.price }}{% else %}0.00{% endif %}</div>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">合计金额</label>
+                        <div id="order-total" class="w-full px-4 py-3 border-2 border-teal-200 rounded-lg bg-teal-50 text-teal-700 text-2xl font-bold">¥{% if medicine.price and medicine.price > 0 %}{{ '%.2f' % medicine.price }}{% else %}0.00{% endif %}</div>
+                    </div>
+                    <script>
+                    function calcTotal() {
+                        var qty = parseInt(document.getElementById('order-quantity').value) || 1;
+                        var price = {{ medicine.price|default(0) }};
+                        document.getElementById('order-total').textContent = '¥' + (qty * price).toFixed(2);
+                    }
+                    </script>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">备注</label>
+                    <textarea name="remark" rows="2" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500" placeholder="如有特殊要求请注明"></textarea>
+                </div>
+                
+                <button type="submit" class="w-full bg-teal-600 text-white py-3 rounded-xl font-bold hover:bg-teal-700 transition-all shadow-lg">
+                    <i class="fas fa-shopping-cart mr-2"></i> 提交订单
+                </button>
+                <p class="text-xs text-gray-400 text-center">提交后管理员将联系您确认订单</p>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+[Unit]
+Description=数智高原本草 Gunicorn 服务
+After=network.target mysql.service
+Wants=mysql.service
+
+[Service]
+Type=notify
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/ethnic-medicine
+Environment="PATH=/opt/ethnic-medicine/venv/bin"
+EnvironmentFile=/opt/ethnic-medicine/.env
+ExecStart=/opt/ethnic-medicine/venv/bin/gunicorn -c deploy/gunicorn.conf.py wsgi:app
+ExecReload=/bin/kill -s HUP $MAINPID
+ExecStop=/bin/kill -s TERM $MAINPID
+PrivateTmp=true
+Restart=on-failure
+RestartSec=10
+
+# 日志
+StandardOutput=append:/var/log/ethnic-medicine/stdout.log
+StandardError=append:/var/log/ethnic-medicine/stderr.log
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}{{ '添加卡片' if not resource else '编辑卡片' }} - 数智高原本草{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto py-10 px-4">
+    <div class="mb-8">
+        <a href="/admin/redarmy/resources" class="text-red-600 hover:text-red-700 text-sm mb-4 inline-block">
+            <i class="fas fa-arrow-left mr-1"></i>返回卡片列表
+        </a>
+        <h1 class="text-2xl font-bold text-gray-900">{{ '添加红色本草资源卡片' if not resource else '编辑卡片：' ~ resource.Name }}</h1>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 space-y-5">
+        <div>
+            <label class="form-label">名称 <span class="text-red-500">*</span></label>
+            <input type="text" name="name" value="{{ resource.Name if resource else '' }}" required class="input-field" placeholder="如：金沙江石斛">
+        </div>
+        <div>
+            <label class="form-label">学名</label>
+            <input type="text" name="sci" value="{{ resource.SciName if resource else '' }}" class="input-field" placeholder="如：Dendrobium nobile">
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label class="form-label">地域</label>
+                <input type="text" name="place" value="{{ resource.Place if resource else '' }}" class="input-field" placeholder="如：皎平渡">
+            </div>
+            <div>
+                <label class="form-label">红色事件</label>
+                <input type="text" name="event" value="{{ resource.Event if resource else '' }}" class="input-field" placeholder="如：巧渡金沙江">
+            </div>
+        </div>
+        <div>
+            <label class="form-label">资源分类</label>
+            <select name="category" class="input-field">
+                <option value="medicinal" {{ 'selected' if resource and resource.Category == 'medicinal' else '' }}>药用植物</option>
+                <option value="food" {{ 'selected' if resource and resource.Category == 'food' else '' }}>食养资源</option>
+                <option value="story" {{ 'selected' if resource and resource.Category == 'story' else '' }}>红色故事</option>
+            </select>
+        </div>
+        <div>
+            <label class="form-label">卡片描述</label>
+            <textarea name="description" rows="3" class="input-field" placeholder="卡片简介（关联红色历史与本草功效）">{{ resource.Description if resource else '' }}</textarea>
+        </div>
+        <div>
+            <label class="form-label">链接名称（点击卡片跳转「了解本草故事」用的名称）</label>
+            <input type="text" name="link" value="{{ resource.LinkName if resource else '' }}" class="input-field" placeholder="如：皎平渡·金沙江石斛（留空则用名称）">
+        </div>
+        <div>
+            <label class="form-label">卡片图片</label>
+            {% if resource and resource.ImagePath %}
+            <input type="hidden" name="image_path" value="{{ resource.ImagePath }}">
+            <img src="{{ url_for('static', filename=resource.ImagePath) }}" class="w-28 h-28 object-cover rounded-lg border border-gray-200 mb-2" onerror="this.style.display='none'">
+            {% endif %}
+            <input type="file" name="image_file" accept="image/*" class="block w-full text-sm text-gray-500 file:bg-red-600 file:text-white file:px-4 file:py-2 file:rounded-lg file:border-0 file:font-medium file:cursor-pointer file:hover:bg-red-700">
+            <p class="text-xs text-gray-400 mt-1">支持 JPG/PNG 等格式；不选择则保留当前图片</p>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+            <div>
+                <label class="form-label">排序</label>
+                <input type="number" name="sort_order" value="{{ resource.SortOrder if resource else 0 }}" class="input-field">
+            </div>
+            <div>
+                <label class="form-label">显示状态</label>
+                <div class="flex items-center h-10">
+                    <input type="checkbox" name="is_active" id="is_active" value="1" {{ 'checked' if (not resource or resource.IsActive) else '' }} class="w-4 h-4 text-red-600">
+                    <label for="is_active" class="text-sm text-gray-700 ml-2">在前台展示</label>
+                </div>
+            </div>
+        </div>
+        <div class="flex gap-3 pt-4">
+            <button type="submit" class="px-6 py-2.5 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium">
+                <i class="fas fa-save mr-1"></i>{{ '添加' if not resource else '保存' }}
+            </button>
+            <a href="/admin/redarmy/resources" class="px-6 py-2.5 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition-colors">取消</a>
+        </div>
+    </form>
+</div>
+<style>
+.form-label { display: block; font-size: 0.875rem; font-weight: 500; color: #374151; margin-bottom: 0.25rem; }
+.input-field { width: 100%; padding: 0.5rem 1rem; border: 1px solid #e5e7eb; border-radius: 0.5rem; outline: none; }
+.input-field:focus { border-color: #dc2626; box-shadow: 0 0 0 3px rgba(220,38,38,0.1); }
+</style>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}视频管理 - 数智高原本草{% endblock %}
+{% block content %}
+<div class="max-w-full mx-auto py-10 px-4">
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">视频管理</h1>
+            <p class="text-sm text-gray-500">管理红军本草专栏的长征医药故事视频</p>
+        </div>
+        <a href="/admin/redarmy/story/add" class="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-colors text-sm">
+            <i class="fas fa-plus mr-1"></i>添加视频
+        </a>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">排序</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">标题</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">视频路径</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">状态</th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">操作</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                {% for story in stories %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 text-sm text-gray-500">{{ story.sort_order }}</td>
+                    <td class="px-6 py-4">
+                        <div class="text-sm font-bold text-gray-900">{{ story.title[:40] }}{% if story.title|length > 40 %}...{% endif %}</div>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-500 font-mono">{{ story.video_url or '无' }}</td>
+                    <td class="px-6 py-4">
+                        {% if story.is_active %}
+                        <span class="px-2 py-1 text-xs bg-green-100 text-green-700 rounded-full">显示</span>
+                        {% else %}
+                        <span class="px-2 py-1 text-xs bg-gray-100 text-gray-500 rounded-full">隐藏</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        <a href="/admin/redarmy/story/{{ story.id }}" class="text-teal-600 hover:text-teal-800 text-sm mr-3">
+                            <i class="fas fa-edit"></i> 编辑
+                        </a>
+                        <form method="POST" action="/admin/redarmy/story/{{ story.id }}/delete" style="display:inline" onsubmit="return confirm('确定删除「{{ story.title }}」吗？')">
+                            <button type="submit" class="text-red-600 hover:text-red-800 text-sm bg-transparent border-0 cursor-pointer p-0">
+                                <i class="fas fa-trash"></i> 删除
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="px-6 py-12 text-center text-gray-400">暂无故事</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mt-6">
+        <a href="/about/redarmy" class="text-teal-600 hover:text-teal-700 text-sm">
+            <i class="fas fa-arrow-left mr-1"></i>返回红军本草
+        </a>
+    </div>
+</div>
+{% endblock %}

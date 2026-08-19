@@ -1,0 +1,736 @@
+{% extends 'base.html' %}
+
+{% block title %}数据审核 - 数智高原本草{% endblock %}
+
+{% block content %}
+<div class="max-w-full mx-auto py-10 px-4">
+    
+    <div class="flex justify-between items-center mb-8">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">数据审核工作台</h1>
+            <p class="text-gray-500 mt-2">请教师对学生提交的标本数据进行核验，可参考OCR原图比对</p>
+        </div>
+        <div class="bg-teal-50 text-teal-700 px-4 py-2 rounded-lg border border-teal-100 font-medium">
+            待处理任务: {{ items|length + pending_videos|length + pending_photos|length + pending_specimen_videos|length + pending_banners|length + pending_redarmy_media|length + pending_redarmy_plant_photos|length + pending_products|length }}
+        </div>
+    </div>
+
+    {% if items %}
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">类型</th>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">名称 / 编号</th>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">提交人</th>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">标本图片</th>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">OCR原图</th>
+                    <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">详情</th>
+                    <th class="px-6 py-4 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                {% for item in items %}
+                <tr class="hover:bg-gray-50 transition-colors">
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        {% if item.Type == 'herbarium' %}
+                            <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">🌿 腊叶标本</span>
+                        {% elif item.Type == 'resin' %}
+                            <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-amber-100 text-amber-800">💎 滴胶标本</span>
+                        {% else %}
+                            <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">⚗️ 药材标本</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-bold text-gray-900">{{ item.Name }}</div>
+                        <div class="text-xs text-gray-500 font-mono">{{ item.ID }}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                        {{ item.Submitter or '未知用户' }}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        {% if item.SpecimenImage %}
+                            <img src="{{ url_for('static', filename=item.SpecimenImage) }}" 
+                                 class="w-16 h-16 object-cover rounded-lg border border-gray-200 cursor-pointer hover:opacity-80 transition-opacity specimen-image"
+                                 data-src="{{ url_for('static', filename=item.SpecimenImage) }}"
+                                 title="点击查看大图">
+                        {% else %}
+                            <span class="text-xs text-gray-400">无图片</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        {% if item.OcrImage %}
+                            <img src="{{ url_for('static', filename=item.OcrImage) }}" 
+                                 class="w-16 h-16 object-cover rounded-lg border border-blue-200 cursor-pointer hover:opacity-80 transition-opacity ocr-image"
+                                 data-src="{{ url_for('static', filename=item.OcrImage) }}"
+                                 title="点击查看OCR原图">
+                            <div class="text-xs text-blue-600 mt-1">OCR原图</div>
+                        {% else %}
+                            <span class="text-xs text-gray-400">无OCR图</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm">
+                        <a href="/detail/{{ item.Type }}/{{ item.ID }}" target="_blank" class="text-teal-600 hover:text-teal-900 font-medium inline-flex items-center gap-1">
+                            <i class="fas fa-external-link-alt text-xs"></i>
+                            查看内容
+                        </a>
+                        <!-- 快速预览按钮 -->
+                        <button onclick="quickPreview('{{ item.Type }}', '{{ item.ID }}')" 
+                                class="ml-2 text-gray-500 hover:text-teal-600 text-sm">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        <form method="POST" action="/audit/approve/{{ item.Type }}/{{ item.ID }}" style="display:inline" onsubmit="return confirm('确定要通过这条数据吗？');">
+                            <button type="submit" class="text-green-600 hover:text-green-900 mr-4 inline-flex items-center gap-1 bg-transparent border-0 cursor-pointer p-0">
+                                <i class="fas fa-check"></i> 通过
+                            </button>
+                        </form>
+                        <form method="POST" action="/audit/reject/{{ item.Type }}/{{ item.ID }}" style="display:inline" onsubmit="return confirm('确定要驳回这条数据吗？\n驳回后学生可以重新提交。');">
+                            <button type="submit" class="text-red-600 hover:text-red-900 inline-flex items-center gap-1 bg-transparent border-0 cursor-pointer p-0">
+                                <i class="fas fa-times"></i> 驳回
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% endif %}
+
+    <!-- 图片预览模态框（始终渲染，供所有审核区块的图片放大预览使用） -->
+    <div id="imageModal" class="fixed inset-0 bg-black bg-opacity-75 hidden z-50 flex items-center justify-center" onclick="hideModal()">
+        <div class="relative max-w-full max-h-screen p-4">
+            <img id="modalImage" src="" class="max-w-full max-h-screen object-contain rounded-lg" alt="预览图片">
+            <button class="absolute top-2 right-2 text-white bg-black bg-opacity-50 hover:bg-opacity-70 rounded-full w-10 h-10 flex items-center justify-center text-2xl" onclick="hideModal()">×</button>
+            <div class="absolute bottom-2 left-2 text-white bg-black bg-opacity-50 px-3 py-1 rounded-lg text-sm" id="modalCaption"></div>
+        </div>
+    </div>
+
+    <!-- 快速预览抽屉 -->
+    <div id="previewDrawer" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-end justify-center" onclick="hidePreview()">
+        <div class="bg-white rounded-t-2xl w-full max-w-full max-h-[80vh] overflow-y-auto p-6" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-900">标本详情预览</h3>
+                <button onclick="hidePreview()" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+            <div id="previewContent" class="space-y-4">
+                <!-- 预览内容将通过JS加载 -->
+                <div class="text-center py-8">
+                    <i class="fas fa-spinner fa-spin text-3xl text-teal-600"></i>
+                    <p class="mt-2 text-gray-500">加载中...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 待审视频区域 -->
+    {% if pending_videos %}
+    <div class="mt-8">
+        <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <i class="fas fa-video text-teal-600"></i>
+            待审核科普视频
+            <span class="text-sm font-normal text-gray-500">（学生提交，需审核后发布）</span>
+        </h2>
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">类型</th>
+                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">视频标题</th>
+                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">提交人</th>
+                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">封面</th>
+                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">详情</th>
+                        <th class="px-6 py-4 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for v in pending_videos %}
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-purple-100 text-purple-800">科普视频</span>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="text-sm font-bold text-gray-900">{{ v.Name }}</div>
+                            <div class="text-xs text-gray-500 mt-1">{{ v.description|truncate(60) if v.description else '' }}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {{ v.Submitter or '未知用户' }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            {% if v.SpecimenImage %}
+                            <img src="{{ url_for('static', filename=v.SpecimenImage) }}" 
+                                 class="w-16 h-16 object-cover rounded-lg border border-gray-200 cursor-pointer hover:opacity-80 transition-opacity specimen-image"
+                                 data-src="{{ url_for('static', filename=v.SpecimenImage) }}"
+                                 title="点击查看大图">
+                            {% else %}
+                            <span class="text-xs text-gray-400">无封面</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                            <a href="/science/{{ v.ID }}" target="_blank" class="text-teal-600 hover:text-teal-900 font-medium inline-flex items-center gap-1">
+                                <i class="fas fa-external-link-alt text-xs"></i>
+                                查看
+                            </a>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <form method="POST" action="/science/video/audit/approve/{{ v.ID }}" style="display:inline" onsubmit="return confirm('确定要通过这个视频吗？');">
+                                <button type="submit" class="text-green-600 hover:text-green-900 mr-4 inline-flex items-center gap-1 bg-transparent border-0 cursor-pointer p-0">
+                                    <i class="fas fa-check"></i> 通过
+                                </button>
+                            </form>
+                            <form method="POST" action="/science/video/audit/reject/{{ v.ID }}" style="display:inline" onsubmit="return confirm('确定要驳回这个视频吗？');">
+                                <button type="submit" class="text-red-600 hover:text-red-900 inline-flex items-center gap-1 bg-transparent border-0 cursor-pointer p-0">
+                                    <i class="fas fa-times"></i> 驳回
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- 待审标本附加照片 -->
+    {% if pending_photos %}
+    <div class="mt-8">
+        <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <i class="fas fa-images text-teal-600"></i>
+            待审核标本照片
+            <span class="text-sm font-normal text-gray-500">（学生上传的附加照片）</span>
+        </h2>
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">标本</th>
+                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">照片预览</th>
+                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">说明</th>
+                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">提交人</th>
+                        <th class="px-6 py-4 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for p in pending_photos %}
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                            <span class="font-mono text-gray-600">{{ p.specimen_type }}/{{ p.specimen_id }}</span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <img src="{{ url_for('static', filename=p.image_path) }}"
+                                 class="w-16 h-16 object-cover rounded-lg border border-gray-200 cursor-pointer hover:opacity-80 specimen-image"
+                                 data-src="{{ url_for('static', filename=p.image_path) }}">
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-500">
+                            {{ p.caption or '-' }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {{ p.submitter_name or '未知' }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <form method="POST" action="/audit/media/approve/photo/{{ p.id }}" style="display:inline">
+                                <button type="submit" class="text-green-600 hover:text-green-900 mr-3 bg-transparent border-0 cursor-pointer p-0">通过</button>
+                            </form>
+                            <form method="POST" action="/audit/media/reject/photo/{{ p.id }}" style="display:inline">
+                                <button type="submit" class="text-red-600 hover:text-red-900 bg-transparent border-0 cursor-pointer p-0">驳回</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- 待审标本视频 -->
+    {% if pending_specimen_videos %}
+    <div class="mt-8">
+        <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <i class="fas fa-film text-teal-600"></i>
+            待审核标本视频
+            <span class="text-sm font-normal text-gray-500">（学生上传的附加视频）</span>
+        </h2>
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">标本</th>
+                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">标题</th>
+                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">封面</th>
+                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">提交人</th>
+                        <th class="px-6 py-4 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for sv in pending_specimen_videos %}
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                            <span class="font-mono text-gray-600">{{ sv.specimen_type }}/{{ sv.specimen_id }}</span>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-900">
+                            {{ sv.title or '未命名视频' }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            {% if sv.cover_image %}
+                            <img src="{{ url_for('static', filename=sv.cover_image) }}"
+                                 class="w-16 h-16 object-cover rounded-lg border border-gray-200">
+                            {% else %}
+                            <span class="text-xs text-gray-400">无封面</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {{ sv.submitter_name or '未知' }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <form method="POST" action="/audit/media/approve/video/{{ sv.id }}" style="display:inline">
+                                <button type="submit" class="text-green-600 hover:text-green-900 mr-3 bg-transparent border-0 cursor-pointer p-0">通过</button>
+                            </form>
+                            <form method="POST" action="/audit/media/reject/video/{{ sv.id }}" style="display:inline">
+                                <button type="submit" class="text-red-600 hover:text-red-900 bg-transparent border-0 cursor-pointer p-0">驳回</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- 待审红军本草媒体 -->
+    {% if pending_redarmy_media %}
+    <div class="mt-8">
+        <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <i class="fas fa-leaf text-red-600"></i>
+            待审核红军本草标本照片/视频
+            <span class="text-sm font-normal text-gray-500">（详情页上传，需审核后展示）</span>
+        </h2>
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">植物</th>
+                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">类型</th>
+                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">说明/预览</th>
+                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">提交人</th>
+                        <th class="px-6 py-4 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for rm in pending_redarmy_media %}
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                            <span class="font-medium text-gray-900">{{ rm.plant_name or rm.plant_key }}</span>
+                            <span class="text-xs text-gray-400 block">{{ rm.plant_key }}</span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium {{ 'bg-blue-50 text-blue-600' if rm.media_type == 'video' else 'bg-purple-50 text-purple-600' }}">
+                                <i class="fas {{ 'fa-video mr-1' if rm.media_type == 'video' else 'fa-image mr-1' }}"></i>{{ '视频' if rm.media_type == 'video' else '照片' }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-500">
+                            {% if rm.media_type == 'photo' and rm.file_path %}
+                            <img src="{{ url_for('static', filename=rm.file_path) }}" class="w-24 h-16 object-cover rounded-lg border border-gray-200 specimen-image" data-src="{{ url_for('static', filename=rm.file_path) }}">
+                            {% elif rm.media_type == 'video' %}
+                                {% if rm.cover_image %}
+                                <img src="{{ url_for('static', filename=rm.cover_image) }}" class="w-24 h-16 object-cover rounded-lg border border-gray-200 specimen-image" data-src="{{ url_for('static', filename=rm.cover_image) }}">
+                                {% elif rm.external_url %}
+                                <a href="{{ rm.external_url }}" target="_blank" class="text-blue-600 hover:underline">外部链接 ↗</a>
+                                {% elif rm.file_path %}
+                                <span class="text-xs text-gray-400">{{ rm.file_path }}</span>
+                                {% endif %}
+                                <span class="block text-xs text-gray-400 mt-1">{{ rm.caption or '' }}</span>
+                            {% else %}
+                            <span>{{ rm.caption or '-' }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {{ rm.submitter_name or '未知' }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <form method="POST" action="/audit/redarmy-media/approve/{{ rm.id }}" style="display:inline">
+                                <button type="submit" class="text-green-600 hover:text-green-900 mr-3 bg-transparent border-0 cursor-pointer p-0">通过</button>
+                            </form>
+                            <form method="POST" action="/audit/redarmy-media/reject/{{ rm.id }}" style="display:inline">
+                                <button type="submit" class="text-red-600 hover:text-red-900 bg-transparent border-0 cursor-pointer p-0">驳回</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- 待审红军本草植物照片（redarmy_plant_photos） -->
+    {% if pending_redarmy_plant_photos %}
+    <div class="mt-8">
+        <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <i class="fas fa-leaf text-emerald-600"></i>
+            待审核红军本草植物照片
+            <span class="text-sm font-normal text-gray-500">（教师/学生上传，需审核后展示）</span>
+        </h2>
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">植物</th>
+                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">照片预览</th>
+                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">提交人</th>
+                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">提交时间</th>
+                        <th class="px-6 py-4 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for p in pending_redarmy_plant_photos %}
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                            <span class="font-medium text-gray-900">{{ p.story_title or '未知植物' }}</span>
+                            <span class="text-xs text-gray-400 block">照片ID #{{ p.id }}</span>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-500">
+                            {% if p.image_path %}
+                            <img src="{{ url_for('static', filename=p.image_path) }}" class="w-24 h-16 object-cover rounded-lg border border-gray-200 specimen-image" data-src="{{ url_for('static', filename=p.image_path) }}">
+                            {% else %}
+                            <span>-</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {{ p.submitter_name or '未知' }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {% if p.created_at %}{{ p.created_at.strftime('%Y-%m-%d %H:%M') }}{% else %}-{% endif %}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <form method="POST" action="/audit/redarmy-plant-photo/approve/{{ p.id }}" style="display:inline">
+                                <button type="submit" class="text-green-600 hover:text-green-900 mr-3 bg-transparent border-0 cursor-pointer p-0">通过</button>
+                            </form>
+                            <form method="POST" action="/audit/redarmy-plant-photo/reject/{{ p.id }}" style="display:inline">
+                                <button type="submit" class="text-red-600 hover:text-red-900 bg-transparent border-0 cursor-pointer p-0">驳回</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- 待审轮播图 -->
+    {% if pending_banners %}
+    <div class="mt-8">
+        <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <i class="fas fa-sliders-h text-teal-600"></i>
+            待审核轮播图
+            <span class="text-sm font-normal text-gray-500">（学生提交，需审核后展示）</span>
+        </h2>
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">标题</th>
+                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">图片预览</th>
+                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">提交人</th>
+                        <th class="px-6 py-4 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for b in pending_banners %}
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                            {{ b.title or '未命名' }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <img src="{{ url_for('static', filename=b.image_path) }}"
+                                 class="w-24 h-16 object-cover rounded-lg border border-gray-200 cursor-pointer hover:opacity-80 specimen-image"
+                                 data-src="{{ url_for('static', filename=b.image_path) }}">
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {{ b.submitter_name or '未知' }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <form method="POST" action="/audit/banner/approve/{{ b.id }}" style="display:inline">
+                                <button type="submit" class="text-green-600 hover:text-green-900 mr-3 bg-transparent border-0 cursor-pointer p-0">通过</button>
+                            </form>
+                            <form method="POST" action="/audit/banner/reject/{{ b.id }}" style="display:inline" onsubmit="return confirm('确定要驳回这个轮播图吗？');">
+                                <button type="submit" class="text-red-600 hover:text-red-900 bg-transparent border-0 cursor-pointer p-0">驳回</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- 待审核商品 -->
+    {% if pending_products %}
+    <div class="mt-8">
+        <h2 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <i class="fas fa-box-open text-teal-600"></i>
+            待审核商品
+            <span class="text-sm font-normal text-gray-500">（学生提交，需审核后上架）</span>
+        </h2>
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">分类</th>
+                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">商品名</th>
+                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">价格</th>
+                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">图片</th>
+                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">提交人</th>
+                        <th class="px-6 py-4 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">详情</th>
+                        <th class="px-6 py-4 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for pd in pending_products %}
+                    <tr class="hover:bg-gray-50 transition-colors">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-amber-100 text-amber-800">
+                                {{ {'product': '土特产', 'creative': '文创·香包', 'plant': '濒危药用植物', 'specimen': '标本资源'}.get(pd.category, '商品') }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-bold text-gray-900">{{ pd.Name }}</div>
+                            <div class="text-xs text-gray-500 font-mono">ID #{{ pd.ID }}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">¥{{ pd.price or '0.00' }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            {% if pd.SpecimenImage %}
+                            <img src="{{ url_for('static', filename=pd.SpecimenImage) }}"
+                                 class="w-16 h-16 object-cover rounded-lg border border-gray-200 cursor-pointer hover:opacity-80 specimen-image"
+                                 data-src="{{ url_for('static', filename=pd.SpecimenImage) }}">
+                            {% else %}
+                            <span class="text-xs text-gray-400">无图片</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ pd.Submitter or '未知' }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                            <a href="/self/developed/{{ pd.ID }}" target="_blank" class="text-teal-600 hover:text-teal-900 font-medium inline-flex items-center gap-1">
+                                <i class="fas fa-external-link-alt text-xs"></i>查看
+                            </a>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                            <form method="POST" action="/self/admin/audit/approve/{{ pd.ID }}" style="display:inline" onsubmit="return confirm('确定要通过这个商品并上架吗？');">
+                                <button type="submit" class="text-green-600 hover:text-green-900 mr-3 bg-transparent border-0 cursor-pointer p-0">通过</button>
+                            </form>
+                            <form method="POST" action="/self/admin/audit/reject/{{ pd.ID }}" style="display:inline" onsubmit="return confirm('确定要驳回这个商品吗？');">
+                                <button type="submit" class="text-red-600 hover:text-red-900 bg-transparent border-0 cursor-pointer p-0">驳回</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if not items and not pending_videos and not pending_photos and not pending_specimen_videos and not pending_banners and not pending_redarmy_media and not pending_redarmy_plant_photos and not pending_products %}
+    <div class="text-center py-20 bg-white rounded-xl border border-dashed border-gray-300">
+        <div class="inline-block p-4 rounded-full bg-green-50 mb-4">
+            <i class="fas fa-check-circle text-4xl text-green-500"></i>
+        </div>
+        <p class="text-gray-500 text-lg">太棒了！所有待办任务已全部处理完毕。</p>
+        <p class="text-sm text-gray-400 mt-2">暂无待审核的标本数据</p>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+// 审核操作 POST 提交（防止 CSRF）
+function auditPost(action, type, id) {
+    var form = document.createElement('form');
+    form.method = 'POST';
+    form.action = '/audit/' + action + '/' + type + '/' + id;
+    document.body.appendChild(form);
+    form.submit();
+}
+
+// 使用事件委托处理图片点击
+document.addEventListener('DOMContentLoaded', function() {
+    // 标本图片点击
+    document.querySelectorAll('.specimen-image, .ocr-image').forEach(img => {
+        img.addEventListener('click', function() {
+            showImageModal(this.dataset.src);
+        });
+    });
+});
+
+// 显示图片预览模态框
+function showImageModal(src) {
+    const img = document.getElementById('modalImage');
+    const cap = document.getElementById('modalCaption');
+    const modal = document.getElementById('imageModal');
+    if (!img || !modal) return;
+    if (cap) cap.textContent = src.split('/').pop(); // 显示文件名
+    img.src = src;
+    modal.classList.remove('hidden');
+}
+
+// 隐藏图片预览模态框
+function hideModal() {
+    document.getElementById('imageModal')?.classList.add('hidden');
+}
+
+// 快速预览标本详情
+function quickPreview(type, id) {
+    const drawer = document.getElementById('previewDrawer');
+    const content = document.getElementById('previewContent');
+    
+    // 显示加载中
+    content.innerHTML = '<div class="text-center py-8"><i class="fas fa-spinner fa-spin text-3xl text-teal-600"></i><p class="mt-2 text-gray-500">加载中...</p></div>';
+    drawer.classList.remove('hidden');
+    
+    // 加载详情
+    fetch(`/api/preview/${type}/${id}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                displayPreview(data.data);
+            } else {
+                content.innerHTML = '<div class="text-center py-8 text-red-500">加载失败</div>';
+            }
+        })
+        .catch(error => {
+            console.error('预览加载失败:', error);
+            content.innerHTML = '<div class="text-center py-8 text-red-500">网络错误</div>';
+        });
+}
+
+// 显示预览内容
+function displayPreview(item) {
+    const content = document.getElementById('previewContent');
+    
+    let html = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- 左侧图片区域 -->
+            <div class="space-y-4">
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <h4 class="font-medium text-gray-700 mb-3">标本图片</h4>
+                    ${item.SpecimenImage ? 
+                        `<img src="/static/${item.SpecimenImage}" class="w-full h-48 object-cover rounded-lg cursor-pointer specimen-preview" data-src="/static/${item.SpecimenImage}">` : 
+                        '<p class="text-gray-400 text-center py-8">无标本图片</p>'
+                    }
+                </div>
+                
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <h4 class="font-medium text-gray-700 mb-3">OCR原图</h4>
+                    ${item.OcrImage ? 
+                        `<img src="/static/${item.OcrImage}" class="w-full h-48 object-cover rounded-lg cursor-pointer ocr-preview" data-src="/static/${item.OcrImage}">` : 
+                        '<p class="text-gray-400 text-center py-8">无OCR原图</p>'
+                    }
+                </div>
+            </div>
+            
+            <!-- 右侧信息区域 -->
+            <div class="space-y-4">
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <h4 class="font-medium text-gray-700 mb-3">基本信息</h4>
+                    <table class="w-full text-sm">
+                        <tr class="border-b border-gray-200">
+                            <td class="py-2 text-gray-500">名称</td>
+                            <td class="py-2 font-medium">${item.Name || ''}</td>
+                        </tr>
+                        <tr class="border-b border-gray-200">
+                            <td class="py-2 text-gray-500">编号</td>
+                            <td class="py-2 font-mono">${item.ID || ''}</td>
+                        </tr>
+                        <tr class="border-b border-gray-200">
+                            <td class="py-2 text-gray-500">类型</td>
+                            <td class="py-2">${item.TypeLabel || ''}</td>
+                        </tr>
+                        <tr class="border-b border-gray-200">
+                            <td class="py-2 text-gray-500">提交人</td>
+                            <td class="py-2">${item.Submitter || ''}</td>
+                        </tr>
+                        <tr>
+                            <td class="py-2 text-gray-500">提交时间</td>
+                            <td class="py-2">${item.SubmitTime || ''}</td>
+                        </tr>
+                    </table>
+                </div>
+                
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <h4 class="font-medium text-gray-700 mb-3">详细信息</h4>
+                    <div class="text-sm text-gray-600">
+                        ${item.Details || '暂无详细信息'}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-gray-200">
+            <button onclick="if(confirm('确定要通过这条数据吗？')){auditPost('approve',item.Type,item.ID)}"
+               class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors cursor-pointer">
+                <i class="fas fa-check mr-2"></i>通过
+            </button>
+            <button onclick="if(confirm('确定要驳回这条数据吗？')){auditPost('reject',item.Type,item.ID)}"
+               class="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors cursor-pointer">
+                <i class="fas fa-times mr-2"></i>驳回
+            </button>
+            <button onclick="hidePreview()"
+                    class="px-6 py-2 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition-colors">
+                关闭
+            </button>
+        </div>
+    `;
+    
+    content.innerHTML = html;
+    
+    // 为预览中的图片添加点击事件
+    document.querySelectorAll('.specimen-preview, .ocr-preview').forEach(img => {
+        img.addEventListener('click', function() {
+            showImageModal(this.dataset.src);
+        });
+    });
+}
+
+// 隐藏预览抽屉
+function hidePreview() {
+    document.getElementById('previewDrawer')?.classList.add('hidden');
+}
+
+// 键盘快捷键
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        hideModal();
+        hidePreview();
+    }
+});
+
+// 点击模态框背景关闭
+document.getElementById('imageModal')?.addEventListener('click', function(e) {
+    if (e.target === this) {
+        hideModal();
+    }
+});
+</script>
+
+<style>
+/* 自定义滚动条 */
+#previewDrawer .overflow-y-auto::-webkit-scrollbar {
+    width: 6px;
+}
+#previewDrawer .overflow-y-auto::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 3px;
+}
+#previewDrawer .overflow-y-auto::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 3px;
+}
+</style>
+{% endblock %}

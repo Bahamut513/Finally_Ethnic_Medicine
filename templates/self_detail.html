@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}{{ medicine.name }} - 土特产·文创{% endblock %}
+{% block content %}
+<div class="bg-gray-50 min-h-screen">
+    <div class="bg-white border-b">
+        <div class="max-w-full mx-auto px-4 py-3 text-sm text-gray-500">
+            <a href="/self/developed" class="hover:text-teal-600">土特产·文创</a> <i class="fas fa-chevron-right text-xs mx-2"></i> <span class="text-gray-900">{{ medicine.name }}</span>
+        </div>
+    </div>
+    <div class="max-w-full mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-1">
+                {% if medicine.image_path %}
+                <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+                    <img src="{{ url_for('static', filename=medicine.image_path) }}" alt="{{ medicine.name }}" class="w-full h-64 object-cover">
+                </div>
+                {% else %}
+                <div class="bg-gradient-to-br from-teal-100 to-emerald-100 rounded-xl shadow-sm border h-64 flex items-center justify-center">
+                    <i class="fas fa-pills text-6xl text-teal-300"></i>
+                </div>
+                {% endif %}
+                {% if medicine.is_available %}
+                <div class="mt-4 bg-green-50 border border-green-200 rounded-xl p-4 text-center">
+                    <i class="fas fa-check-circle text-green-600 text-xl mb-1"></i>
+                    <p class="text-sm font-medium text-green-700">该商品可购买</p>
+                    {% if medicine.price and medicine.price > 0 %}
+                    <p class="text-2xl font-bold text-red-600 mt-1">¥{{ '%.2f' % medicine.price }}</p>
+                    {% endif %}
+                    <a href="/self/order/{{ medicine.id }}" class="mt-3 inline-block w-full bg-teal-600 text-white py-2.5 rounded-lg hover:bg-teal-700 font-medium text-sm shadow-md">
+                        <i class="fas fa-shopping-cart mr-1"></i> 立即购买
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            <div class="lg:col-span-2 space-y-5">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900">{{ medicine.name }}</h1>
+                </div>
+                {% if medicine.ingredients %}
+                <div class="bg-white rounded-xl shadow-sm border p-5">
+                    <h3 class="font-bold text-gray-800 mb-2 flex items-center gap-2"><i class="fas fa-flask text-teal-600 text-sm"></i> 成份</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">{{ medicine.ingredients_html | safe }}</p>
+                </div>
+                {% endif %}
+                {% if medicine.properties %}
+                <div class="bg-white rounded-xl shadow-sm border p-5">
+                    <h3 class="font-bold text-gray-800 mb-2 flex items-center gap-2"><i class="fas fa-box text-amber-600 text-sm"></i> 产品规格</h3>
+                    <p class="text-sm text-gray-600">{{ medicine.properties }}</p>
+                </div>
+                {% endif %}
+                {% if medicine.functions %}
+                <div class="bg-white rounded-xl shadow-sm border p-5">
+                    <h3 class="font-bold text-gray-800 mb-2 flex items-center gap-2"><i class="fas fa-star text-amber-500 text-sm"></i> 产品特色</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">{{ medicine.functions }}</p>
+                </div>
+                {% endif %}
+                {% if medicine.specifications %}
+                <div class="bg-white rounded-xl shadow-sm border p-5">
+                    <h3 class="font-bold text-gray-800 mb-2 flex items-center gap-2"><i class="fas fa-weight-scale text-teal-600 text-sm"></i> 包装规格</h3>
+                    <p class="text-sm text-gray-600">{{ medicine.specifications }}</p>
+                </div>
+                {% endif %}
+                {% if medicine.usage_dosage %}
+                <div class="bg-white rounded-xl shadow-sm border p-5">
+                    <h3 class="font-bold text-gray-800 mb-2 flex items-center gap-2"><i class="fas fa-map-marker-alt text-emerald-600 text-sm"></i> 产地来源</h3>
+                    <p class="text-sm text-gray-600 leading-relaxed">{{ medicine.usage_dosage }}</p>
+                </div>
+                {% endif %}
+                {% if medicine.adverse_reactions or medicine.contraindications or medicine.precautions %}
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {% if medicine.adverse_reactions %}
+                    <div class="bg-gray-50 border border-gray-200 rounded-xl p-4">
+                        <h4 class="font-bold text-gray-800 text-sm mb-1"><i class="fas fa-box"></i> 包装方式</h4>
+                        <p class="text-xs text-gray-600">{{ medicine.adverse_reactions }}</p>
+                    </div>
+                    {% endif %}
+                    {% if medicine.contraindications %}
+                    <div class="bg-gray-50 border border-gray-200 rounded-xl p-4">
+                        <h4 class="font-bold text-gray-800 text-sm mb-1"><i class="fas fa-truck"></i> 配送说明</h4>
+                        <p class="text-xs text-gray-600">{{ medicine.contraindications }}</p>
+                    </div>
+                    {% endif %}
+                    {% if medicine.precautions %}
+                    <div class="bg-gray-50 border border-gray-200 rounded-xl p-4">
+                        <h4 class="font-bold text-gray-800 text-sm mb-1"><i class="fas fa-info-circle"></i> 保存提示</h4>
+                        <p class="text-xs text-gray-600">{{ medicine.precautions }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+                <a href="/self/developed" class="block text-center py-3 bg-gray-100 rounded-xl hover:bg-gray-200 text-sm text-gray-600">返回列表</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>账号注册 - 数智高原本草系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/tailwind.css') }}">
+    <link href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+</head>
+<body class="bg-gray-50 min-h-screen flex items-center justify-center">
+
+    <div class="flex w-full max-w-full bg-white rounded-2xl shadow-2xl overflow-hidden m-4 h-[650px]">
+        
+        <div class="w-full md:w-1/2 relative order-2 md:order-1 mt-4 md:mt-0 h-40 md:h-auto">
+            <img src="https://images.unsplash.com/photo-1545529468-42764ef8c85f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1080&q=80" 
+                 alt="药材" 
+                 class="absolute inset-0 w-full h-full object-cover">
+            <div class="absolute inset-0 bg-teal-900/40 mix-blend-multiply"></div>
+            <div class="absolute bottom-10 left-10 text-white z-10">
+                <h2 class="text-3xl font-bold mb-2">加入我们</h2>
+                <p class="text-teal-100">共同构建民族医药数字图谱</p>
+            </div>
+        </div>
+
+        <div class="w-full md:w-1/2 p-8 md:p-12 flex flex-col justify-center relative overflow-y-auto">
+            
+            <a href="/" class="absolute top-6 right-6 text-gray-400 hover:text-teal-600 transition-colors">
+                <i class="fas fa-times text-xl"></i>
+            </a>
+
+            <div class="text-center mt-16 mb-8">
+                <h1 class="text-2xl font-bold text-gray-900">创建新账号</h1>
+            </div>
+
+            <form action="/register" method="POST" class="space-y-5">
+                
+                {% with messages = get_flashed_messages() %}
+                  {% if messages %}
+                    <div class="bg-red-50 text-red-500 text-sm p-3 rounded-lg text-center border border-red-100">
+                      {{ messages[0] }}
+                    </div>
+                  {% endif %}
+                {% endwith %}
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">工号 / 学号</label>
+                    <input type="text" name="username" required 
+                           class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all"
+                           placeholder="例如：2023001">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">真实姓名</label>
+                    <input type="text" name="real_name" required 
+                           class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all"
+                           placeholder="请填写您的真实姓名">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">设置密码</label>
+                    <input type="password" name="password" required 
+                           class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all"
+                           placeholder="至少10位，含大小写字母、数字和特殊字符" autocomplete="new-password">
+                    <div class="mt-2">
+                        <div class="password-meter"><div id="password-meter-bar" class="password-meter-bar"></div></div>
+                        <div id="password-strength-text" class="password-help">建议使用大小写字母、数字和特殊字符组合</div>
+                        <div class="password-rules">
+                            <span id="rule-length" class="password-rule"><i class="fas fa-circle"></i> 至少10位</span>
+                            <span id="rule-lower" class="password-rule"><i class="fas fa-circle"></i> 小写字母</span>
+                            <span id="rule-upper" class="password-rule"><i class="fas fa-circle"></i> 大写字母</span>
+                            <span id="rule-number" class="password-rule"><i class="fas fa-circle"></i> 数字</span>
+                            <span id="rule-special" class="password-rule"><i class="fas fa-circle"></i> 特殊字符</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">确认密码</label>
+                    <input type="password" name="confirm_password" required autocomplete="new-password" 
+                           class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all"
+                           placeholder="再次输入密码">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">注册身份</label>
+                    <select name="role" required
+                            class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all appearance-none"
+                            style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%239CA3AF%22 stroke-width=%222%22%3E%3Cpath d=%22M6 9l6 6 6-6%22/%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 1.25rem;">
+                        <option value="" disabled selected>请选择身份</option>
+                        <option value="Student">学生</option>
+                        <option value="Teacher">老师</option>
+                    </select>
+                </div>
+
+                <div id="invite-code-field" class="hidden">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">教师邀请码 <span class="text-red-500">*</span></label>
+                    <input type="text" name="invite_code" placeholder="注册教师身份需填写邀请码"
+                           class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg focus:outline-none focus:border-teal-500 focus:ring-1 focus:ring-teal-500 transition-all">
+                </div>
+
+                <button type="submit"
+                        class="w-full bg-teal-600 text-white py-3 rounded-xl font-medium hover:bg-teal-700 transition-colors shadow-lg shadow-teal-500/30">
+                    立即注册
+                </button>
+            </form>
+
+            <div class="mt-6 text-center text-sm">
+                <span class="text-gray-500">已有账号？</span>
+                <a href="/login" class="text-teal-600 font-medium hover:underline">去登录</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 页面加载后自动清空表单缓存内容
+        document.querySelector('form')?.reset();
+    </script>
+    <script>
+        // 选择教师身份时显示邀请码输入框
+        (function () {
+            const roleSel = document.querySelector('select[name="role"]');
+            const codeField = document.getElementById('invite-code-field');
+            const codeInput = document.querySelector('input[name="invite_code"]');
+            if (!roleSel || !codeField) return;
+            function toggle() {
+                const isTeacher = roleSel.value === 'Teacher';
+                codeField.classList.toggle('hidden', !isTeacher);
+                if (codeInput) codeInput.required = isTeacher;
+            }
+            roleSel.addEventListener('change', toggle);
+            toggle();
+        })();
+    </script>
+<script>
+(function(){
+  const input=document.querySelector('input[name="password"]');
+  if(!input) return;
+  const bar=document.getElementById('password-meter-bar'), text=document.getElementById('password-strength-text');
+  const checks=[
+    ['rule-length',v=>v.length>=10],['rule-lower',v=>/[a-z]/.test(v)],
+    ['rule-upper',v=>/[A-Z]/.test(v)],['rule-number',v=>/[0-9]/.test(v)],
+    ['rule-special',v=>/[^A-Za-z0-9]/.test(v)]
+  ];
+  input.addEventListener('input',function(){
+    const v=this.value; let score=0;
+    checks.forEach(([id,fn])=>{const el=document.getElementById(id); const ok=fn(v); if(ok)score++; el.classList.toggle('ok',ok); el.querySelector('i').className=ok?'fas fa-check-circle':'fas fa-circle';});
+    const pct=score*20; bar.style.width=pct+'%';
+    text.textContent=score<3?'较弱：继续增加字符种类':score<5?'中等：再补充一种字符类型':'较强：可以使用';
+  });
+})();
+</script>
+</body>
+</html>

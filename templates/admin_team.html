@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block title %}团队管理 - 管理员{% endblock %}
+
+{% block content %}
+<div class="max-w-full mx-auto py-10 px-4">
+    
+    <div class="flex justify-between items-center mb-8">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">团队管理</h1>
+            <p class="text-gray-500 mt-1">管理团队成员信息，将展示在「团队介绍」页面</p>
+        </div>
+    </div>
+
+
+    <!-- 添加成员 -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-8">
+        <h3 class="font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <i class="fas fa-user-plus text-teal-600"></i>
+            添加成员
+        </h3>
+        <form method="POST" action="/admin/team/add" enctype="multipart/form-data" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <input type="text" name="name" required placeholder="姓名 *" class="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                <input type="text" name="role" placeholder="角色（如：指导教师）" class="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                <input type="text" name="title" placeholder="头衔（如：教授）" class="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                <input type="number" name="sort_order" placeholder="排序" class="px-3 py-2 border border-gray-300 rounded-lg text-sm">
+            </div>
+            <div>
+                <label class="text-xs text-gray-500 mb-1 block">头像（选填）</label>
+                <input type="file" name="avatar" accept="image/png,image/jpeg,image/gif" class="text-sm text-gray-500 file:bg-teal-600 file:text-white file:px-3 file:py-1.5 file:rounded-lg file:border-0">
+            </div>
+            <div>
+                <textarea name="bio" rows="2" placeholder="个人简介" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"></textarea>
+            </div>
+            <div class="text-center">
+                <button type="submit" class="bg-teal-600 text-white px-6 py-2 rounded-lg hover:bg-teal-700 text-sm">
+                    <i class="fas fa-plus mr-1"></i> 添加成员
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- 成员列表 -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">排序</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">姓名</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">角色</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">头衔</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">简介</th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">操作</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+                {% for m in members %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 text-sm text-gray-500">{{ m.sort_order }}</td>
+                    <td class="px-6 py-4 text-sm font-bold text-gray-900">{{ m.name }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-700">{{ m.role }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-500">{{ m.title or '--' }}</td>
+                    <td class="px-6 py-4 text-sm text-gray-500 max-w-xs truncate">{{ m.bio or '--' }}</td>
+                    <td class="px-6 py-4 text-right text-sm space-x-2">
+                        <button onclick="editMember({{ m.id }}, '{{ m.name|e }}', '{{ m.role|e }}', '{{ m.title|e }}', '{{ m.bio|e }}', {{ m.sort_order }}, '{{ m.avatar or '' }}')"
+                                class="text-teal-600 hover:text-teal-800">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <form method="POST" action="/admin/team/delete/{{ m.id }}" style="display:inline" onsubmit="return confirm('确定删除「{{ m.name }}」吗？');">
+                            <button type="submit" class="text-red-500 hover:text-red-700 ml-2">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 编辑弹窗 -->
+    <div id="editModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center" onclick="if(event.target===this)closeEdit()">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg mx-4 p-6" onclick="event.stopPropagation()">
+            <h3 class="font-bold text-gray-900 text-lg mb-4">编辑成员信息</h3>
+            <form method="POST" action="" id="editForm" enctype="multipart/form-data" class="space-y-4">
+                <input type="text" name="name" id="edit_name" required placeholder="姓名 *" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                <input type="text" name="role" id="edit_role" placeholder="角色" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                <input type="text" name="title" id="edit_title" placeholder="头衔" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                <input type="number" name="sort_order" id="edit_sort" placeholder="排序" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm">
+                <div class="flex items-center gap-4">
+                <img id="edit_avatar_preview" src="" class="w-16 h-16 rounded-full object-cover border-2 border-gray-200" style="display:none;">
+                <div class="flex-1">
+                    <label class="text-xs text-gray-500 mb-1 block">头像（选填，留空不修改）</label>
+                    <input type="file" name="avatar" accept="image/png,image/jpeg,image/gif" class="w-full text-sm text-gray-500 file:bg-teal-600 file:text-white file:px-3 file:py-1.5 file:rounded-lg file:border-0">
+                </div>
+            </div>
+                <textarea name="bio" id="edit_bio" rows="3" placeholder="个人简介" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"></textarea>
+                <div class="flex gap-3 pt-2">
+                    <button type="submit" class="bg-teal-600 text-white px-4 py-1.5 rounded-lg hover:bg-teal-700 text-sm">保存</button>
+                    <button type="button" onclick="closeEdit()" class="bg-gray-100 text-gray-600 px-4 py-1.5 rounded-lg hover:bg-gray-200 text-sm">取消</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function editMember(id, name, role, title, bio, sort, avatar) {
+    document.getElementById('editForm').action = '/admin/team/edit/' + id;
+    document.getElementById('edit_name').value = name;
+    document.getElementById('edit_role').value = role;
+    document.getElementById('edit_title').value = title;
+    document.getElementById('edit_bio').value = bio;
+    document.getElementById('edit_sort').value = sort;
+    var preview = document.getElementById('edit_avatar_preview');
+    if (avatar) {
+        preview.src = '/static/' + avatar;
+        preview.style.display = 'block';
+    } else {
+        preview.style.display = 'none';
+    }
+    document.getElementById('editModal').classList.remove('hidden');
+}
+function closeEdit() {
+    document.getElementById('editModal').classList.add('hidden');
+}
+</script>
+{% endblock %}

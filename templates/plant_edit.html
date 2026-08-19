@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+
+{% block title %}编辑植物 - {{ plant.ChineseName }} - 数智高原本草{% endblock %}
+
+{% block content %}
+<div class="max-w-full mx-auto py-10 px-4">
+    
+    <div class="mb-6">
+        <div class="flex items-center gap-2 text-sm text-gray-500 mb-2">
+            <a href="/science" class="hover:text-teal-600">科普视频</a>
+            <i class="fas fa-chevron-right text-xs"></i>
+            <a href="/science/plant/{{ plant.PlantID }}" class="hover:text-teal-600">{{ plant.ChineseName }}</a>
+            <i class="fas fa-chevron-right text-xs"></i>
+            <span class="text-gray-900">编辑</span>
+        </div>
+        <h1 class="text-2xl font-bold text-gray-900">编辑植物信息</h1>
+        <p class="text-gray-500 mt-1">修改植物的分类学信息</p>
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+        <form method="POST">
+            <div class="space-y-5">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">
+                        <i class="fas fa-font text-teal-500 mr-1"></i>
+                        中文名 <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text" name="chinese_name" required
+                           value="{{ plant.ChineseName }}"
+                           class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-colors text-sm">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">
+                        <i class="fas fa-leaf text-emerald-500 mr-1"></i>
+                        拉丁学名
+                    </label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" name="latin_name"
+                               value="{{ plant.LatinName or '' }}"
+                               placeholder="属名 + 种加词"
+                               class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors text-sm italic font-bold text-blue-700">
+                        <input type="text" name="latin_name_authority"
+                               value="{{ plant.LatinNameAuthority or '' }}"
+                               placeholder="命名人"
+                               class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-colors text-sm">
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">
+                            <i class="fas fa-sitemap text-blue-500 mr-1"></i>
+                            科
+                        </label>
+                        <input type="text" name="family"
+                               value="{{ plant.Family or '' }}"
+                               placeholder="例: 杜鹃花科"
+                               class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-colors text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">
+                            <i class="fas fa-tag text-purple-500 mr-1"></i>
+                            属
+                        </label>
+                        <input type="text" name="genus"
+                               value="{{ plant.Genus or '' }}"
+                               placeholder="例: 杜鹃属"
+                               class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-teal-500 transition-colors text-sm">
+                    </div>
+                </div>
+                
+                <!-- 功效编辑区域 -->
+                {% if materials %}
+                <div class="border-t border-gray-200 pt-5">
+                    <h3 class="text-base font-bold text-gray-900 mb-3 flex items-center gap-2">
+                        <i class="fas fa-mortar-pestle text-amber-500"></i>
+                        药材功效编辑
+                        <span class="text-xs font-normal text-gray-400">修改关联药材的功效描述</span>
+                    </h3>
+                    <div class="space-y-4">
+                        {% for m in materials %}
+                        <div class="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <h4 class="font-medium text-gray-800 text-sm flex items-center gap-1.5">
+                                    <i class="fas fa-leaf text-amber-500 text-xs"></i>
+                                    {{ m.MedicineName }}
+                                </h4>
+                                <span class="text-xs text-gray-400 font-mono">{{ m.MaterialID }}</span>
+                            </div>
+                            <input type="hidden" name="material_id_old[]" value="{{ m.MaterialID }}">
+                            <div class="flex gap-2 items-start mb-2">
+                                <div class="flex-1">
+                                    <label class="block text-xs font-medium text-gray-600 mb-1">药材编号</label>
+                                    <input type="text" name="material_id[]" value="{{ m.MaterialID }}"
+                                           class="w-full px-2 py-1 border border-amber-300 rounded text-sm font-mono focus:ring-1 focus:ring-amber-500">
+                                </div>
+                            </div>
+                            <label class="block text-xs font-medium text-gray-600 mb-1">功效</label>
+                            <textarea name="efficacy[]" rows="3"
+                                      class="w-full px-3 py-2 border border-amber-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-colors text-sm"
+                                      placeholder="输入药材功效描述">{{ m.Efficacy or '' }}</textarea>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- 当前信息卡片 -->
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <h3 class="text-sm font-bold text-gray-700 mb-2 flex items-center gap-1">
+                        <i class="fas fa-info-circle text-teal-500"></i>
+                        当前关联数据
+                    </h3>
+                    <div class="text-xs text-gray-500 space-y-1">
+                        {% if plant.herb_count is defined %}
+                        <p>腊叶标本: <span class="font-medium text-gray-700">{{ plant.herb_count }} 份</span></p>
+                        {% endif %}
+                        {% if plant.mat_count is defined %}
+                        <p>药材标本: <span class="font-medium text-gray-700">{{ plant.mat_count }} 种</span></p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex gap-3 mt-8 pt-4 border-t border-gray-100">
+                <button type="submit" class="flex-1 bg-teal-600 text-white py-2.5 rounded-lg hover:bg-teal-700 transition-colors font-medium text-sm">
+                    <i class="fas fa-save mr-1"></i> 保存修改
+                </button>
+                <a href="/science/plant/{{ plant.PlantID }}" 
+                   class="flex-1 bg-gray-100 text-gray-600 py-2.5 rounded-lg text-center hover:bg-gray-200 transition-colors text-sm font-medium">
+                    <i class="fas fa-times mr-1"></i> 取消
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

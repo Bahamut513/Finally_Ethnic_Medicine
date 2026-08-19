@@ -1,0 +1,362 @@
+{% extends 'base.html' %}
+
+{% block title %}科普视频 - 数智高原本草{% endblock %}
+
+{# 专区独立分页：每个专区各自翻页，每页 15 个（3 行 × 5 列） #}
+{% macro zone_pagination(zone, cur_page, total_pages, keyword) %}
+{% if total_pages > 1 %}
+<div class="flex justify-center mt-8 zone-pagination" id="pagination-{{ zone }}">
+    <div class="flex items-center gap-2">
+        {% if cur_page > 1 %}
+        <a href="?{{ zone }}_page={{ cur_page-1 }}{% if keyword %}&keyword={{ keyword }}{% endif %}"
+           class="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+            <i class="fas fa-chevron-left"></i> 上一页
+        </a>
+        {% endif %}
+
+        <div class="flex gap-1">
+            {% for p in range(1, total_pages + 1) %}
+                {% if p == cur_page %}
+                <span class="px-4 py-2 bg-teal-600 text-white rounded-lg">{{ p }}</span>
+                {% elif p >= cur_page-2 and p <= cur_page+2 %}
+                <a href="?{{ zone }}_page={{ p }}{% if keyword %}&keyword={{ keyword }}{% endif %}"
+                   class="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+                    {{ p }}
+                </a>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        {% if cur_page < total_pages %}
+        <a href="?{{ zone }}_page={{ cur_page+1 }}{% if keyword %}&keyword={{ keyword }}{% endif %}"
+           class="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+            下一页 <i class="fas fa-chevron-right"></i>
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endmacro %}
+
+{% block content %}
+<!-- 英雄区 -->
+<section class="relative overflow-hidden"
+         style="background-image: url('{{ url_for('static', filename='images/hero-zone.png') }}'); background-size: cover; background-position: center 40%; background-repeat: no-repeat;">
+    <div class="absolute inset-0 bg-gradient-to-b from-teal-950/80 via-teal-900/70 to-teal-950/80"></div>
+    <div class="relative z-10 py-28 lg:py-36">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-3xl md:text-4xl font-bold text-white mb-3">科普视频</h1>
+            <p class="text-sm lg:text-lg text-teal-100 mb-2"><i class="fas fa-video mr-1"></i> {{ total }}个视频 <i class="fas fa-eye mr-1 ml-3"></i> {{ total_views }}次查看 <i class="fas fa-sync-alt mr-1 ml-3"></i> 持续更新中</p>
+        </div>
+    </div>
+</section>
+
+<div class="bg-gray-50 min-h-screen py-10">
+    <div class="max-w-full mx-auto px-4">
+        
+        <!-- 工具栏 -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-6">
+            <div class="flex flex-wrap justify-end items-center gap-4">
+                <!-- 添加视频 + 视图切换 + 搜索 -->
+                <div class="flex items-center gap-3">
+                    {% if current_user.is_authenticated %}
+                    <a href="/admin/video/add"
+                       class="bg-teal-600 text-white px-4 py-1.5 rounded-lg hover:bg-teal-700 transition-colors text-sm flex items-center gap-1.5 shadow-sm">
+                        <i class="fas fa-plus"></i> 添加视频
+                    </a>
+                    {% endif %}
+                    <div class="flex bg-gray-100 rounded-lg p-1">
+                        <button onclick="setView('grid')" id="gridViewBtn" 
+                                class="view-btn px-3 py-1.5 rounded-md text-sm transition-all bg-teal-600 text-white shadow-sm">
+                            <i class="fas fa-th-large mr-1"></i>卡片
+                        </button>
+                        <button onclick="setView('list')" id="listViewBtn" 
+                                class="view-btn px-3 py-1.5 rounded-md text-sm transition-all text-gray-600 hover:bg-gray-200">
+                            <i class="fas fa-list mr-1"></i>列表
+                        </button>
+                    </div>
+                    
+                    <div class="relative">
+                        <input type="text" id="searchInput" placeholder="搜索视频..." 
+                               value="{{ keyword }}"
+                               class="w-64 px-4 py-1.5 pr-8 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                        <i class="fas fa-search absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ══════════════════════════════════════
+             专区一：基地科普
+             ══════════════════════════════════════ -->
+        <div class="mb-10" id="zone-base">
+            <div class="bg-gradient-to-r from-red-500 via-red-400 to-amber-400 rounded-2xl p-6 lg:p-8 mb-6 text-white shadow-lg">
+                <div class="flex items-center gap-3 mb-2">
+                    <span class="text-3xl">🏔️</span>
+                    <div class="flex-1">
+                        <h2 class="text-xl lg:text-2xl font-black">《云端草木》——青藏高原科学家精神全国教育基地宣讲导师科普栏目</h2>
+                        <p class="text-red-100 text-sm mt-1">传承科学家精神 · 弘扬高原医药文化 · 科普民族医药知识</p>
+                    </div>
+                    <a href="https://space.bilibili.com/393018697?spm_id_from=333.1387.follow.user_card.click" target="_blank"
+                       class="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 text-white rounded-full text-lg font-bold transition-all shadow-md flex-shrink-0">
+                        <i class="fab fa-bilibili text-xl"></i>
+                        <span>观看更多</span>
+                        <i class="fas fa-external-link-alt text-sm opacity-70"></i>
+                    </a>
+                </div>
+            </div>
+            {% if base_videos %}
+            <!-- 卡片视图 -->
+            <div id="gridView-base" class="zone-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6">
+                {% for v in base_videos %}
+                {% include 'science_video_card.html' %}
+                {% endfor %}
+            </div>
+            <!-- 列表视图 -->
+            <div id="listView-base" class="zone-list hidden bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <table class="min-w-full">
+                    <thead class="bg-gray-50 border-b border-gray-200">
+                        <tr>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">封面</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">标题</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">播放量</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">时长</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">日期</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500"></th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        {% for v in base_videos %}
+                        {% include 'science_video_list.html' %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-12 bg-white rounded-2xl border border-dashed border-red-200">
+                <i class="fas fa-video text-4xl text-red-200 mb-3"></i>
+                <p class="text-gray-400 text-sm">基地科普视频筹备中，敬请期待</p>
+            </div>
+            {% endif %}
+
+            {{ zone_pagination('base', base_page, base_total_pages, keyword) }}
+        </div>
+
+        <!-- ══════════════════════════════════════
+             专区二：刘圆教授专区
+             ══════════════════════════════════════ -->
+        <div class="mb-10" id="zone-liuyuan">
+            <div class="bg-gradient-to-r from-blue-500 via-blue-400 to-indigo-400 rounded-2xl p-6 lg:p-8 mb-6 text-white shadow-lg">
+                <div class="flex items-center gap-3 mb-2">
+                    <span class="text-3xl">🎓</span>
+                    <div>
+                        <h2 class="text-xl lg:text-2xl font-black">天府科普大咖说——刘圆教授藏羌彝药用植物专题分享</h2>
+                        <p class="text-blue-100 text-sm mt-1">数十年扎根高原 · 田野调查实录 · 民族医药传承创新</p>
+                    </div>
+                </div>
+            </div>
+            {% if liuyuan_videos %}
+            <!-- 卡片视图 -->
+            <div id="gridView-liuyuan" class="zone-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6">
+                {% for v in liuyuan_videos %}
+                {% include 'science_video_card.html' %}
+                {% endfor %}
+            </div>
+            <!-- 列表视图 -->
+            <div id="listView-liuyuan" class="zone-list hidden bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <table class="min-w-full">
+                    <thead class="bg-gray-50 border-b border-gray-200">
+                        <tr>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">封面</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">标题</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">播放量</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">时长</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">日期</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500"></th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        {% for v in liuyuan_videos %}
+                        {% include 'science_video_list.html' %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-12 bg-white rounded-2xl border border-dashed border-blue-200">
+                <i class="fas fa-video text-4xl text-blue-200 mb-3"></i>
+                <p class="text-gray-400 text-sm">刘圆教授科研纪实视频整理中，敬请期待</p>
+            </div>
+            {% endif %}
+
+            {{ zone_pagination('liuyuan', liuyuan_page, liuyuan_total_pages, keyword) }}
+        </div>
+
+        <!-- ══════════════════════════════════════
+             专区三：山河本草——红军征途高原植物宣讲栏目
+             ══════════════════════════════════════ -->
+        <div class="mb-10" id="zone-redarmy">
+            <div class="bg-gradient-to-r from-red-700 via-rose-600 to-amber-500 rounded-2xl p-6 lg:p-8 mb-6 text-white shadow-lg">
+                <div class="flex items-center gap-3 mb-2">
+                    <span class="text-3xl">⛰️</span>
+                    <div>
+                        <h2 class="text-xl lg:text-2xl font-black">山河本草——红军征途高原植物宣讲栏目</h2>
+                        <p class="text-red-100 text-sm mt-1">重温长征医药故事 · 探寻高原本草智慧 · 传承红色医药精神</p>
+                    </div>
+                </div>
+            </div>
+            {% if redarmy_videos %}
+            <!-- 卡片视图 -->
+            <div id="gridView-redarmy" class="zone-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-6">
+                {% for v in redarmy_videos %}
+                {% include 'science_video_card.html' %}
+                {% endfor %}
+            </div>
+            <!-- 列表视图 -->
+            <div id="listView-redarmy" class="zone-list hidden bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <table class="min-w-full">
+                    <thead class="bg-gray-50 border-b border-gray-200">
+                        <tr>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">封面</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">标题</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">播放量</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">时长</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">日期</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500"></th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        {% for v in redarmy_videos %}
+                        {% include 'science_video_list.html' %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-12 bg-white rounded-2xl border border-dashed border-red-300">
+                <i class="fas fa-video text-4xl text-red-300 mb-3"></i>
+                <p class="text-gray-400 text-sm">长征医药故事视频整理中，敬请期待</p>
+            </div>
+            {% endif %}
+
+            {{ zone_pagination('redarmy', redarmy_page, redarmy_total_pages, keyword) }}
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+function getUrlParam(name) {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get(name) || '';
+}
+
+let currentCategory = getUrlParam('category');
+let currentKeyword = getUrlParam('keyword');
+let currentView = localStorage.getItem('videoView') || 'grid';
+
+function filterCategory(category) {
+    let url = '/science?page=1';
+    if (category) url += '&category=' + category;
+    if (currentKeyword) url += '&keyword=' + currentKeyword;
+    window.location.href = url;
+}
+
+function setView(view) {
+    currentView = view;
+    localStorage.setItem('videoView', view);
+
+    const gridBtn = document.getElementById('gridViewBtn');
+    const listBtn = document.getElementById('listViewBtn');
+    const allGrids = document.querySelectorAll('.zone-grid');
+    const allLists = document.querySelectorAll('.zone-list');
+
+    if (view === 'grid') {
+        allGrids.forEach(function(g) { g.classList.remove('hidden'); });
+        allLists.forEach(function(l) { l.classList.add('hidden'); });
+        gridBtn.classList.add('bg-teal-600', 'text-white', 'shadow-sm');
+        gridBtn.classList.remove('text-gray-600', 'hover:bg-gray-200');
+        listBtn.classList.remove('bg-teal-600', 'text-white', 'shadow-sm');
+        listBtn.classList.add('text-gray-600', 'hover:bg-gray-200');
+    } else {
+        allGrids.forEach(function(g) { g.classList.add('hidden'); });
+        allLists.forEach(function(l) { l.classList.remove('hidden'); });
+        listBtn.classList.add('bg-teal-600', 'text-white', 'shadow-sm');
+        listBtn.classList.remove('text-gray-600', 'hover:bg-gray-200');
+        gridBtn.classList.remove('bg-teal-600', 'text-white', 'shadow-sm');
+        gridBtn.classList.add('text-gray-600', 'hover:bg-gray-200');
+    }
+}
+
+let searchTimeout;
+document.getElementById('searchInput').addEventListener('input', function(e) {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(() => {
+        let keyword = e.target.value;
+        let url = '/science?page=1';
+        if (keyword) url += '&keyword=' + encodeURIComponent(keyword);
+        if (currentCategory) url += '&category=' + currentCategory;
+        window.location.href = url;
+    }, 500);
+});
+
+// 专区独立分页 AJAX：只替换当前专区的视频区 + 分页，不跳回顶部（保持滚动位置）
+function loadPage(url, zone) {
+    fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+        .then(function (res) { return res.text(); })
+        .then(function (html) {
+            var doc = new DOMParser().parseFromString(html, 'text/html');
+            ['gridView', 'listView'].forEach(function (kind) {
+                var id = kind + '-' + zone;
+                var newNode = doc.getElementById(id);
+                var curNode = document.getElementById(id);
+                if (newNode && curNode) curNode.innerHTML = newNode.innerHTML;
+            });
+            var pNew = doc.getElementById('pagination-' + zone);
+            var pCur = document.getElementById('pagination-' + zone);
+            if (pNew && pCur) pCur.innerHTML = pNew.innerHTML;
+            history.replaceState({}, '', url);   // 更新地址栏，不新增历史
+            setView(currentView);                // 保持当前 卡片/列表 视图
+            // 翻页结束后平滑滚动回到对应专区
+            var zoneEl = document.getElementById('zone-' + zone);
+            if (zoneEl) zoneEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        })
+        .catch(function () { window.location.href = url; });
+}
+
+document.addEventListener('click', function (e) {
+    var link = e.target.closest ? e.target.closest('.zone-pagination a') : null;
+    if (!link) return;
+    e.preventDefault();
+    var container = link.closest('.zone-pagination');
+    var zone = container.id.replace('pagination-', '');
+    loadPage(link.getAttribute('href'), zone);
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    setView(currentView);
+});
+</script>
+
+<style>
+.line-clamp-1 {
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.video-card {
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.video-card:hover {
+    transform: translateY(-4px);
+}
+</style>
+{% endblock %}
