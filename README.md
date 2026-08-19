@@ -76,6 +76,8 @@ New_Ethnic_Medicine/
 
 ## 快速开始
 
+> 队员请先阅读 [队友部署配置指南](docs/TEAMMATE_SETUP.md)，包含 `.env` 密钥获取、视频/上传文件拷贝等关键步骤。
+
 ### 环境要求
 
 - Python 3.9+
