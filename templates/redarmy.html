@@ -627,7 +627,7 @@ function initMaps() {
     if (!container) return;
 
     // Mapbox token 从环境变量读取，不硬编码
-    var mbToken = '{{ config["MAPBOX_TOKEN"] }}';
+    var mbToken = '{{ config.get("MAPBOX_TOKEN", "") }}';
     if (!mbToken) {
         console.warn('Mapbox token 未配置，请在 .env 中设置 MAPBOX_TOKEN');
         return;
